@@ -1,0 +1,282 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr,listings,hyperref}
+\definecolor{ink}{HTML}{15334A}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{pale}{HTML}{EDF5F5}
+\hypersetup{colorlinks=true,urlcolor=sea,pdftitle={The Yoneda product and the full Ext algebra}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}CONSTRUCTIVE HOMOLOGICAL ALGEBRA}
+\fancyhead[R]{\sffamily\small\color{ink}GAP / CAP}
+\fancyfoot[L]{\small\color{ink}The Yoneda product}\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\topic}[2]{{\sffamily\bfseries\color{sea}#1\par}
+{\LARGE\bfseries\color{ink}#2\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\smallskip{\large\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent
+\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\xto}[1]{\xrightarrow{#1}}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{pale},frame=single,
+framerule=0pt,framesep=5pt,xleftmargin=5pt,xrightmargin=5pt,
+columns=fullflexible,keepspaces=true,showstringspaces=false}
+\begin{document}
+\topic{01 \quad EXTENSIONS}{The Yoneda product in an abelian category}
+Let $\A$ be an abelian category. We assume that the extension classes below
+form sets, as they do for finite-dimensional modules over a finite-dimensional algebra.
+Our goal is to multiply extensions and then compute every product for a
+specific algebra of global dimension two.
+
+\sub{What does an extension remember?}
+For objects $X,Y$ and $n\geq 1$, an \emph{$n$-extension of $X$ by $Y$}
+is an exact sequence
+\[
+  \xi\colon\quad 0\longrightarrow Y\longrightarrow E_{n-1}
+  \longrightarrow\cdots\longrightarrow E_0\longrightarrow X\longrightarrow0 .
+\]
+A morphism of such extensions is a commutative ladder whose two end
+maps on $Y$ and $X$ are identities. Two sequences are equivalent when
+there is a finite zigzag of these morphisms between them. The set of
+classes is $\Ext^n_{\A}(X,Y)$. In degree zero we put
+$\Ext^0_{\A}(X,Y)=\Hom_{\A}(X,Y)$.
+
+For $n=1$, every such ladder is an isomorphism by the short five lemma.
+The zero class is represented by the split sequence
+\[
+  0\longrightarrow Y\longrightarrow Y\oplus X\longrightarrow X\longrightarrow0 .
+\]
+For $n>1$, requiring isomorphic middle terms would give too fine an
+equivalence relation. This is why we use zigzags.
+
+\sub{Addition and change of endpoints}
+Given $f\colon X'\to X$ and $g\colon Y\to Y'$, pull back at the right
+end to obtain $f^*\xi$ and push out at the left end to obtain $g_*\xi$.
+These constructions account for the variance of Ext in its two arguments.
+For two classes with the same endpoints, their \emph{Baer sum} is
+\[
+ [\xi]+[\xi']=(\nabla_Y)_*(\Delta_X)^*[\xi\oplus\xi'] .
+\]
+Here $\Delta_X$ is the diagonal and $\nabla_Y$ the codiagonal. This
+gives an abelian group. When $\A$ is $k$-linear over a field, pushing out
+by $\lambda 1_Y$ gives the scalar action of $\lambda\in k$.
+
+\note{\textbf{Keep track of direction.} Although the sequence starts at
+$Y$, read its class as a degree-$n$ arrow from $X$ to $Y$. This convention
+determines which classes can be multiplied and fixes the order of every
+entry in the multiplication table.}
+\newpage
+\topic{02 \quad MULTIPLICATION}{Splicing and shifted composition}
+Take $\xi\in\Ext^p_{\A}(X,Y)$ and $\eta\in\Ext^q_{\A}(Y,Z)$ with
+$p,q>0$. Choose representatives
+\[
+\begin{aligned}
+ \xi&\colon 0\to Y\xto{i} E_{p-1}\to\cdots\to E_0\to X\to0,\\
+ \eta&\colon 0\to Z\to F_{q-1}\to\cdots\to F_0\xto{r}Y\to0.
+\end{aligned}
+\]
+The \textbf{Yoneda product} $\eta\xi\in\Ext^{p+q}_{\A}(X,Z)$ is the
+class of the sequence obtained by splicing at $Y$,
+\[
+ 0\to Z\to F_{q-1}\to\cdots\to F_0\xto{i\circ r}
+ E_{p-1}\to\cdots\to E_0\to X\to0 .
+\]
+Indeed, $\ker(ir)=\ker r$ and $\operatorname{im}(ir)=\operatorname{im} i$.
+Splicing preserves ladders, hence the class is well defined. Concatenating
+three sequences in either order gives the same sequence. Compatibility
+with the Baer sum gives bilinearity. No choice of resolutions is needed
+for this definition.
+
+If $p=0$, the product is the pullback $\xi^*\eta$. If $q=0$, it is
+the pushout $\eta_*\xi$. In degree zero on both sides it is ordinary
+composition. For a fixed $S$, this defines a unital graded algebra
+\[
+ E(S)=\bigoplus_{n\geq 0}\Ext^n_{\A}(S,S),\qquad 1_{E(S)}=1_S.
+\]
+It need not be commutative, even up to signs.
+
+\sub{How to compute it}
+View objects as stalk complexes in degree zero. Under the usual
+identification with morphisms in $D^b(\A)$, a short exact sequence
+gives its connecting morphism. A longer extension factors into short
+ones at its intermediate images. Composing the shifted connecting
+morphisms gives its class. Thus the splice corresponds to
+\[
+    X\xto{\xi}Y[p]\xto{\eta[p]}Z[p+q].
+\]
+For cochain complexes, $C[p]^i=C^{i+p}$ and
+$d_{C[p]}^i=(-1)^p d_C^{i+p}$. With bounded projective resolutions
+$P_X^\bullet,P_Y^\bullet,P_Z^\bullet$, we can compute in the homotopy
+category $K^b(\operatorname{proj}\A)$ using chain maps modulo homotopy.
+\begin{lstlisting}
+product := PreCompose( K, xi, Shift( eta, p ) );
+\end{lstlisting}
+\note{The first argument after the category is applied first.
+Representing both classes by maps between resolutions makes the shifted
+maps composable. The shift already includes the differential sign.}
+\newpage
+\topic{03 \quad A WORKED EXAMPLE}{One zero path and a nonzero product}
+Let $k=\Q$. Let $B$ be the $k$-linear path category on
+\[
+                 1\xto{a}2\xto{b}3,\qquad b\circ a=0 .
+\]
+Work in $\A=\operatorname{Fun}_k(B^{\mathrm{op}},\mathrm{Vect}^{\mathrm{fd}}_k)$.
+Write $P_i=B(-,i)$ and let $S_i$ be the simple supported at $i$.
+The arrows in a presheaf point from right to left. The two nonzero
+maps in the following table of representables are identities on $k$.
+\[
+\begin{array}{c|ccc}
+ & 1 & 2 & 3\\\hline
+ P_1 & k & 0 & 0\\
+ P_2 & k & k & 0\\
+ P_3 & 0 & k & k
+\end{array}
+\qquad
+\begin{aligned}
+P_1&=S_1,\\
+\operatorname{rad} P_2&\cong S_1,\\
+\operatorname{rad} P_3&\cong S_2.
+\end{aligned}
+\]
+In particular $P_3(1)=0$ because the only path from 1 to 3 vanishes.
+The two nonsplit sequences below define degree-one classes.
+\[
+\begin{aligned}
+\alpha&\colon 0\to S_2\to P_3\to S_3\to0,\\
+\beta &\colon 0\to S_1\to P_2\to S_2\to0 .
+\end{aligned}
+\]
+A section in either sequence would have to be the identity at the
+vertex of the quotient and zero at its neighbour, contradicting
+naturality along the intervening arrow.
+
+\sub{The splice is a projective resolution}
+The composite $P_2\twoheadrightarrow S_2\hookrightarrow P_3$ is
+the Yoneda image $Y(b)$ with the evident choice of identifications.
+Hence the splice is
+\[
+ \beta\alpha\colon\quad
+ 0\to P_1\xto{Y(a)}P_2\xto{Y(b)}P_3\to S_3\to0 .
+\]
+Applying $\Hom_{\A}(-,S_1)$ to the projective terms gives the cochain
+complex $0\to0\to k$ in degrees $0,1,2$ since
+$\Hom_{\A}(P_i,S_j)\cong S_j(i)$. The identity of $P_1=S_1$
+represents the spliced extension in the dimension-shifting description.
+
+Equivalently, the connecting map for the sequence defining $\alpha$ is
+\[
+ \Ext^1(S_2,S_1)\xrightarrow{\ \sim\ }\Ext^2(S_3,S_1),
+ \qquad \beta\longmapsto\beta\alpha .
+\]
+The adjacent groups vanish because $P_3$ is projective. This proves
+nonvanishing. The three simples have projective dimensions $0,1,2$.
+Every finite-dimensional presheaf has a finite composition series, so
+the global dimension is exactly two.
+\newpage
+\topic{04 \quad THE FULL ALGEBRA}{Six basis vectors and all 36 products}
+Put $S=S_1\oplus S_2\oplus S_3$. Denote by $e_i$ the projection onto
+$S_i$ followed by its inclusion into $S$. We use the same symbols for
+classes in a block and their images in $E=E(S)$. The block convention is
+\[
+ e_j E^n e_i \cong \Ext^n(S_i,S_j).
+\]
+Using $\Hom(P_i,S_j)\cong S_j(i)$ on each resolution shows that the
+only nonzero blocks are the following one-dimensional spaces.
+\[
+\begin{array}{ccl}
+\toprule
+n&\dim_k E^n&\text{Basis and direction}\\
+\midrule
+0&3&e_1,\ e_2,\ e_3\\
+1&2&\beta\colon 2\to1,\quad \alpha\colon 3\to2\\
+2&1&c=\beta\alpha\colon 3\to1\\
+\bottomrule
+\end{array}
+\]
+All higher degrees vanish. Thus the Hilbert series is $3+2t+t^2$.
+The table entry in row $x$, column $y$ is $xy$, so $y$ acts first.
+\[
+\renewcommand{\arraystretch}{1.25}
+\begin{array}{c|cccccc}
+ & e_1&e_2&e_3&\beta&\alpha&c\\\hline
+ e_1&e_1&0&0&\beta&0&c\\
+ e_2&0&e_2&0&0&\alpha&0\\
+ e_3&0&0&e_3&0&0&0\\
+ \beta&0&\beta&0&0&\color{sea}{c}&0\\
+ \alpha&0&0&\alpha&0&0&0\\
+ c&0&0&c&0&0&0
+\end{array}
+\]
+\sub{A concrete graded isomorphism}
+Send $e_i$ to the matrix unit $E_{ii}$, $\beta$ to $E_{12}$,
+$\alpha$ to $E_{23}$ and $c$ to $E_{13}$. These six matrices are
+linearly independent and satisfy precisely the displayed table. Hence
+\[
+ E\cong
+ \left\{\begin{pmatrix}x_1&y&z\\0&x_2&w\\0&0&x_3\end{pmatrix}
+ :x_i,y,z,w\in k\right\},
+ \qquad \deg E_{ij}=j-i .
+\]
+The unit is $e_1+e_2+e_3$. The radical $J$ is spanned by $\beta,\alpha,c$,
+with $J^2=kc$ and $J^3=0$. Equivalently, $E$ is the path algebra
+$k(3\to2\to1)$ with the rightmost arrow applied first.
+
+\note{\textbf{Why the relation disappears.} The original zero path creates
+a second syzygy. The corresponding class is the surviving length-two path in $E$.
+With the path-length grading the simple resolutions are linear, giving
+the Koszul dual description in this convention.}
+\newpage
+\topic{05 \quad COMPUTATION}{From Hom coordinates to multiplication}
+The script loads
+\texttt{FunctorCategories} and \texttt{HomotopyCategories}. In a fresh
+session, run the script and inspect its algebra and block labels.
+\begin{lstlisting}
+Read( "YonedaAlgebra.g" );
+data.labels;
+data.algebra;
+mult;
+\end{lstlisting}
+The label $[i,j,n]$ denotes a map $P_i^\bullet\to P_j^\bullet[n]$.
+Here $P_i^\bullet$ resolves $S_i$. The script enumerates bases in all such
+blocks. If all complexes are supported in $[l,u]$, then $n>u-l$
+forces disjoint supports. This supplies a finite stopping criterion.
+
+For each composable pair, take the right factor first. In the excerpt
+below, $r[3]$ is its degree. Coefficients are computed in the homotopy
+category, so null-homotopic maps contribute zero.
+\begin{lstlisting}
+h := PreCompose( K, basis[y], Shift( basis[x], r[3] ) );
+coeffs := CoefficientsOfMorphism( K, h );
+\end{lstlisting}
+The code inserts the coefficients into the target block of a GAP
+structure constants table. The result is a rational algebra with a
+parallel list of degrees. In the computed basis $v_1,\ldots,v_6$ the
+product $v_4v_5=-v_6$. The table on page 4 uses $c=v_4v_5$.
+This normalization absorbs the basis sign. All 36 entries are checked
+against the corresponding matrix units.
+
+\sub{Relation to the full-subcategory construction}
+For objects $X_i$ with finite free Hom spaces, the operation
+\texttt{AlgebroidOfFullSubcategory} records ordinary composition in
+chosen bases. In an endomorphism basis $b_r$, write $1_X=\sum u_rb_r$.
+For a unit $u_p$, replace $b_p$ by $1_X$. If $f=\sum x_r b_r$, then
+\[
+ f=\frac{x_p}{u_p}1_X+
+ \sum_{r\ne p}\left(x_r-\frac{x_p}{u_p}u_r\right)b_r.
+\]
+Identities are empty paths. Each other basis vector gives a generator.
+The resulting realization is fully faithful because each Hom basis maps
+to a basis. For our three resolutions in the homotopy category this
+construction alone sees only $E^0$. The full algebra needs the shifted
+Hom spaces and the shifted composition above.
+
+{\small\color{sea}\sffamily Tested with
+\href{https://github.com/kamalsaleh/CategoricalTowers/commit/821d94cf11c33ee3a8426ad275fe7abf377d6dc5}{CategoricalTowers 821d94c}
+and
+\href{https://github.com/homalg-project/HigherHomologicalAlgebra/commit/2951d10ef10137e038a100fc3ec256460bed47ec}{HigherHomologicalAlgebra 2951d10}.}
+\end{document}
