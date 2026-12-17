@@ -244,12 +244,28 @@ DeclareOperation( "MorphismBetweenStandardConeObjects",
           IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 
+#! @Description
+#! Test whether the candidate triangle $(\alpha,\iota,\pi)$ is exact.
+#! The linear system for a comparison with the standard triangle must
+#! have a solution, and that solution must be an isomorphism.
+#! @Arguments alpha, iota, pi
+#! @Returns a boolean
 DeclareOperation( "IsExactTriangle",
       [ IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
+#! @Description
+#! Return a comparison isomorphism $\chi$ satisfying
+#! $\chi\iota=\iota(\alpha)$ and $\pi(\alpha)\chi=\pi$,
+#! or <K>fail</K> if the candidate is not exact.
+#! @Arguments alpha, iota, pi
+#! @Returns a morphism or <K>fail</K>
 DeclareOperation( "WitnessIsomorphismIntoStandardConeObject",
       [ IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
+#! @Description
+#! Return the inverse comparison for an exact triangle, or <K>fail</K> otherwise.
+#! @Arguments alpha, iota, pi
+#! @Returns a morphism or <K>fail</K>
 DeclareOperation( "WitnessIsomorphismFromStandardConeObject",
       [ IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
