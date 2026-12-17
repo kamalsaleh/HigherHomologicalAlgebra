@@ -36,3 +36,18 @@ ForAll( [ 0, 1 ], n -> IsZeroForMorphisms( CohomologyFunctorialAt( g, n ) ) );
 #! [ true, false ]
 #! @EndExample
 #! @EndChunk
+
+#! @BeginChunk CochainEquivalence
+#! @BeginExample
+F := StableHomotopyEquivalence( S );;
+G := InverseForMorphisms( F );;
+eta := CommutativityNaturalTransformationWithShiftFunctor( F );;
+eps := CommutativityNaturalTransformationWithShiftFunctor( G );;
+TF := ExtendFunctorToCategoryOfTriangles( F );;
+TG := ExtendFunctorToCategoryOfTriangles( G );;
+IsCongruentForMorphisms( F( g / S ), g / K );
+#! true
+IsCongruentForMorphisms( G( g / K ), g / S );
+#! true
+#! @EndExample
+#! @EndChunk

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Optional extension for bounded cochain complexes.
 
+DeclareProperty( "IsDegreewiseSplitExactCategory", IsComplexesCategoryByCochains );
 DeclareOperation( "AddDegreewiseSplitExactStructure", [ IsComplexesCategoryByCochains ] );
 
 InstallMethod( AddDegreewiseSplitExactStructure, [ IsComplexesCategoryByCochains ],
@@ -38,4 +39,5 @@ InstallMethod( AddDegreewiseSplitExactStructure, [ IsComplexesCategoryByCochains
         { cat, f } -> ForAll( degrees( f ), n -> IsSplitMonomorphism( f[n] ) ),
         { cat, f } -> ForAll( degrees( f ), n -> IsSplitEpimorphism( f[n] ) ) );
     AddFrobeniusStructure( D, inflation, deflation );
+    SetIsDegreewiseSplitExactCategory( D, true );
 end );

@@ -254,7 +254,7 @@ InstallMethod( InverseOfCounitOfShiftAdjunction, [ IsStableCategoryObject ],
 
 InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory ],
   function ( C )
-    local missing, E;
+    local missing, E, S;
     if not IsFinalized( C ) or not ( HasIsFrobeniusCategory( C ) and IsFrobeniusCategory( C ) ) then
         Error( "expected a finalized Frobenius category" );
     fi;
@@ -293,8 +293,10 @@ InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory ],
         UniversalMorphismFromPushout := { d, t } -> UniversalMorphismFromExactPushout( d[1], d[2], t[1], t[2] ),
         section := PreInverseForMorphisms
     );
-    return STABLE_CATEGORIES_FROM_FROBENIUS_DATA( C, InflationIntoSomeExactInjectiveObject,
+    S := STABLE_CATEGORIES_FROM_FROBENIUS_DATA( C, InflationIntoSomeExactInjectiveObject,
         DeflationFromSomeExactProjectiveObject, E );
+    SetIsStableCategoryFromExactStructure( S, true );
+    return S;
 end );
 
 InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory, IsFunction, IsFunction ],
