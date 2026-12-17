@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #@local k, split, B, A, C, V, M, S, e, j, u, v
-#@local t, a, b, eq
+#@local t, a, b, eq, L, J, P, I
 
 gap> LoadPackage( "StableCategories", false );;
 
@@ -55,6 +55,20 @@ gap> for split in [ false, true ] do
 >     Assert( 0, IsDeflation( b ) and eq( PreCompose( a, e ), PreCompose( b, e ) ) );
 >     t := UniversalMorphismIntoExactFiberProduct( e, e, a, b );
 >     Assert( 0, eq( t, IdentityMorphism( ExactFiberProduct( e, e ) ) ) );
+>     # Both approximation systems are derived from the exact structure.
+>     L := StableCategoryByClassOfLiftingObjects( C );
+>     J := StableCategoryByClassOfColiftingObjects( C );
+>     P := LiftingObject( M );
+>     I := ColiftingObject( M );
+>     Assert( 0, IsEqualForObjects( P, Source( e ) ) and IsEqualForObjects( I, Target( j ) ) );
+>     Assert( 0, eq( MorphismFromLiftingObjectWithGivenLiftingObject( M, P ), e ) );
+>     Assert( 0, eq( MorphismToColiftingObjectWithGivenColiftingObject( M, I ), j ) );
+>     Assert( 0, eq( PreCompose( SectionOfMorphismFromLiftingObject( P ),
+>         MorphismFromLiftingObject( P ) ), IdentityMorphism( P ) ) );
+>     Assert( 0, eq( PreCompose( MorphismToColiftingObject( I ),
+>         RetractionOfMorphismToColiftingObject( I ) ), IdentityMorphism( I ) ) );
+>     Assert( 0, IsZeroForObjects( M / L ) = split and IsZeroForObjects( M / J ) = split );
+>     Assert( 0, IsZeroForMorphisms( e / L ) and IsZeroForMorphisms( j / J ) );
 >     S := StableCategoryOfFrobeniusCategory( C );
 >     Assert( 0, IsZeroForObjects( M / S ) = split );
 >     if split then

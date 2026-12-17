@@ -48,6 +48,10 @@ Use `IsCongruentForMorphisms` for equality modulo projectives.
   The three-argument constructor remains available for finalized categories
   whose ambient operations already compute the exact constructions.
 
+Omit the second argument of either approximation constructor to use the
+system installed on the category. Exact projective deflations and injective
+inflations give these systems independently.
+
 The last three constructors also compute stable Hom objects when the
 ambient Hom structure has a suitable abelian range with a projective
 distinguished object. The Frobenius constructor provides shifts, unit and

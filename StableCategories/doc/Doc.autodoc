@@ -10,6 +10,62 @@ The dual construction uses a left approximation of $X$.
 These constructions require a compatible ambient Hom structure with
 abelian range and projective distinguished object.
 
+@Section Systems of lifting and colifting objects
+We follow the subsection <Emph>Stable Categories Defined by Classes of
+(Co)Lifting Objects</Emph> in Chapter 2 of Kamal Saleh's thesis
+<Emph>Constructive Category Theory and Tilting Equivalences via Strong
+Exceptional Sequences</Emph> (Siegen, 2022). Composition $gf$ means
+<C>PreCompose( f, g )</C>.
+
+A lifting system on an additive category consists of a class $\mathcal L$
+and maps $p_X:L_X\to X$ with $L_X$ in the class. For $X$ in the class,
+$p_X$ must split. For every $f:X\to Y$ there must be a completion
+$u:L_X\to L_Y$ with $p_Y u=f p_X$. Equivalently, every map from an
+object of the class to $Y$ factors through $p_Y$. Indeed, if $X$ belongs
+to the class, precompose $u$ with a section of $p_X$. Conversely, apply
+the factorization property to $f p_X$. The completions need not be unique
+or functorial.
+
+Dually, a colifting system chooses $i_X:X\to Q_X$ with $Q_X$ in the
+distinguished class. The map $i_X$ splits for $X$ in that class.
+A completion $v:Q_X\to Q_Y$ satisfies $v i_X=i_Y f$.
+To install the systems independently on an unfinalized category, supply
+the corresponding right and left approximations.
+@BeginLog
+AddMorphismFromLiftingObject( C, { cat, X } -> p( X ) );
+AddMorphismToColiftingObject( C, { cat, X } -> i( X ) );
+Finalize( C );
+L := StableCategoryByClassOfLiftingObjects( C );;
+J := StableCategoryByClassOfColiftingObjects( C );;
+@EndLog
+The quotients can differ. The first kills precisely the maps lifting
+along the target approximation, the second those extending across the
+source approximation. When ambient lifts and colifts are computable,
+CAP derives the following operations from the approximations.
+@BeginLog
+u := LiftingMorphism( f );;
+v := ColiftingMorphism( f );;
+if IsLiftableAlongMorphismFromLiftingObject( f ) then
+    l := WitnessForBeingLiftableAlongMorphismFromLiftingObject( f );;
+fi;
+if IsColiftableAlongMorphismToColiftingObject( f ) then
+    h := WitnessForBeingColiftableAlongMorphismToColiftingObject( f );;
+fi;
+@EndLog
+Here $p_Y l=f$ and $h i_X=f$. With splitting tests available, the
+default membership predicates recognize the retract closures of the
+classes. Passing to these closures does not change either ideal.
+For finer membership tests install <C>AddIsLiftingObject</C> or
+<C>AddIsColiftingObject</C> explicitly.
+
+In an exact category the chosen projective deflations supply the right
+approximations and the chosen injective inflations supply the left ones.
+Either side can be available independently. In a Frobenius category both
+ideals agree. Use <C>StableCategoryOfFrobeniusCategory</C> for the
+additional triangulated structure. For a finalized category one may also
+pass a unary approximation function directly as the second constructor
+argument without installing a system.
+
 @Section Examples
 These examples require FpLinearCategories and FunctorCategories.
 For the quiver with one arrow the two quotients kill different objects.
@@ -316,6 +372,11 @@ triangle. The example checks the two transported triangles explicitly.
 
 @Section A resolution of period two
 @InsertChunk PeriodTwo
+
+@Section Lifting and colifting
+@InsertChunk IdentityInTwoQuotients
+@InsertChunk InstallBothApproximations
+@InsertChunk CheckBothFactorizations
 
 @Section Completing a conflation
 @InsertChunk ExactModuleCategory
