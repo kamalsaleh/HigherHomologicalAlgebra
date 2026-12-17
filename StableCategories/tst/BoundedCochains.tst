@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+#@local k, B, A, C, D, S, K, V, M, P, top, socle
+#@local x, T, f, g, eq, i, p, a, b, h, n, Q
+#@local J, W, r, sigma, Z, j, q, l, u
+
+gap> LoadPackage( "HomotopyCategories", false );;
+gap> LoadPackage( "StableCategories", false );;
+
+# Finite-dimensional modules over the dual numbers.
+gap> k := HomalgFieldOfRationals( );;
+gap> B := k[PathCategory( FinQuiver( "co(v)[x:v->v]" ) )];;
+gap> A := AlgebroidFromDataTables( B / [ B.x^2 ] );;
+gap> C := PreSheaves( A : check_admissibility := true );;
+gap> D := ComplexesCategoryByCochains( C : FinalizeCategory := false );;
+gap> AddDegreewiseSplitExactStructure( D );
+gap> Finalize( D );;
+gap> S := StableCategoryOfFrobeniusCategory( D );;
+gap> K := HomotopyCategoryByCochains( C );;
+gap> IsIdenticalObj( AmbientCategory( K ), D );
+true
+gap> eq := IsCongruentForMorphisms;;
+
+# Multiplication by x up to a nonzero scalar, via the simple M.
+gap> V := 1 / Target( C );;
+gap> M := CreatePreSheafByValues( C, Pair( [ V ], [ ZeroMorphism( V, V ) ] ) );;
+gap> P := IndecomposableProjectiveObjects( C )[1];;
+gap> top := BasisOfExternalHom( P, M )[1];;
+gap> socle := BasisOfExternalHom( M, P )[1];;
+gap> x := PreCompose( top, socle );;
+gap> not IsZeroForMorphisms( x ) and IsZeroForMorphisms( PreCompose( x, x ) );
+true
+gap> IsEpimorphism( top ) and not IsDeflation( CreateComplexMorphism( D, top, 0 ) );
+true
+
+# T is concentrated in degrees 0 and 1. The homotopy h^1 = id_P
+# gives f = dh + hd, whereas g induces zero on cohomology only.
+gap> T := CreateComplex( D, [ x ], 0 );;
+gap> f := CreateComplexMorphism( D, T, [ x, x ], 0, T );;
+gap> g := CreateComplexMorphism( D, T, [ x, ZeroMorphism( P, P ) ], 0, T );;
+gap> IsWellDefined( f ) and IsWellDefined( g );
+true
+gap> not IsZeroForMorphisms( f ) and not IsZeroForMorphisms( g );
+true
+gap> eq( f[0], PreCompose( T^0, IdentityMorphism( P ) ) );
+true
+gap> eq( f[1], PreCompose( IdentityMorphism( P ), T^0 ) );
+true
+gap> ForAll( [ 0, 1 ], n -> IsZeroForMorphisms( CohomologyFunctorialAt( g, n ) ) );
+true
+
+# StableCategories computes factorizations through sums of disks.
+# These are split degree by degree, but not as cochain maps.
+gap> i := InflationIntoSomeExactInjectiveObject( T );;
+gap> p := DeflationFromSomeExactProjectiveObject( T );;
+gap> IsWellDefined( i ) and IsWellDefined( p );
+true
+gap> IsInflation( i ) and not IsSplitMonomorphism( i );
+true
+gap> IsDeflation( p ) and not IsSplitEpimorphism( p );
+true
+gap> IsConflationPair( i, ExactCokernelProjection( i ) );
+true
+gap> IsConflationPair( ExactKernelEmbedding( p ), p );
+true
+gap> a := LiftAlongDeflationFromSomeExactProjectiveObject( f );;
+gap> b := ColiftAlongInflationIntoSomeExactInjectiveObject( f );;
+gap> eq( PreCompose( a, p ), f ) and eq( PreCompose( i, b ), f );
+true
+
+# Independently check the witness returned by HomotopyCategories.
+gap> IsHomotopicToZeroMorphism( f ) and not IsHomotopicToZeroMorphism( g );
+true
+gap> h := WitnessForBeingHomotopicToZeroMorphism( f / K );;
+gap> for n in [ 0, 1 ] do
+>     Assert( 0, eq( f[n], PreCompose( h[n], T^(n-1) ) + PreCompose( T^n, h[n+1] ) ) );
+> od;
+gap> Length( BasisOfExternalHom( T, T ) ) = 3;
+true
+gap> for Q in [ S, K ] do
+>     Assert( 0, IsZeroForMorphisms( f / Q ) and not IsZeroForMorphisms( g / Q ) );
+>     Assert( 0, eq( (g + f) / Q, g / Q ) );
+>     Assert( 0, IsZeroForObjects( Source( p ) / Q ) and IsZeroForObjects( Target( i ) / Q ) );
+>     Assert( 0, Length( BasisOfExternalHom( T / Q, T / Q ) ) = 2 );
+> od;
+
+# Compare suspension with the signed shift. On I(T)^n the map
+# (a,b) -> a - d^n b annihilates i, so descends to its cokernel.
+gap> J := Target( i );;
+gap> W := UnderlyingCell( ShiftOfObject( T / K ) );;
+gap> r := CreateComplexMorphism( D, J,
+>     n -> UniversalMorphismFromDirectSum( [ IdentityMorphism( T[n+1] ), -(T^n) ] ), W );;
+gap> sigma := ExactCokernelColift( i, r );;
+gap> IsEqualForObjects( Source( sigma ), UnderlyingCell( ShiftOfObject( T / S ) ) );
+true
+gap> IsWellDefined( sigma ) and IsIsomorphism( sigma );
+true
+
+# The compatible pair ((a,b) -> (a-db,g b), y -> (0,y))
+# identifies the exact pushout with the ordinary mapping cone of g.
+gap> Z := UnderlyingCell( StandardConeObject( g / K ) );;
+gap> j := UnderlyingCell( MorphismIntoStandardConeObject( g / K ) );;
+gap> q := UnderlyingCell( MorphismFromStandardConeObject( g / K ) );;
+gap> l := CreateComplexMorphism( D, J, n -> UniversalMorphismIntoDirectSum( [ r[n],
+>     PreCompose( ProjectionInFactorOfDirectSum( [ T[n+1], T[n] ], 2 ), g[n] ) ] ), Z );;
+gap> u := UniversalMorphismFromExactPushout( i, g, l, j );;
+gap> IsEqualForObjects( Source( u ), UnderlyingCell( StandardConeObject( g / S ) ) );
+true
+gap> IsWellDefined( u ) and IsIsomorphism( u );
+true
+gap> eq( PreCompose( UnderlyingCell( MorphismIntoStandardConeObject( g / S ) ), u ), j );
+true
+gap> Assert( 0, eq( PreCompose( u, q ),
+>     PreCompose( UnderlyingCell( MorphismFromStandardConeObject( g / S ) ), sigma ) ) );;
