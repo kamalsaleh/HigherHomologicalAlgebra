@@ -240,6 +240,43 @@ and colifts when available. Specialized methods can be installed directly.
 The three-argument stable constructor uses ambient operations for compatibility
 with previously finalized categories.
 
+@Section Bounded cochain complexes
+Loading both StableCategories and ComplexesCategories makes
+<C>AddDegreewiseSplitExactStructure</C> available. On a fresh base category
+<C>C</C>, construct its cochain category before the homotopy category,
+since the first call caches the result.
+@BeginLog
+D := ComplexesCategoryByCochains( C : FinalizeCategory := false );;
+AddDegreewiseSplitExactStructure( D );
+Finalize( D );
+S := StableCategoryOfFrobeniusCategory( D );;
+LoadPackage( "HomotopyCategories" );;
+K := HomotopyCategoryByCochains( C );;
+@EndLog
+
+A conflation splits in each degree. The splittings need not commute with
+the differentials. Use finite bounds and a base for which the component
+split tests and the required kernels, cokernels and lifts of complexes
+are computable. For a complex $T$, the chosen contractible complexes are
+$I(T)^n=T^{n+1}\oplus T^n$ and $P(T)^n=T^n\oplus T^{n-1}$.
+Both differentials send $(a,b)$ to $(0,a)$. The inflation is
+$t\mapsto(d^nt,t)$ and the deflation is $(a,b)\mapsto a+d^{n-1}b$.
+
+See <F>tst/BoundedCochains.tst</F> for additional checks.
+The example uses the regular module $P$ over the dual numbers
+$A=\mathrm{Q}[x]/(x^2)$ and $T=(P\to P)$ in degrees zero and one with differential $x$.
+The map $f=(x,x)$ is a boundary with $h^1=1_P$. It factors through both
+contractible approximations. The map $g=(x,0)$ acts trivially on cohomology
+but cannot be a boundary, since multiplication by $x$ commutes with every
+endomorphism of $P$. The endomorphism space has dimension three before
+quotienting and dimension two in both quotients.
+
+The map $(a,b)\mapsto a-d^n b$ identifies the cokernel of the inflation
+with the signed shift. Together with the identity on the target of $g$,
+it induces an isomorphism from the exact pushout to the mapping cone by
+$((a,b),y)\mapsto(a-d^n b,g^n b+y)$. The example verifies both triangle
+squares as equalities of cochain maps.
+
 @Chapter Worked examples
 
 @Section Projectives and injectives for a single arrow
@@ -270,3 +307,7 @@ with previously finalized categories.
 @InsertChunk OctahedralInputs
 @InsertChunk OctahedralComparisons
 @InsertChunk PeriodicDimensions
+
+@Section A two-term complex
+@InsertChunk CochainCategories
+@InsertChunk TwoTermComplex

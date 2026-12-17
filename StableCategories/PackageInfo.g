@@ -76,9 +76,13 @@ Dependencies := rec(
                            [ "QuotientCategories", ">= 2026.12-03" ],
                           ],
   SuggestedOtherPackages := [ [ "FpLinearCategories", ">= 2026.12-07" ],
-                              [ "FunctorCategories", ">= 2026.12-17" ] ],
+                              [ "FunctorCategories", ">= 2026.12-17" ],
+                              [ "HomotopyCategories", ">= 2026.07-01" ] ],
   ExternalConditions := [ ],
 ),
+
+Extensions := [ rec( needed := [ [ "ComplexesCategories", ">= 2026.07-01" ] ],
+                     filename := "gap/DegreewiseSplit.gi" ) ],
 
 AvailabilityTest := function()
         return true;

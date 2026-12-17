@@ -65,6 +65,30 @@ InverseRotation( t : compute_witnesses := true );;
 ExactTriangleByOctahedralAxiom( f, g, PreCompose( f, g ) : compute_witnesses := true );;
 ```
 
+## Bounded cochain complexes
+
+Load `ComplexesCategories` and `StableCategories`. For a fresh base category
+`C` with computable split tests and the required kernels, cokernels and lifts
+in its complex category, use the following construction.
+
+```gap
+D := ComplexesCategoryByCochains( C : FinalizeCategory := false );;
+AddDegreewiseSplitExactStructure( D );
+Finalize( D );
+S := StableCategoryOfFrobeniusCategory( D );;
+LoadPackage( "HomotopyCategories" );
+K := HomotopyCategoryByCochains( C );;
+```
+
+The first call caches `D` on `C`. Install the structure before constructing
+`K`. A deflation splits in each degree, possibly without a cochain section.
+The projective-injective objects are the contractible complexes.
+
+[Cochains.g](examples/Cochains.g) and [the tests](tst/BoundedCochains.tst) compare both quotients
+over the dual numbers, including a nonzero null-homotopic map, a map
+invisible on cohomology that survives in both quotients, and explicit
+comparisons of the shifts and mapping cones.
+
 ## Migration and tests
 
 Choose the exact structure before finalization. Use a fresh category for

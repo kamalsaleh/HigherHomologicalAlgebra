@@ -44,6 +44,9 @@ DeclareCategory( "IsComplexesCategoryByCochains", IsComplexesCategory );
 
 #! @Description
 #!  Creates the complexes category by cochains $\mathcal{C}^b(A)$ of an additive category $A$.
+#!  On the first call, pass <C>FinalizeCategory := false</C> to install
+#!  additional operations before calling <C>Finalize</C>. Later calls reuse
+#!  the category cached on <A>A</A>.
 #! @Arguments A
 #! @Returns a CAP category
 DeclareAttribute( "ComplexesCategoryByCochains", IsCapCategory );

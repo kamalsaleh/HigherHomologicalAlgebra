@@ -58,6 +58,7 @@ InstallMethod( ComplexesCategoryByCochains,
   FunctionWithNamedArguments(
   [
     [ "overhead", true ],
+    [ "FinalizeCategory", true ],
   ],
   function ( CAP_NAMED_ARGUMENTS, cat )
     local modeling_cat, object_constructor, object_datum, morphism_constructor, morphism_datum, modeling_tower_object_constructor, modeling_tower_object_datum,
@@ -183,7 +184,9 @@ InstallMethod( ComplexesCategoryByCochains,
     ADD_FUNCTIONS_OF_WELL_DEFINEDNESS_TO_COCHAIN_COMPLEX_CATEGORY( coch_cat );
     ADD_FUNCTIONS_OF_RANDOM_METHODS_TO_COCHAIN_COMPLEX_CATEGORY( coch_cat );
     
-    Finalize( coch_cat );
+    if CAP_NAMED_ARGUMENTS.FinalizeCategory then
+        Finalize( coch_cat );
+    fi;
     
     return coch_cat;
     
