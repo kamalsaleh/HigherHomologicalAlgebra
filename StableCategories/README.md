@@ -50,7 +50,9 @@ Use `IsCongruentForMorphisms` for equality modulo projectives.
 
 Omit the second argument of either approximation constructor to use the
 system installed on the category. Exact projective deflations and injective
-inflations give these systems independently.
+inflations give these systems independently. See [Freyd.tst](tst/Freyd.tst)
+for both systems on an arrow category and comparison functors to and from
+the Freyd category.
 
 The last three constructors also compute stable Hom objects when the
 ambient Hom structure has a suitable abelian range with a projective
