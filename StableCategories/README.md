@@ -50,9 +50,24 @@ Use `IsCongruentForMorphisms` for equality modulo projectives.
 
 Omit the second argument of either approximation constructor to use the
 system installed on the category. Exact projective deflations and injective
-inflations give these systems independently. See [Freyd.tst](tst/Freyd.tst)
-for both systems on an arrow category and comparison functors to and from
-the Freyd category.
+inflations give these systems independently. See [Freyd.g](examples/Freyd.g) and
+[Adelman.g](examples/Adelman.g) for stable models of arrows and composable
+pairs. With FunctorCategories and FreydCategoriesForCAP loaded, try
+
+~~~gap
+V := MatrixCategory( HomalgFieldOfRationals( ) );;
+F := StableFreydEquivalence( FreydCategoryAsStableCategory( V ) );;
+H := StableAdelmanEquivalence( AdelmanCategoryAsStableCategory( V ) );;
+G := InverseForMorphisms( F );;
+J := InverseForMorphisms( H );;
+~~~
+
+Both constructors default to colifting. Pass "lifting" as the second
+argument for right approximations. The Freyd lifting model needs only weak kernels.
+Both Adelman approximations use only biproducts.
+See [FreePresentations.g](examples/FreePresentations.g) for quivers with
+explicit witnesses. The [regression tests](tst/FreePresentations.tst) also
+cover presentations without the witness relation.
 
 The last three constructors also compute stable Hom objects when the
 ambient Hom structure has a suitable abelian range with a projective

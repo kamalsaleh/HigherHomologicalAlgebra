@@ -67,25 +67,75 @@ pass a unary approximation function directly as the second constructor
 argument without installing a system.
 
 @Section Recovering the Freyd category from squares
-Represent an object of the arrow category by $a:R\to M$. A map to
-$b:S\to N$ is a square $(u,v)$ with $bu=va$. In the Freyd category
-the square represents zero precisely when $v=bw$ for some $w:M\to S$.
-Take the distinguished class of arrows to be the split epimorphisms.
+Let $\mathcal C$ be additive and write $\mathcal S$ for the split
+epimorphisms, viewed as objects of the arrow category. We will identify
+the Freyd category with the quotient
+$$\mathrm{Arr}(\mathcal C)/[\mathcal S]\simeq\mathcal A(\mathcal C).$$
+Here $[\mathcal S]$ consists of maps factoring through objects of
+$\mathcal S$. A map from $a:R\to M$ to $b:S\to N$ is a commutative
+square. The horizontal arrows are the presentations.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccc}
+R & \stackrel{a}{\longrightarrow} & M \\
+{\scriptstyle u}\big\downarrow\phantom{{\scriptstyle u}} && \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v}\\
+S & \stackrel{b}{\longrightarrow} & N
+\end{array}
+\qquad bu=va .
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The square has horizontal arrows a and b and vertical arrows u and v, with bu = va.</Alt>
+The comparison functor keeps $v$ and uses $u$ as a witness. In the
+Freyd category the class vanishes exactly when $v=bw$ for some
+$w:M\to S$. If the square factors through a split epimorphism, a
+section of that epimorphism gives such a $w$. The following diagrams
+prove the converse. In each diagram the composite of the two vertical
+maps in each column is the corresponding component of the original map.
 
 @Subsection The colifting construction in the thesis
-The left approximation of $a$ is the square $(\iota_R,1_M)$ into
-$[a,1_M]:R\oplus M\to M$. An extension to $b$ must have components
-$([u,w],v)$, so it exists precisely when $bw=v$. If $b$ splits, one
-can always choose $w$ using a section. This construction needs only
-direct sums in the base category.
+Insert the split epimorphism $[a,1_M]$ as the middle row.
+The upper square is the chosen left approximation of $a$.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccc}
+R & \stackrel{a}{\longrightarrow} & M\\
+{\scriptstyle\iota_R}\big\downarrow\phantom{{\scriptstyle\iota_R}} && \phantom{{\scriptstyle 1_M}}\big\downarrow{\scriptstyle 1_M}\\
+R\oplus M & \stackrel{[a,1_M]}{\longrightarrow} & M\\
+{\scriptstyle [u,w]}\big\downarrow\phantom{{\scriptstyle [u,w]}} && \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v}\\
+S & \stackrel{b}{\longrightarrow} & N
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The vertical pairs are (ι_R, 1_M) and ([u,w], v). The middle row is [a,1_M] from R ⊕ M to M.</Alt>
+The lower square commutes exactly when $[bu,bw]=[va,v]$. Its first
+component is given, and the second is the Freyd zero test. When $b$
+splits, a section $s$ gives $w=sv$, proving the approximation property.
+This construction uses only biproducts.
 
-@Subsection A lifting construction when kernels exist
-Let $k:K\to S$ be a kernel of $b$. The right approximation of $b$ is
-the square $([1_S,k],b)$ from the projection $S\oplus K\to S$.
-Any lift gives $v=bw$. Conversely, given $w$, factor $u-wa$ through
-$k$ as $kt$. Then the column $(wa,t)$ together with $w$ gives a lift.
-If $a$ has a section $s$, take $w=us$. This proves the right
-approximation property and shows that both systems give the Freyd ideal.
+@Subsection A lifting construction using weak kernels
+Let $k:K\to S$ be a weak kernel of $b$. The lower square is the right
+approximation of $b$. We write $(p,q)$ for a column and $[p,q]$ for a row.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccc}
+R & \stackrel{a}{\longrightarrow} & M\\
+{\scriptstyle (wa,t)}\big\downarrow\phantom{{\scriptstyle (wa,t)}} && \phantom{{\scriptstyle w}}\big\downarrow{\scriptstyle w}\\
+S\oplus K & \stackrel{\pi_S}{\longrightarrow} & S\\
+{\scriptstyle [1_S,k]}\big\downarrow\phantom{{\scriptstyle [1_S,k]}} && \phantom{{\scriptstyle b}}\big\downarrow{\scriptstyle b}\\
+S & \stackrel{b}{\longrightarrow} & N
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The vertical pairs are ((wa,t), w) and ([1_S,k], b). The middle row is the projection from S ⊕ K to S.</Alt>
+Given $bw=v$, the equation $b(u-wa)=0$ yields $t:R\to K$ with
+$kt=u-wa$. Uniqueness of $t$ is unnecessary. Thus the left composite is $wa+kt=u$. If $a$ has a
+section $s$, take $w=us$. This proves the right approximation property.
+
+Every Freyd morphism admits a square representative by definition.
+Two choices of $u$ for the same $v$ differ by a square with zero
+right component. More generally the calculation above identifies the
+kernel ideal of the comparison functor with $[\mathcal S]$. Since every
+presentation is an arrow, this proves the claimed equivalence.
 
 @Subsection Comparing the computations
 The example realizes arrows as presheaves on a single generating arrow
@@ -98,7 +148,229 @@ differ by a square with second component zero, hence give the same class.
 The example checks both round trips and composition.
 See <F>tst/Freyd.tst</F> for additional checks.
 
-@Section Examples
+@Subsection Using the Freyd comparison functors
+Load the optional packages and choose a finalized additive base category.
+The following example uses finite-dimensional rational vector spaces.
+@BeginLog
+LoadPackage( "StableCategories" );;
+LoadPackage( "FunctorCategories" );;
+LoadPackage( "FreydCategoriesForCAP" );;
+V := MatrixCategory( HomalgFieldOfRationals( ) );;
+S := FreydCategoryAsStableCategory( V );;
+F := StableFreydEquivalence( S );;
+G := InverseForMorphisms( F );;
+@EndLog
+The default uses the colifting construction. Pass <C>"lifting"</C> as
+a second argument for the weak kernel construction. The two quotients share
+<C>FreydPresentationCategory( V )</C>, the category of arrows in <C>V</C>.
+The functor <C>F</C> takes values in <C>FreydCategory( V )</C>.
+Use <C>G</C> on an existing Freyd object or morphism to obtain a stable
+diagram. The construction requires the relevant factorization tests
+in the presheaf category and witness computations in the base.
+
+@Section Recovering the Adelman category from composable pairs
+Let $\mathcal D$ be the category of diagrams of shape
+$1\to 2\to 3$ in an additive category $\mathcal C$. A morphism
+$f=(u,v,w):X\to Y$ consists of two commutative squares.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccc}
+R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
+{\scriptstyle u}\big\downarrow\phantom{{\scriptstyle u}} && \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v} && \phantom{{\scriptstyle w}}\big\downarrow{\scriptstyle w}\\
+R' & \stackrel{c}{\longrightarrow} & M' & \stackrel{d}{\longrightarrow} & N'
+\end{array}
+\qquad
+\begin{array}{l}cu=va,\\dv=wb.\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The rows are X = (R → M → N) and Y = (R′ → M′ → N′), with arrows (a,b) and (c,d). The vertical maps satisfy cu = va and dv = wb.</Alt>
+The composites $ba$ and $dc$ may be nonzero. The comparison functor
+retains $v$ and regards $u,w$ as witnesses. Its zero criterion is
+$$v=cx+yb,\qquad x:M\to R',\quad y:N\to M'.$$
+The two terms have different meanings. The first factors through the
+relation of the target and the second through the corelation of the
+source. In particular a sum can vanish in the quotient even if neither
+factorization alone is possible for $v$.
+
+Let $\mathcal N$ consist of diagrams whose identity satisfies this
+criterion. For $X$ this means $1_M=a\alpha+\beta b$ for some
+$\alpha:M\to R$ and $\beta:N\to M$. The criterion defines an additive
+ideal by commutativity of the two squares, so every map through
+$\mathcal N$ satisfies it. We prove the converse in two ways. Either
+construction gives
+$$\mathcal D/[\mathcal N]\simeq\mathrm{Adel}(\mathcal C).$$
+Read each diagram from top to bottom. The middle row is an object of
+$\mathcal N$ and the vertical composites recover $u,v,w$. In the
+formulas below $(p,q)$ denotes a column and $[p,q]$ a row.
+
+@Subsection Left approximation
+Choose the middle row $Q_X$ and the top two squares using only $X$.
+For a decomposition $v=cx+yb$, the bottom two squares give an extension
+of $f$ across the left approximation $X\to Q_X$.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccc}
+R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
+{\scriptstyle (1,0)}\big\downarrow\phantom{{\scriptstyle (1,0)}} && \phantom{{\scriptstyle (1,b)}}\big\downarrow{\scriptstyle (1,b)} && \phantom{{\scriptstyle (1,1)}}\big\downarrow{\scriptstyle (1,1)}\\
+R\oplus M & \stackrel{r}{\longrightarrow} & M\oplus N & \stackrel{s}{\longrightarrow} & N\oplus N\\
+{\scriptstyle [u,x]}\big\downarrow\phantom{{\scriptstyle [u,x]}} && \phantom{{\scriptstyle [cx,y]}}\big\downarrow{\scriptstyle [cx,y]} && \phantom{{\scriptstyle [w-dy,dy]}}\big\downarrow{\scriptstyle [w-dy,dy]}\\
+R' & \stackrel{c}{\longrightarrow} & M' & \stackrel{d}{\longrightarrow} & N'
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The middle row is R ⊕ M → M ⊕ N → N ⊕ N. The upper components are (1,0), (1,b), (1,1). The lower components are [u,x], [cx,y], [w−dy,dy].</Alt>
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+r=\left(\begin{array}{cc}a&1\\ba&0\end{array}\right),
+\qquad s=\left(\begin{array}{cc}b&0\\0&1\end{array}\right).
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The map r sends (h,m) to (ah+m,bah) and s sends (m,n) to (bm,n).</Alt>
+The first summand of $M\oplus N$ is the image of the second column
+of $r$, while the second summand is preserved by $s$. Thus the two
+summand projections followed by their inclusions express the middle
+identity as a sum through $r$ and $s$, so $Q_X$ belongs to $\mathcal N$.
+
+For the bottom left square, $[cx,y]r=[va,cx]=c[u,x]$. For the bottom
+right square the key equality is
+$$(w-dy)b=dv-dyb=dcx.$$
+This explains the two copies of $N$. The first records $w-dy$ and
+the second records $dy$. Their sum recovers $w$, even when $dcx$
+is nonzero. Every map into an object of $\mathcal N$ satisfies the
+zero criterion and therefore extends across this approximation.
+
+@Subsection Right approximation
+Dually, the bottom two squares depend only on $Y$. The upper squares
+give a lift of $f$ along the right approximation $P_Y\to Y$.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccc}
+R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
+{\scriptstyle (xa,u-xa)}\big\downarrow\phantom{{\scriptstyle (xa,u-xa)}} && \phantom{{\scriptstyle (x,yb)}}\big\downarrow{\scriptstyle (x,yb)} && \phantom{{\scriptstyle (w,y)}}\big\downarrow{\scriptstyle (w,y)}\\
+R'\oplus R' & \stackrel{p}{\longrightarrow} & R'\oplus M' & \stackrel{q}{\longrightarrow} & N'\oplus M'\\
+{\scriptstyle [1,1]}\big\downarrow\phantom{{\scriptstyle [1,1]}} && \phantom{{\scriptstyle [c,1]}}\big\downarrow{\scriptstyle [c,1]} && \phantom{{\scriptstyle [1,0]}}\big\downarrow{\scriptstyle [1,0]}\\
+R' & \stackrel{c}{\longrightarrow} & M' & \stackrel{d}{\longrightarrow} & N'
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The middle row is R′ ⊕ R′ → R′ ⊕ M′ → N′ ⊕ M′. The upper components are (xa,u−xa), (x,yb), (w,y). The lower components are [1,1], [c,1], [1,0].</Alt>
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+p=\left(\begin{array}{cc}1&0\\0&c\end{array}\right),
+\qquad q=\left(\begin{array}{cc}dc&d\\0&1\end{array}\right).
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The map p sends (h,j) to (h,cj) and q sends (h,m) to (d(ch+m),m).</Alt>
+The first column of $p$ and the second row of $q$ exhibit the
+decomposition of the middle identity, so $P_Y$ belongs to $\mathcal N$.
+The top left square uses $c(u-xa)=yba$ and the top right uses
+$d(cx+yb)=wb$. The vertical composites are $u$, $cx+yb=v$ and $w$.
+In particular, every map from an object of $\mathcal N$ lifts.
+
+@Subsection Why the comparison is an equivalence
+Every Adelman object is a composable pair. A representative $v$ of an
+Adelman morphism admits witnesses $u,w$ by definition. Choosing them
+gives a lift to a diagram morphism. Two choices differ by a map with
+middle component zero. More generally, the diagrams above show that
+two representatives give the same stable map exactly when their
+difference satisfies the Adelman zero criterion. This proves fullness
+and faithfulness on the quotient. Both constructions use only biproducts.
+
+@Subsection Using the Adelman comparison functors
+With the same packages and base as above, use
+@BeginLog
+T := AdelmanCategoryAsStableCategory( V );;
+H := StableAdelmanEquivalence( T );;
+J := InverseForMorphisms( H );;
+U := 1 / V;;
+z := ZeroMorphism( U, U );;
+presentation := AdelmanCategoryObject( z, z );;
+IsEqualForObjects( H( J( presentation ) ), presentation );
+@EndLog
+The default is colifting. Pass <C>"lifting"</C> as a second
+argument for the right approximation. Both use
+<C>AdelmanPresentationCategory( V )</C>. As for Freyd presentations,
+the diagram category must support the corresponding factorization
+tests. The functor <C>H</C> retains the middle map. Its inverse
+uses <C>RelationWitness</C> and <C>CorelationWitness</C> to fill in the
+outer components. Different choices give the same stable class because
+their difference has zero middle map.
+
+See <F>tst/Adelman.tst</F> for additional checks.
+For $a$ the first inclusion into a triple sum and $b$ the second
+projection, the example checks a middle map with diagonal $(1,1,0)$.
+It requires both terms of the ideal. The example also checks a
+nonzero composite and a map with only its outer components nonzero.
+
+A further test uses the regular module over the dual numbers, with $x$
+acting by multiplication. Both $(1,x)$ and $(x,1)$ are zero objects in
+the quotient because one adjacent map is the identity. Their composite
+is $x\ne 0$. This detects the error of requiring $(w-dy)b=0$ or
+$c(u-xa)=0$ in the two constructions.
+
+@Section Testing the two equivalences with free presentations
+We can test the constructions without choosing numerical matrices.
+For each quiver below, form the rational linear path category modulo
+the displayed relations, apply <C>AlgebroidFromDataTables</C>, and
+work in its <C>AdditiveClosure</C>. Both quivers are acyclic. The
+diagonal arrows are generators, so we know the intended witnesses
+before invoking a solver. Only the horizontal and vertical arrows
+form the diagram morphism.
+
+@Subsection A free Freyd square
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccc}
+R & \stackrel{a}{\longrightarrow} & M\\
+{\scriptstyle u}\big\downarrow\phantom{{\scriptstyle u}} &
+\swarrow{\scriptstyle w} & \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v}\\
+S & \stackrel{b}{\longrightarrow} & N
+\end{array}
+\qquad bu=va,\qquad v=bw .
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The square has rows a and b, columns u and v, and diagonal w from M to S. Impose bu = va and v = bw.</Alt>
+The commuting square gives a Freyd morphism, and the diagonal kills
+it. Crucially, $u-wa$ is nonzero even though $b(u-wa)=0$. This forces
+the right approximation to account for a nontrivial weak kernel term.
+In GAP the paths are written in traversal order.
+@BeginLog
+k := HomalgFieldOfRationals( );;
+B := k[PathCategory( FinQuiver(
+    "fr(r,m,s,n)[a:r->m,b:s->n,u:r->s,v:m->n,w:m->s]" ) )];;
+A := AlgebroidFromDataTables( B / [ B.a * B.v - B.u * B.b,
+                                    B.v - B.w * B.b ] );;
+V := AdditiveClosure( A );;
+@EndLog
+
+@Subsection A free Adelman diagram
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccc}
+R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
+{\scriptstyle u}\big\downarrow\phantom{{\scriptstyle u}} &
+\swarrow{\scriptstyle x} & \big\downarrow{\scriptstyle v} &
+\swarrow{\scriptstyle y} & \phantom{{\scriptstyle w}}\big\downarrow{\scriptstyle w}\\
+S & \stackrel{c}{\longrightarrow} & T & \stackrel{d}{\longrightarrow} & P
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The rows are (a,b) and (c,d), the columns u,v,w and the diagonals x from M to S and y from N to T.</Alt>
+Impose the two commutativity relations and one witness equation
+$$cu=va,\qquad dv=wb,\qquad v=cx+yb.$$
+The paths $cx$ and $yb$ remain linearly independent. In particular,
+$v$ neither lifts along $c$ nor extends across $b$ alone.
+Both $ba$ and $dc$ remain nonzero.
+
+See <F>tst/FreePresentations.tst</F> for additional checks.
+The example constructs each morphism independently in the classical
+category and in the diagram category. It checks the classical witnesses,
+the two stable factorizations and both comparison functors. It then
+omits only the last equation in each presentation. The resulting
+diagram still commutes, but now $v$ is independent of the witness paths
+and its class survives in all three computations.
+
+@Subsection Further examples
 These examples require FpLinearCategories and FunctorCategories.
 For the quiver with one arrow the two quotients kill different objects.
 For the dual numbers the regular module is projective and injective.
@@ -423,6 +695,29 @@ triangle. The example checks the two transported triangles explicitly.
 @InsertChunk FrobeniusWitnesses
 @InsertChunk SimpleAndCover
 
+@Section Comparing presentations
+@InsertChunk FreydPresentation
+@InsertChunk FreydClassicalMaps
+@InsertChunk FreydArrowCategory
+@InsertChunk FreydFactorizations
+@InsertChunk FreydStableClasses
+@InsertChunk FreydStableIsomorphism
+@InsertChunk FreydRoundTrip
+@InsertChunk AdelmanRoundTrip
+
+@Section A sum of two factorizations
+@InsertChunk AdelmanIdeal
+
+@Section Prescribing witnesses by relations
+@InsertChunk FreeFreydWitness
+@InsertChunk FreeFreydMorphism
+@InsertChunk FreeFreydSquare
+@InsertChunk FreeFreydQuotients
+@InsertChunk FreeAdelmanWitness
+@InsertChunk FreeAdelmanMorphism
+@InsertChunk FreeAdelmanLadder
+@InsertChunk FreeAdelmanQuotients
+
 @Section Triangles over a truncated polynomial ring
 @InsertChunk TriangleCategory
 @InsertChunk ShiftOfInclusion
@@ -434,7 +729,3 @@ triangle. The example checks the two transported triangles explicitly.
 @InsertChunk CochainCategories
 @InsertChunk TwoTermComplex
 @InsertChunk CochainEquivalence
-
-@Section A presentation of a one-dimensional cokernel
-@InsertChunk FreydPresentation
-@InsertChunk FreydClassicalMaps
