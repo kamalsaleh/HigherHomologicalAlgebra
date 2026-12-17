@@ -1748,8 +1748,10 @@ its isomorphism to a standard mapping cone triangle.
 Which simple modules admit nonsplit extensions by one another?
 What do the relations of a quiver tell us about extensions of
 degree two? We compute the first three Ext groups for every ordered
-pair of simples in two ways. The last example follows a single
-map through both computations to see why it represents zero.
+pair of simples in two ways. We follow a nonzero map through
+both computations to see why it represents zero. Finally we compute
+all six products of degree-one generators and compare their classes
+in the stable and homotopy categories.
 
 @Subsection The bound quiver
 Over $k=\mathbf Q$ take the doubled quiver of type $A_3$ with
@@ -1931,6 +1933,151 @@ The last pair gives the dimension of the space of cochain maps
 before quotienting and the dimension in $K$ after quotienting.
 The same factorization through $P_u$ explains both vanishing results.
 
+@Section Yoneda products in the stable category
+The entry $E_2(v,v)=1$ leaves a question open. We can go from
+$L_v$ to $L_u$ and back using two classes of degree one, or we can
+go through $L_w$. Does either product vanish? If both survive,
+what scalar relates them?
+
+@Subsection Splicing two extensions
+Write $\alpha_{ij}\in\mathrm{Ext}^1_A(L_i,L_j)$ and
+$\alpha_{j\ell}\in\mathrm{Ext}^1_A(L_j,L_\ell)$. We write their
+Yoneda product in path order, first $\alpha_{ij}$, then
+$\alpha_{j\ell}$. Given representatives
+$$0\longrightarrow L_j\longrightarrow B\longrightarrow L_i\longrightarrow 0,
+\qquad 0\longrightarrow L_\ell\longrightarrow B'\longrightarrow L_j
+\longrightarrow 0,$$
+splice them at $L_j$ to obtain
+$$0\longrightarrow L_\ell\longrightarrow B'\longrightarrow B
+\longrightarrow L_i\longrightarrow 0.$$
+The middle map is the composite $B'\to L_j\to B$.
+
+Suppose $f:\Omega L_i\to L_j$ and $g:\Omega L_j\to L_\ell$
+represent the two classes. Lift $f$ to the projective covers and
+restrict the lift to the kernels.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+\Omega^2 L_i & \longrightarrow & P(\Omega L_i) & \longrightarrow & \Omega L_i\\
+{\scriptstyle \Omega f}\big\downarrow\phantom{{\scriptstyle \Omega f}} &&
+\big\downarrow{\scriptstyle \widetilde f} && \big\downarrow{\scriptstyle f}\\
+\Omega L_j & \longrightarrow & P_j & \stackrel{p_j}{\longrightarrow} & L_j
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The map f lifts from the projective cover of ΩL_i to P_j and induces Ωf from Ω²L_i to ΩL_j on the kernels.</Alt>
+Pulling the second extension back along $f$ gives an extension of
+$\Omega L_i$ by $L_\ell$. Under dimension shifting this is the
+splice above. The diagram shows that its representative is
+$$\Omega^2 L_i\stackrel{\Omega f}{\longrightarrow}\Omega L_j
+\stackrel{g}{\longrightarrow}L_\ell.$$
+Thus $\alpha_{ij}\alpha_{j\ell}=[(\Omega f)g]$. Changing the lift
+changes this composite by a map through $P(\Omega L_i)$.
+
+@Subsection Fixing the generators and computing the products
+A choice of basis in each one-dimensional Ext space can change
+the scalar in a product. We fix the generators using the arrows.
+For $a:j\to i$ the Yoneda embedding gives $P_j\to P_i$ with
+image in $\mathrm{rad}\,P_i=\Omega L_i$. Call the induced map
+$z:P_j\to\Omega L_i$. Choose $f:\Omega L_i\to L_j$ with $zf=p_j$.
+This selects the summand $L_j$ of the top of $\Omega L_i$.
+For instance <C>vu</C> represents $\alpha_{vu}$ and uses the
+arrow $a:u\to v$ because our modules are presheaves.
+@InsertChunk YonedaA3Generators
+The six composable pairs occur in the order $uvu,uvw,vuv,vwv,wvu,wvw$.
+Here $uvw$ denotes the product $\alpha_{uv}\alpha_{vw}$.
+@InsertChunk YonedaA3Stable
+The paths $uvw$ and $wvu$ give zero, as their degree-two Ext
+spaces vanish. All four returns survive. In particular,
+$$\alpha_{vu}\alpha_{uv}=-\alpha_{vw}\alpha_{wv}\ne 0.$$
+The sign can be read from the resolution of $L_v$. The two
+projections from $P_u\oplus P_w$ lift the generators for the first
+step. Applied after the differential $(b,-c)$, they give $b$ and
+$-c$. Our normalization sends $b$ and $c$ to the same top map
+$p_v$. Thus the two products pick out the coefficients $1$ and
+$-1$ of the relation $ba-cd$.
+
+@Section Verifying the products in the homotopy category
+@Subsection From syzygies to cochain maps
+Continue with the projective resolutions <C>R</C> and the category
+<C>D</C> of cochain complexes above. Write $q_{i,1}:R_i^{-1}\to
+\Omega L_i$ and $q_{i,2}:R_i^{-2}\to\Omega^2 L_i$ for the
+differentials with targets restricted to the successive kernels.
+We check that the first map is the projective cover used for the
+second stable syzygy. This lets us use the same representatives
+in both categories.
+@InsertChunk YonedaA3Covers
+A map $f:\Omega L_i\to L_j$ gives a cochain map
+$F:R_i^\bullet\to L_j[1]$ with component $q_{i,1}f$ in degree
+$-1$. Similarly $g$ gives $G:R_j^\bullet\to L_\ell[1]$.
+To compute in degree two we keep degrees $-3$ through $0$ of
+the source and $-2$ through $0$ of the intermediate resolution.
+After shifting the latter by one, both start in degree $-3$.
+This retains the cochain condition in degree $-3$ and every
+component that can enter a homotopy to $L_\ell[2]$.
+@InsertChunk YonedaA3Complexes
+
+@Subsection Lifting the first factor
+The target of $F$ is a stalk complex. To compose with $G[1]$
+we lift $F$ along the shifted augmentation $\varepsilon_j[1]$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+R_i^\bullet & \stackrel{\widetilde F}{\longrightarrow}
+& R_j^\bullet[1] & \stackrel{G[1]}{\longrightarrow} & L_\ell[2]\\
+& \searrow{\scriptstyle F} & \big\downarrow{\scriptstyle\varepsilon_j[1]} &&\\
+&& L_j[1] &&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The lift of F to R_j[1] followed by the shifted augmentation is F. Composing the lift with G[1] gives a map to L_ℓ[2].</Alt>
+Use <C>Lift</C> in <C>D</C> and check the four lifting equations
+as equalities of cochain maps.
+@InsertChunk YonedaA3Lifts
+Now form $[\widetilde F][G[1]]$ in <C>K</C> for all six pairs
+in the same order as before.
+@InsertChunk YonedaA3Composition
+
+@Subsection Comparing the individual classes
+There are two signs to distinguish. The relative sign between the
+returns through $u$ and $w$ comes from $ba-cd$. A second sign
+occurs for every pair when comparing with the unsigned cochain
+representative of a degree-two class.
+
+Indeed, the differential of $R_j^\bullet[1]$ in degree $-2$
+is $-d_j^{-1}$. The cochain condition gives
+$$d_i^{-2}\widetilde F^{-1}=-\widetilde F^{-2}d_j^{-1}.$$
+Since $\widetilde F^{-1}$ lifts $f$, its restriction to the
+kernels represents $\Omega f$. Factoring both sides through
+$\Omega L_j$ and postcomposing with $g$ gives
+$$\widetilde F^{-2}q_{j,1}g=-q_{i,2}(\Omega f)g$$
+for this choice of lift. A different lift gives the same class in
+$K$. Thus the product in $K$ is the negative of the unsigned map
+obtained by precomposing the stable product with $q_{i,2}$.
+
+We first check both signs on the nonzero product through $u$ at
+$v$. Then we compare all six classes in their respective Hom spaces.
+@InsertChunk YonedaA3Comparison
+
+@Subsection Why degree three needs new generators
+Let $L=L_u\oplus L_v\oplus L_w$. Choose the three nonzero return
+products $uvu$, $vuv$ and $wvw$ as basis elements $z_u,z_v,z_w$
+of $\mathrm{Ext}^2_A(L,L)$. In this basis both computations give
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{c|cccccc}
+\mathrm{path} & uvu & uvw & vuv & vwv & wvu & wvw\\ \hline
+\mathrm{product} & z_u & 0 & z_v & -z_v & 0 & z_w
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">In order uvu, uvw, vuv, vwv, wvu, wvw the products are z_u, 0, z_v, −z_v, 0, z_w.</Alt>
+Thus products of degree-one classes span degree two. What about
+degree three? Each step of degree one switches between the middle
+vertex and an end vertex. After three steps the endpoints lie in
+opposite parts, where every entry of $E_3$ is zero. Hence every
+triple product vanishes. Yet $E_3(v,v)=1$ since $\Omega^3 L_v\cong L_v$.
+In particular the Ext algebra needs generators in degree three.
 
 @Chapter Operation reference
 @Section Quotient constructors
