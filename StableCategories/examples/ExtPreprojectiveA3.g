@@ -132,3 +132,102 @@ V := sh( stalk( N ), 2 );;
 #! [ 1, 0 ]
 #! @EndExample
 #! @EndChunk
+
+#! @BeginChunk YonedaA3Generators
+#! @BeginExample
+p := List( L, EpimorphismFromProjectiveCoverObject );;
+yo := YonedaEmbeddingOfSourceCategory( C );;
+intoRadical := { i, a } -> KernelLift( p[i], yo( a ) );;
+edge := { i, j, a } -> rec( src := i, dst := j,
+    alpha := Colift( intoRadical( i, a ), p[j] ) / S );;
+uv := edge( 1, 2, A.b );;
+vu := edge( 2, 1, A.a );;
+vw := edge( 2, 3, A.d );;
+wv := edge( 3, 2, A.c );;
+edges := [ uv, vu, vw, wv ];;
+List( edges, f -> IsZeroForMorphisms( f.alpha ) );
+#! [ false, false, false, false ]
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk YonedaA3Stable
+#! @BeginExample
+pairs := [ [ uv, vu ], [ uv, vw ], [ vu, uv ],
+           [ vw, wv ], [ wv, vu ], [ wv, vw ] ];;
+stableProduct := { f, g } ->
+    PreCompose( InverseShiftOfMorphism( f.alpha ), g.alpha );;
+products := List( pairs, pair -> stableProduct( pair[1], pair[2] ) );;
+List( products, IsZeroForMorphisms );
+#! [ false, true, false, false, true, false ]
+eq := IsCongruentForMorphisms;;
+eq( products[3], -products[4] );
+#! true
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk YonedaA3Covers
+#! @BeginExample
+ids := [ 1 .. 3 ];;
+res := List( R, UnderlyingCell );;
+q1 := List( ids, i -> KernelLift( p[i], res[i]^(-1) ) );;
+List( ids, i -> eq( q1[i],
+    EpimorphismFromProjectiveCoverObject( omega( i, 1 ) ) ) );
+#! [ true, true, true ]
+q2 := List( ids, i -> KernelLift( q1[i], res[i]^(-2) ) );;
+List( ids, i -> IsEqualForObjects( Target( q2[i] ), omega( i, 2 ) ) );
+#! [ true, true, true ]
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk YonedaA3Complexes
+#! @BeginExample
+clip := { i, n } -> CreateComplex( D,
+    List( [ -n .. -1 ], r -> res[i]^r ), -n );;
+long := List( ids, i -> clip( i, 3 ) );;
+short := List( ids, i -> clip( i, 2 ) );;
+eps := List( ids, i -> CreateComplexMorphism( D, short[i], [ p[i] ], 0,
+    UnderlyingCell( T[i] ) ) );;
+cocycle := { B, n, z } -> CreateComplexMorphism( D, B, [ z ], -n,
+    UnderlyingCell( sh( stalk( Target( z ) ), n ) ) );;
+degreeOne := { B, f } -> cocycle( B, 1,
+    PreCompose( q1[f.src], UnderlyingCell( f.alpha ) ) );;
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk YonedaA3Lifts
+#! @BeginExample
+sm := ShiftOfMorphismByInteger;;
+aug := List( eps, e -> UnderlyingCell( sm( e / K, 1 ) ) );;
+liftEdge := f -> Lift( degreeOne( long[f.src], f ), aug[f.dst] );;
+List( edges, f -> IsWellDefined( liftEdge( f ) ) and
+    eq( PreCompose( liftEdge( f ), aug[f.dst] ),
+        degreeOne( long[f.src], f ) ) );
+#! [ true, true, true, true ]
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk YonedaA3Composition
+#! @BeginExample
+homotopyProduct := { f, g } -> PreCompose( liftEdge( f ) / K,
+    sm( degreeOne( short[g.src], g ) / K, 1 ) );;
+composites := List( pairs,
+    pair -> homotopyProduct( pair[1], pair[2] ) );;
+List( composites, IsZeroForMorphisms );
+#! [ false, true, false, false, true, false ]
+eq( composites[3], -composites[4] );
+#! true
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk YonedaA3Comparison
+#! @BeginExample
+unsigned := { i, z } -> cocycle( long[i], 2,
+    PreCompose( q2[i], UnderlyingCell( z ) ) ) / K;;
+images := ListN( pairs, products,
+    { pair, z } -> unsigned( pair[1].src, z ) );;
+[ eq( composites[3], images[3] ), eq( composites[3], -images[3] ) ];
+#! [ false, true ]
+ListN( composites, images, { a, b } -> eq( a, -b ) );
+#! [ true, true, true, true, true, true ]
+#! @EndExample
+#! @EndChunk
