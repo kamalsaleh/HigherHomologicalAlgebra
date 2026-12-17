@@ -3,4 +3,5 @@
 #
 # Reading the implementation part of the package.
 #
+ReadPackage( "StableCategories", "gap/TriangleWitnesses.gi" );
 ReadPackage( "StableCategories", "gap/StableCategories.gi" );

@@ -47,8 +47,19 @@ Use `IsCongruentForMorphisms` for equality modulo projectives.
 The last three constructors also compute stable Hom objects when the
 ambient Hom structure has a suitable abelian range with a projective
 distinguished object. The Frobenius constructor provides shifts, unit and
-counit comparisons, standard cones and maps between them. General
-rotation and octahedral witnesses remain open.
+counit comparisons, standard cones and maps between them. It also computes
+witnesses in both directions for rotation, inverse rotation and the octahedral axiom.
+
+See [TriangleWitnesses](tst/TriangleWitnesses.tst) for diagram checks
+over the truncated polynomial ring. Given composable stable morphisms
+`f` and `g`, the following calls store explicit comparisons with standard triangles.
+
+```gap
+t := StandardExactTriangle( f );;
+Rotation( t : compute_witnesses := true );;
+InverseRotation( t : compute_witnesses := true );;
+ExactTriangleByOctahedralAxiom( f, g, PreCompose( f, g ) : compute_witnesses := true );;
+```
 
 ## Migration and tests
 

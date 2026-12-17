@@ -233,6 +233,7 @@ InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory, IsFunction, I
         m := PreCompose( extension, j ) + PreCompose( correction, l );
         return StableCategoryMorphism( Z, UniversalMorphismFromPushout( d, [ m, PreCompose( v, l ) ] ), W );
     end );
+    STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES( S, i, p, span );
     Finalize( S );
     return S;
 end );
