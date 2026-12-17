@@ -20,7 +20,7 @@ AutoDoc( rec(
             LateExtraPreamble := """
                 \usepackage{lmodern}
                 \fvset{samepage=true}
-                \geometry{left=21mm,right=21mm}
+                \geometry{left=20.75mm,right=20.75mm}
                 % Many thanks to https://tex.stackexchange.com/questions/22466/how-to-convince-fancyvrb-to-give-overfull-warnings/534486#534486
                 \makeatletter
                 \def\FV@ListProcessLine#1{%
