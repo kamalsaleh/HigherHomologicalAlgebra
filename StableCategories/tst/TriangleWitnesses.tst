@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #@local k, B, A, C, V, M, S, X, Y, f, g, h
-#@local check, rotate, octahedron, eq, j, q, t, z, mixed, triangle
+#@local check, rotate, octahedron, eq, j, q, t, z, mixed, triangle, a, b
+#@local c
 
 gap> LoadPackage( "StableCategories", false );;
 
@@ -33,6 +34,30 @@ gap> check := function ( a, b, c, into, from )
 >     Assert( 0, eq( PreCompose( j( a ), from ), b ) );
 >     Assert( 0, eq( PreCompose( from, c ), q( a ) ) );
 > end;;
+
+# The identity triangle with a nonzero third object admits a
+# comparison with the standard cone, but that map is not invertible.
+# With all three arrows zero the comparison system has no solution.
+gap> for a in [ IdentityMorphism( X ), ZeroMorphism( X, X ) ] do
+>     b := ZeroMorphism( X, X );
+>     c := ZeroMorphism( X, ShiftOfObject( X ) );
+>     Assert( 0, not IsExactTriangle( a, b, c ) );
+>     Assert( 0, WitnessIsomorphismIntoStandardConeObject( a, b, c ) = fail );
+>     Assert( 0, WitnessIsomorphismFromStandardConeObject( a, b, c ) = fail );
+>     t := ExactTriangle( CategoryOfExactTriangles( S ), a, b, c );
+>     Assert( 0, not IsWellDefined( t ) );
+>     Assert( 0, WitnessIsomorphismIntoStandardExactTriangle( t ) = fail );
+>     Assert( 0, WitnessIsomorphismFromStandardExactTriangle( t ) = fail );
+> od;
+
+# Transport the standard triangle by minus the identity on the cone.
+gap> a := ZeroMorphism( X, X );;
+gap> b := -j( a );;
+gap> c := -q( a );;
+gap> IsExactTriangle( a, b, c );
+true
+gap> check( a, b, c, WitnessIsomorphismIntoStandardConeObject( a, b, c ),
+>     WitnessIsomorphismFromStandardConeObject( a, b, c ) );;
 
 gap> rotate := function ( a )
 >     check( j( a ), q( a ), -ShiftOfMorphism( a ),

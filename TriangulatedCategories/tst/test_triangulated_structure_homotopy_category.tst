@@ -152,6 +152,18 @@ gap> x := ShiftOfObject( InverseShiftOfObject( A ) ) = A and ShiftOfMorphism( In
 gap> check( x );
 gap> x := Shift( Shift( A, -1 ), 1 ) = A and Shift( Shift( alpha, -1 ), 1 ) = alpha;;
 gap> check( x );
+gap> # Test recognition independently of witnesses cached by triangle constructors.
+gap> stalk := CreateComplex( complex_cat, Source( oid.dA_0 / cat ), 0 ) / homotopy_cat;;
+gap> zero := ZeroMorphism( stalk, stalk );;
+gap> zero_to_shift := ZeroMorphism( stalk, ShiftOfObject( stalk ) );;
+gap> IsExactTriangle( IdentityMorphism( stalk ), zero, zero_to_shift );
+false
+gap> IsExactTriangle( zero, zero, zero_to_shift );
+false
+gap> WitnessIsomorphismIntoStandardConeObject( zero, zero, zero_to_shift ) = fail;
+true
+gap> IsExactTriangle( zero, -MorphismIntoStandardConeObject( zero ), -MorphismFromStandardConeObject( zero ) );
+true
 gap> i_alpha := MorphismIntoStandardConeObject( alpha );;
 gap> p_alpha := MorphismFromStandardConeObject( alpha );;
 gap> i_beta := MorphismIntoStandardConeObject( beta );;
