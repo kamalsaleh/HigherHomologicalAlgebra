@@ -69,9 +69,15 @@ See [FreePresentations.g](examples/FreePresentations.g) for quivers with
 explicit witnesses. The [regression tests](tst/FreePresentations.tst) also
 cover presentations without the witness relation.
 
-The last three constructors also compute stable Hom objects when the
-ambient Hom structure has a suitable abelian range with a projective
-distinguished object. The Frobenius constructor provides shifts, unit and
+The lifting, colifting and Frobenius constructors inherit the Hom structure
+when its range is abelian, its distinguished object is a projective generator,
+and the required cokernels and lifts are computable. Faithfulness of Hom from
+the distinguished object is assumed. Use `StableHomRelation( X, Y )` and
+`StableHomProjection( X, Y )` to inspect the cokernel presentation.
+See [StableHom.g](examples/StableHom.g) for the Hom interpretation and
+[StableHom.tst](tst/StableHom.tst) for the induced action on maps.
+
+The Frobenius constructor provides shifts, unit and
 counit comparisons, standard cones and maps between them. It also computes
 witnesses in both directions for rotation, inverse rotation and the octahedral axiom.
 
