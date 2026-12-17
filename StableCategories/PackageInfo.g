@@ -76,6 +76,7 @@ Dependencies := rec(
                            [ "QuotientCategories", ">= 2026.12-03" ],
                           ],
   SuggestedOtherPackages := [ [ "FpLinearCategories", ">= 2026.12-07" ],
+                              [ "FreydCategoriesForCAP", ">= 2026.12-02" ],
                               [ "FunctorCategories", ">= 2026.12-17" ],
                               [ "HomotopyCategories", ">= 2026.07-01" ] ],
   ExternalConditions := [ ],

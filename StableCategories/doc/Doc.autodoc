@@ -66,6 +66,38 @@ additional triangulated structure. For a finalized category one may also
 pass a unary approximation function directly as the second constructor
 argument without installing a system.
 
+@Section Recovering the Freyd category from squares
+Represent an object of the arrow category by $a:R\to M$. A map to
+$b:S\to N$ is a square $(u,v)$ with $bu=va$. In the Freyd category
+the square represents zero precisely when $v=bw$ for some $w:M\to S$.
+Take the distinguished class of arrows to be the split epimorphisms.
+
+@Subsection The colifting construction in the thesis
+The left approximation of $a$ is the square $(\iota_R,1_M)$ into
+$[a,1_M]:R\oplus M\to M$. An extension to $b$ must have components
+$([u,w],v)$, so it exists precisely when $bw=v$. If $b$ splits, one
+can always choose $w$ using a section. This construction needs only
+direct sums in the base category.
+
+@Subsection A lifting construction when kernels exist
+Let $k:K\to S$ be a kernel of $b$. The right approximation of $b$ is
+the square $([1_S,k],b)$ from the projection $S\oplus K\to S$.
+Any lift gives $v=bw$. Conversely, given $w$, factor $u-wa$ through
+$k$ as $kt$. Then the column $(wa,t)$ together with $w$ gives a lift.
+If $a$ has a section $s$, take $w=us$. This proves the right
+approximation property and shows that both systems give the Freyd ideal.
+
+@Subsection Comparing the computations
+The example realizes arrows as presheaves on a single generating arrow
+over the rationals. For $a=\mathrm{diag}(1,0)$ the square $(1,a)$ is
+nonzero before quotienting and vanishes in both quotients. The identity
+square survives. The stable endomorphism space is one-dimensional.
+For each quotient a CAP functor forgets $u$ and retains $v$. Its inverse
+uses <C>MorphismWitness</C> to recover a compatible $u$. Two choices
+differ by a square with second component zero, hence give the same class.
+The example checks both round trips and composition.
+See <F>tst/Freyd.tst</F> for additional checks.
+
 @Section Examples
 These examples require FpLinearCategories and FunctorCategories.
 For the quiver with one arrow the two quotients kill different objects.
@@ -402,3 +434,7 @@ triangle. The example checks the two transported triangles explicitly.
 @InsertChunk CochainCategories
 @InsertChunk TwoTermComplex
 @InsertChunk CochainEquivalence
+
+@Section A presentation of a one-dimensional cokernel
+@InsertChunk FreydPresentation
+@InsertChunk FreydClassicalMaps
