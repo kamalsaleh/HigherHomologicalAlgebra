@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #@local k, B, A, C, V, M, S, X, Y, f, g, h
 #@local check, rotate, octahedron, eq, j, q, t, z, mixed, triangle, a, b
-#@local c
+#@local c, data, original, i, p, m
 
 gap> LoadPackage( "StableCategories", false );;
 
@@ -46,6 +46,7 @@ gap> for a in [ IdentityMorphism( X ), ZeroMorphism( X, X ) ] do
 >     Assert( 0, WitnessIsomorphismFromStandardConeObject( a, b, c ) = fail );
 >     t := ExactTriangle( CategoryOfExactTriangles( S ), a, b, c );
 >     Assert( 0, not IsWellDefined( t ) );
+>     Assert( 0, ConflationFromExactTriangle( t ) = fail );
 >     Assert( 0, WitnessIsomorphismIntoStandardExactTriangle( t ) = fail );
 >     Assert( 0, WitnessIsomorphismFromStandardExactTriangle( t ) = fail );
 > od;
@@ -58,6 +59,54 @@ gap> IsExactTriangle( a, b, c );
 true
 gap> check( a, b, c, WitnessIsomorphismIntoStandardConeObject( a, b, c ),
 >     WitnessIsomorphismFromStandardConeObject( a, b, c ) );;
+
+# The chosen injective conflation has connecting map -id, not +id.
+gap> i := InflationIntoSomeExactInjectiveObject( M );;
+gap> p := ExactCokernelProjection( i );;
+gap> t := ExactTriangleFromConflation( S, i, p );;
+gap> eq( t^2, -IdentityMorphism( ShiftOfObject( X ) ) );
+true
+gap> eq( t^2, ConnectingMorphismOfConflation( S, i, p ) );
+true
+gap> IsExactTriangle( t^0, t^1, t^2 );
+true
+gap> m := MorphismOfExactTrianglesFromMorphismOfConflations( t, -IdentityMorphism( M ),
+>     -IdentityMorphism( Target( i ) ), -IdentityMorphism( Target( p ) ), t );;
+gap> IsWellDefined( m );
+true
+
+gap> for original in [ t, StandardExactTriangle( f ), ExactTriangle( CategoryOfExactTriangles( S ), a, b, c ) ] do
+>     data := ConflationFromExactTriangle( original );
+>     Assert( 0, IsConflationPair( data.inflation, data.deflation ) );
+>     Assert( 0, IsWellDefined( data.toOriginal ) and IsWellDefined( data.fromOriginal ) );
+>     Assert( 0, eq( PreCompose( data.toOriginal, data.fromOriginal ), IdentityMorphism( data.triangle ) ) );
+>     Assert( 0, eq( PreCompose( data.fromOriginal, data.toOriginal ), IdentityMorphism( original ) ) );
+>     check( data.triangle^0, data.triangle^1, data.triangle^2,
+>         WitnessIsomorphismIntoStandardExactTriangle( data.triangle )[2],
+>         WitnessIsomorphismFromStandardExactTriangle( data.triangle )[2] );
+> od;
+
+# For the nonsplit extension of the simple by itself over Q[x]/(x^3),
+# all three stable arrows are nonzero. Compare with the unsigned map
+# induced on cokernels by the extension into the injective envelope.
+gap> i := UnderlyingCell( g );;
+gap> p := ExactCokernelProjection( i );;
+gap> t := ExactTriangleFromConflation( S, i, p );;
+gap> a := InflationIntoSomeExactInjectiveObject( Source( i ) );;
+gap> b := ExactInjectiveColift( i, a );;
+gap> c := ColiftAlongDeflation( p, PreCompose( b, ExactCokernelProjection( a ) ) ) / S;;
+gap> not IsZeroForMorphisms( t^0 ) and not IsZeroForMorphisms( t^1 );
+true
+gap> eq( t^2, -c ) and not eq( t^2, c );
+true
+gap> check( t^0, t^1, t^2, WitnessIsomorphismIntoStandardExactTriangle( t )[2],
+>     WitnessIsomorphismFromStandardExactTriangle( t )[2] );;
+
+# The split extension has zero connecting class.
+gap> i := InjectionOfCofactorOfDirectSum( [ M, M ], 1 );;
+gap> p := ProjectionInFactorOfDirectSum( [ M, M ], 2 );;
+gap> IsZeroForMorphisms( ConnectingMorphismOfConflation( S, i, p ) );
+true
 
 gap> rotate := function ( a )
 >     check( j( a ), q( a ), -ShiftOfMorphism( a ),
