@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+#! @BeginChunk TriangleCategory
+#! @BeginExample
+LoadPackage( "FunctorCategories" );;
+LoadPackage( "StableCategories" );;
+k := HomalgFieldOfRationals( );;
+B := k[PathCategory( FinQuiver( "triangleManual(v)[x:v->v]" ) )];;
+A := AlgebroidFromDataTables( B / [ B.x^3 ] );;
+C := PreSheaves( A : check_admissibility := true, FinalizeCategory := false );;
+AddExactStructureFromAbelianCategory( C );
+AddFrobeniusStructure( C, MonomorphismIntoInjectiveEnvelopeObject,
+                      EpimorphismFromProjectiveCoverObject );
+Finalize( C );;
+S := StableCategoryOfFrobeniusCategory( C );;
+V := 1 / Target( C );;
+M := CreatePreSheafByValues( C, Pair( [ V ], [ ZeroMorphism( V, V ) ] ) );;
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk ShiftOfInclusion
+#! @BeginExample
+Ms := M / S;;
+OmegaM := InverseShiftOfObject( Ms );;
+inc := UnderlyingCell( BasisOfExternalHom( Ms, OmegaM )[1] );;
+a := InflationIntoSomeExactInjectiveObject( Source( inc ) );;
+b := InflationIntoSomeExactInjectiveObject( Target( inc ) );;
+t := ExactInjectiveColift( a, PreCompose( inc, b ) );;
+s := ExactCokernelColift( a,
+         PreCompose( t, ExactCokernelProjection( b ) ) );;
+IsCongruentForMorphisms( s / S, ShiftOfMorphism( inc / S ) );
+#! true
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk OctahedralInputs
+#! @BeginExample
+f := BasisOfExternalHom( OmegaM, Ms )[1];;
+g := inc / S;;
+h := PreCompose( f, g );;
+[ IsZeroForMorphisms( UnderlyingCell( h ) ), IsZeroForMorphisms( h ) ];
+#! [ false, true ]
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk OctahedralComparisons
+#! @BeginExample
+rot := Rotation( StandardExactTriangle( f ) : compute_witnesses := true );;
+invrot := InverseRotation( StandardExactTriangle( f )
+                           : compute_witnesses := true );;
+oct := ExactTriangleByOctahedralAxiom( f, g, h
+                                       : compute_witnesses := true );;
+into := WitnessIsomorphismIntoStandardExactTriangle( oct );;
+back := WitnessIsomorphismFromStandardExactTriangle( oct );;
+[ IsWellDefined( into ), IsWellDefined( back ) ];
+#! [ true, true ]
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk PeriodicDimensions
+#! @BeginExample
+List( [ 1 .. 4 ], n ->
+    Length( BasisOfExternalHom( ShiftOfObjectByInteger( Ms, -n ), Ms ) ) );
+#! [ 1, 1, 1, 1 ]
+List( [ 1 .. 4 ], n ->
+    Length( BasisOfExternalHom( Ms, ShiftOfObjectByInteger( Ms, n ) ) ) );
+#! [ 1, 1, 1, 1 ]
+#! @EndExample
+#! @EndChunk

@@ -25,6 +25,12 @@ DeclareOperation( "StableCategoryByClassOfLiftingObjects", [ IsCapCategory, IsFu
 DeclareOperation( "StableCategoryByClassOfColiftingObjects", [ IsCapCategory, IsFunction ] );
 
 #! @Description
+#! Use the exact operations installed on a finalized Frobenius category.
+#! @Arguments C
+DeclareOperation( "StableCategoryOfFrobeniusCategory", [ IsCapCategory ] );
+
+#! @Description
+#! Compatibility form for finalized categories without an installed exact structure.
 #! The caller certifies a Frobenius exact structure. Supply stable choices
 #! of inflations into injectives and deflations from projectives.
 #! Ambient kernels, cokernels, pushouts, lifts and colifts must compute

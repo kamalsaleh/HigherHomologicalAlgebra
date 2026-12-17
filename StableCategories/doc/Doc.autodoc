@@ -65,6 +65,181 @@ The two comparison morphisms are available via
 <C>WitnessIsomorphismIntoStandardExactTriangle</C> and
 <C>WitnessIsomorphismFromStandardExactTriangle</C>.
 
+@Chapter Exact and Frobenius categories
+@Section What makes an exact structure computable?
+This chapter follows Kamal Saleh, <Emph>Constructive Category Theory and
+Tilting Equivalences via Strong Exceptional Sequences</Emph> (doctoral
+thesis, University of Siegen, 2022), Section 5.3, especially Definitions
+5.20, 5.21, 5.22 and 5.24. We write $gf$ for $g\circ f$, which is
+<C>PreCompose( f, g )</C> in GAP.
+
+Let $\mathcal C$ be additive. An exact structure $\mathcal E$ selects
+kernel-cokernel pairs
+$$A \mathop{\longrightarrow}^{j} B \mathop{\longrightarrow}^{e} D.$$
+Such a pair is a <Emph>conflation</Emph>. Its first map is an
+<Emph>inflation</Emph> and its second a <Emph>deflation</Emph>.
+Thus $j$ is a kernel of $e$ and $e$ is a cokernel of $j$. This formulation
+only requires kernels and cokernels for the indicated maps.
+
+The seven axioms in the thesis can be read as follows.
+<List>
+<Item>E1. A pair isomorphic to a conflation is a conflation.</Item>
+<Item>E2. Composites of inflations are inflations, and composites of
+deflations are deflations.</Item>
+<Item>E3. The canonical inclusion and projection
+$A\to A\oplus D\to D$ form a conflation.</Item>
+<Item>E4. Pulling back a deflation along any map to its target is
+possible and gives a deflation.</Item>
+<Item>E5. Pushing out an inflation along any map from its source is
+possible and gives an inflation.</Item>
+<Item>E6. If $a$ has a kernel and $ab$ is a deflation, then $a$ is a
+deflation.</Item>
+<Item>E7. If $a$ has a cokernel and $ba$ is an inflation, then $a$ is
+an inflation.</Item>
+</List>
+
+Computability requires algorithms for the existence statements, a
+decision procedure for conflations and a way to complete either
+admissible map to a conflation. Given an inflation <C>j</C> and a
+deflation <C>e</C>, the following calls illustrate the distinction.
+@BeginLog
+IsConflationPair( j, e );
+IsConflationPair( j, ExactCokernelProjection( j ) );
+IsConflationPair( ExactKernelEmbedding( e ), e );
+@EndLog
+The last two tests return <K>true</K>. The first can fail even when
+$ej=0$. For instance, take $0\to B\to 0$ with $B$ nonzero. The default
+test checks admissibility and vanishing of the composite, then asks
+whether the induced map <C>ExactKernelLift( e, j )</C> from $A$ to
+the chosen kernel of $e$ is an isomorphism. This implements invariance
+under a change of kernel representative.
+
+@Subsection Computing the universal squares
+For $j:A\to B$ an inflation and $f:A\to Y$, the map
+$(j,-f):A\to B\oplus Y$ is an inflation. Indeed it factors through the
+split graph inclusion $(1,-f)$ followed by $j\oplus 1_Y$.
+Its exact cokernel is the pushout. The two summand inclusions followed
+by the cokernel projection give $u:B\to Q$ and $v:Y\to Q$.
+@BeginLog
+Q := ExactPushout( j, f );;
+u := InjectionOfFirstCofactorOfExactPushout( j, f );;
+v := InjectionOfSecondCofactorOfExactPushout( j, f );;
+IsInflation( v );
+IsCongruentForMorphisms( PreCompose( j, u ), PreCompose( f, v ) );
+@EndLog
+For $c:B\to Z$ and $d:Y\to Z$ with $cj=df$, the row $[c,d]$
+annihilates $(j,-f)$. Its unique descent is
+<C>UniversalMorphismFromExactPushout( j, f, c, d )</C>.
+Dually, for a deflation $e:B\to D$ and $g:Y\to D$,
+<C>ExactFiberProduct( e, g )</C> is the exact kernel of
+$[e,-g]:B\oplus Y\to D$. Its projection to $Y$ is a deflation.
+
+@Section From relative projectives to the stable category
+An object $P$ is $\mathcal E$-projective if every map $f:P\to D$
+lifts along every deflation $e:B\to D$. The operation
+<C>ExactProjectiveLift( f, e )</C> computes $l$ with $el=f$.
+Dually, $I$ is $\mathcal E$-injective if any $f:A\to I$ extends
+across every inflation $j:A\to B$. The operation
+<C>ExactInjectiveColift( j, f )</C> computes $h$ with $hj=f$.
+
+Having enough of both means that for each $X$ we can choose a
+deflation $p_X:P_X\to X$ from a relative projective and an inflation
+$i_X:X\to I_X$ into a relative injective. The category is
+<Emph>Frobenius</Emph> when it has enough of both and the two classes
+coincide. Neither minimality nor functorial choices are required.
+@BeginLog
+p := DeflationFromSomeExactProjectiveObject( X );;
+i := InflationIntoSomeExactInjectiveObject( X );;
+@EndLog
+Now $X$ is relative projective precisely when $p_X$ splits. One direction
+lifts the identity of $X$, and the converse uses that a retract of a
+projective is projective. The dual test asks whether $i_X$ splits.
+These are the default tests for <C>IsExactProjectiveObject</C> and
+<C>IsExactInjectiveObject</C> when the splitting tests are available.
+
+@Subsection Deciding equality and computing witnesses
+In the stable quotient we identify $f,g:X\to Y$ when $f-g$ factors
+through a projective-injective object. Lemma 5.25 reduces the search
+over all such objects to a single lifting problem. If $f-g=ba$ through
+$P$, lift $b:P\to Y$ along $p_Y$ and compose the lift with $a$.
+Conversely, any lift of $f-g$ along $p_Y$ gives the required
+factorization through $P_Y$. The dual argument extends $f-g$ across
+$i_X$. To recover witnesses for a stable equality, use
+@BeginLog
+d := f - g;;
+if IsLiftableAlongDeflationFromSomeExactProjectiveObject( d ) then
+    l := LiftAlongDeflationFromSomeExactProjectiveObject( d );;
+    h := ColiftAlongInflationIntoSomeExactInjectiveObject( d );;
+fi;
+@EndLog
+The witnesses satisfy $p_Y l=d=h i_X$ in the ambient category.
+The stable zero test uses the lift. The extension also lets us correct
+a square which commutes only in the quotient.
+
+@Subsection Why suspension and cones descend
+Write $q_X:I_X\to\Sigma X$ for the exact cokernel of $i_X$.
+To suspend $f:X\to Y$, extend $i_Y f$ across $i_X$ to $t:I_X\to I_Y$.
+Then $q_Y t$ annihilates $i_X$, so it induces a map on cokernels.
+@BeginLog
+i := InflationIntoSomeExactInjectiveObject( X );;
+j := InflationIntoSomeExactInjectiveObject( Y );;
+t := ExactInjectiveColift( i, PreCompose( f, j ) );;
+s := ExactCokernelColift( i,
+         PreCompose( t, ExactCokernelProjection( j ) ) );;
+@EndLog
+Two choices of $t$ differ by a map through $q_X$. The induced maps
+therefore differ by a map through $I_Y$ and give the same stable class.
+If $f=h i_X$, we may take $t=i_Y h$, giving zero on cokernels.
+Dually, the inverse suspension uses the exact kernel of $p_X$.
+
+Push out $i_X$ along $f$ as above. The compatible pair $(q_X,0)$
+induces the last map of the standard triangle
+$$X\longrightarrow Y\longrightarrow C(f)\longrightarrow\Sigma X.$$
+Schanuel's lemma (Lemma 5.26) compares two choices of injective
+inflation by extending each across the other. The induced maps on
+cokernels and on pushouts are inverse in the stable category.
+This explains why the concrete representatives may vary. Theorem 5.29
+establishes the triangulated structure.
+
+@Section Choosing an exact structure
+Install the operations on a fresh additive category before finalization.
+A category returned from a cache may already carry a structure.
+For the usual structure on an abelian Frobenius category with computable
+injective envelopes and projective covers, use the following calls.
+@BeginLog
+AddExactStructureFromAbelianCategory( C );
+AddFrobeniusStructure( C, MonomorphismIntoInjectiveEnvelopeObject,
+                      EpimorphismFromProjectiveCoverObject );
+Finalize( C );
+S := StableCategoryOfFrobeniusCategory( C );;
+@EndLog
+
+The caller certifies the exact and Frobenius axioms. The constructor checks
+the availability of the operations it needs. In particular, being abelian
+alone does not imply that the usual exact structure is Frobenius.
+
+@Subsection Two structures on modules over the dual numbers
+Let $R=\mathbf{Q}[x]/(x^2)$ and $M=R/(x)$. In the usual exact structure
+the sequence $M\to R\to M$ given by $1\mapsto x$ and the quotient map
+is a conflation. It cannot split since every map $M\to R$ lands in
+$(x)$. Thus the identity of $M$ survives in the stable category.
+In fact its stable endomorphism space has dimension one.
+
+On a fresh copy of the category, <C>AddSplitExactStructure( C )</C>
+instead takes only split conflations and supplies identity approximations.
+Every object is then projective-injective, so the same sequence fails
+the conflation test and the stable endomorphism space of $M$ is zero.
+Run the following example to check both computations.
+See <F>tst/ExactStructures.tst</F> for additional checks.
+
+@Subsection Custom exact structures
+For a custom exact category, set <C>SetIsExactCategory( C, true )</C>
+and install the admissibility tests, paired kernels and cokernels and
+factorizations using the Add-methods. The derivations use ambient lifts
+and colifts when available. Specialized methods can be installed directly.
+The three-argument stable constructor uses ambient operations for compatibility
+with previously finalized categories.
+
 @Chapter Worked examples
 
 @Section Projectives and injectives for a single arrow
@@ -75,3 +250,23 @@ The two comparison morphisms are available via
 
 @Section A resolution of period two
 @InsertChunk PeriodTwo
+
+@Section Completing a conflation
+@InsertChunk ExactModuleCategory
+@InsertChunk CompleteExactPair
+@InsertChunk PullBackCover
+@InsertChunk PushOutKernel
+
+@Section Factoring through projectives and injectives
+@InsertChunk FrobeniusModules
+@InsertChunk FrobeniusApproximations
+@InsertChunk FrobeniusQuotient
+@InsertChunk FrobeniusWitnesses
+@InsertChunk SimpleAndCover
+
+@Section Triangles over a truncated polynomial ring
+@InsertChunk TriangleCategory
+@InsertChunk ShiftOfInclusion
+@InsertChunk OctahedralInputs
+@InsertChunk OctahedralComparisons
+@InsertChunk PeriodicDimensions

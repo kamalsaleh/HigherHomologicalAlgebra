@@ -4,4 +4,6 @@
 # Reading the declaration part of the package.
 #
 
+ReadPackage( "StableCategories", "gap/Exact.gd" );
+ReadPackage( "StableCategories", "gap/ExactDeclarations.autogen.gd" );
 ReadPackage( "StableCategories", "gap/StableCategories.gd" );

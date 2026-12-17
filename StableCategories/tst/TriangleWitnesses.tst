@@ -5,14 +5,16 @@
 gap> LoadPackage( "StableCategories", false );;
 
 gap> k := HomalgFieldOfRationals( );;
-gap> B := k[PathCategory( FinQuiver( "q(o)[x:o->o]" ) )];;
+gap> B := k[PathCategory( FinQuiver( "tri(v)[x:v->v]" ) )];;
 gap> A := AlgebroidFromDataTables( B / [ B.x^3 ] );;
-gap> C := PreSheaves( A : check_admissibility := true );;
+gap> C := PreSheaves( A : check_admissibility := true, FinalizeCategory := false );;
+gap> AddExactStructureFromAbelianCategory( C );
+gap> AddFrobeniusStructure( C, MonomorphismIntoInjectiveEnvelopeObject, EpimorphismFromProjectiveCoverObject );
+gap> Finalize( C );;
 gap> V := 1 / Target( C );;
 gap> M := CreatePreSheafByValues( C, Pair( [ V ], [ ZeroMorphism( V, V ) ] ) );;
 
-gap> S := StableCategoryOfFrobeniusCategory( C, MonomorphismIntoInjectiveEnvelopeObject,
->     EpimorphismFromProjectiveCoverObject );;
+gap> S := StableCategoryOfFrobeniusCategory( C );;
 gap> X := M / S;;
 gap> Y := InverseShiftOfObject( X );;
 gap> f := BasisOfExternalHom( Y, X )[1];;

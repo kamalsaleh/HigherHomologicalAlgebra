@@ -124,10 +124,12 @@ InstallMethod( StableCategoryByClassOfColiftingObjects, [ IsCapCategory, IsFunct
     return S;
 end );
 
-InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory, IsFunction, IsFunction ],
-  function ( C, i, p )
+# The two entry points share the triangulated construction. The compatibility
+# adapter leaves the original finalized category untouched.
+BindGlobal( "STABLE_CATEGORIES_FROM_FROBENIUS_DATA", function ( C, i, p, E )
     local S, span;
-    S := STABLE_CATEGORIES_BY_LIFT( C, p );
+    S := STABLE_CATEGORIES_QUOTIENT( C, E.isZero );
+    STABLE_CATEGORIES_ADD_HOM( S, { X, Y } -> HomomorphismStructureOnMorphisms( IdentityMorphism( X ), p( Y ) ) );
     SetIsTriangulatedCategory( S, true );
     AddShiftOfObjectByInteger( S, function ( cat, X, n )
         local step;
@@ -156,65 +158,65 @@ InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory, IsFunction, I
     AddUnitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
         local e, k, j;
         e := p( UnderlyingCell( X ) );
-        k := KernelEmbedding( e );
+        k := E.ExactKernelEmbedding( e );
         j := i( Source( k ) );
-        return StableCategoryMorphism( X, Colift( e, PreCompose( Colift( k, j ), CokernelProjection( j ) ) ), Y );
+        return StableCategoryMorphism( X, E.ColiftAlongDeflation( e, PreCompose( E.ExactInjectiveColift( k, j ), E.ExactCokernelProjection( j ) ) ), Y );
     end );
     AddInverseOfUnitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
         local e, k, j;
         e := p( UnderlyingCell( X ) );
-        k := KernelEmbedding( e );
+        k := E.ExactKernelEmbedding( e );
         j := i( Source( k ) );
-        return StableCategoryMorphism( Y, CokernelColift( j, PreCompose( Colift( j, k ), e ) ), X );
+        return StableCategoryMorphism( Y, E.ExactCokernelColift( j, PreCompose( E.ExactInjectiveColift( j, k ), e ) ), X );
     end );
 
     # Dually compare the two conflations with common cokernel Sigma X.
     AddCounitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
         local j, q, e;
         j := i( UnderlyingCell( X ) );
-        q := CokernelProjection( j );
+        q := E.ExactCokernelProjection( j );
         e := p( Target( q ) );
-        return StableCategoryMorphism( Y, Lift( PreCompose( KernelEmbedding( e ), Lift( e, q ) ), j ), X );
+        return StableCategoryMorphism( Y, E.LiftAlongInflation( j, PreCompose( E.ExactKernelEmbedding( e ), E.ExactProjectiveLift( e, q ) ) ), X );
     end );
     AddInverseOfCounitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
         local j, q, e;
         j := i( UnderlyingCell( X ) );
-        q := CokernelProjection( j );
+        q := E.ExactCokernelProjection( j );
         e := p( Target( q ) );
-        return StableCategoryMorphism( X, KernelLift( e, PreCompose( j, Lift( q, e ) ) ), Y );
+        return StableCategoryMorphism( X, E.ExactKernelLift( e, PreCompose( j, E.ExactProjectiveLift( q, e ) ) ), Y );
     end );
 
 
-    AddShiftOfObject( S, { cat, X } -> CokernelObject( i( UnderlyingCell( X ) ) ) / cat );
-    AddInverseShiftOfObject( S, { cat, X } -> KernelObject( p( UnderlyingCell( X ) ) ) / cat );
+    AddShiftOfObject( S, { cat, X } -> E.ExactCokernelObject( i( UnderlyingCell( X ) ) ) / cat );
+    AddInverseShiftOfObject( S, { cat, X } -> E.ExactKernelObject( p( UnderlyingCell( X ) ) ) / cat );
 
     AddShiftOfMorphismWithGivenObjects( S, function ( cat, X, f, Y )
         local a, b, u;
         f := UnderlyingCell( f );
         a := i( Source( f ) );
         b := i( Target( f ) );
-        u := Colift( a, PreCompose( f, b ) );
-        return StableCategoryMorphism( X, CokernelColift( a, PreCompose( u, CokernelProjection( b ) ) ), Y );
+        u := E.ExactInjectiveColift( a, PreCompose( f, b ) );
+        return StableCategoryMorphism( X, E.ExactCokernelColift( a, PreCompose( u, E.ExactCokernelProjection( b ) ) ), Y );
     end );
     AddInverseShiftOfMorphismWithGivenObjects( S, function ( cat, X, f, Y )
         local a, b, u;
         f := UnderlyingCell( f );
         a := p( Source( f ) );
         b := p( Target( f ) );
-        u := Lift( PreCompose( a, f ), b );
-        return StableCategoryMorphism( X, KernelLift( b, PreCompose( KernelEmbedding( a ), u ) ), Y );
+        u := E.ExactProjectiveLift( PreCompose( a, f ), b );
+        return StableCategoryMorphism( X, E.ExactKernelLift( b, PreCompose( E.ExactKernelEmbedding( a ), u ) ), Y );
     end );
 
     # The pushout identifies i_X(x) with f(x).
     span := f -> [ i( Source( UnderlyingCell( f ) ) ), UnderlyingCell( f ) ];
-    AddStandardConeObject( S, { cat, f } -> Pushout( span( f ) ) / cat );
+    AddStandardConeObject( S, { cat, f } -> E.Pushout( span( f ) ) / cat );
     AddMorphismIntoStandardConeObjectWithGivenStandardConeObject( S,
-      { cat, f, Z } -> StableCategoryMorphism( Target( f ), InjectionOfCofactorOfPushout( span( f ), 2 ), Z ) );
+      { cat, f, Z } -> StableCategoryMorphism( Target( f ), E.InjectionOfCofactorOfPushout( span( f ), 2 ), Z ) );
     AddMorphismFromStandardConeObjectWithGivenObjects( S, function ( cat, Z, f, X )
         local d, q;
         d := span( f );
-        q := CokernelProjection( d[1] );
-        return StableCategoryMorphism( Z, UniversalMorphismFromPushout( d,
+        q := E.ExactCokernelProjection( d[1] );
+        return StableCategoryMorphism( Z, E.UniversalMorphismFromPushout( d,
             [ q, ZeroMorphism( Target( d[2] ), Target( q ) ) ] ), X );
     end );
     # A square need only commute modulo projectives. Extend its defect
@@ -226,14 +228,14 @@ InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory, IsFunction, I
         u := UnderlyingCell( square[2] );
         v := UnderlyingCell( square[3] );
         defect := PreCompose( d[2], v ) - PreCompose( u, e[2] );
-        correction := Colift( d[1], defect );
-        extension := Colift( d[1], PreCompose( u, e[1] ) );
-        j := InjectionOfCofactorOfPushout( e, 1 );
-        l := InjectionOfCofactorOfPushout( e, 2 );
+        correction := E.extendZero( defect );
+        extension := E.ExactInjectiveColift( d[1], PreCompose( u, e[1] ) );
+        j := E.InjectionOfCofactorOfPushout( e, 1 );
+        l := E.InjectionOfCofactorOfPushout( e, 2 );
         m := PreCompose( extension, j ) + PreCompose( correction, l );
-        return StableCategoryMorphism( Z, UniversalMorphismFromPushout( d, [ m, PreCompose( v, l ) ] ), W );
+        return StableCategoryMorphism( Z, E.UniversalMorphismFromPushout( d, [ m, PreCompose( v, l ) ] ), W );
     end );
-    STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES( S, i, p, span );
+    STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES( S, i, p, span, E );
     Finalize( S );
     return S;
 end );
@@ -249,3 +251,70 @@ InstallMethod( CounitOfShiftAdjunction, [ IsStableCategoryObject ],
 
 InstallMethod( InverseOfCounitOfShiftAdjunction, [ IsStableCategoryObject ],
   X -> InverseOfCounitOfShiftAdjunctionWithGivenObject( X, InverseShiftOfObject( ShiftOfObject( X ) ) ) );
+
+InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory ],
+  function ( C )
+    local missing, E;
+    if not IsFinalized( C ) or not ( HasIsFrobeniusCategory( C ) and IsFrobeniusCategory( C ) ) then
+        Error( "expected a finalized Frobenius category" );
+    fi;
+    missing := Filtered( [
+        "InflationIntoSomeExactInjectiveObject", "DeflationFromSomeExactProjectiveObject",
+        "ExactKernelEmbedding", "ExactCokernelProjection", "ExactKernelObject", "ExactCokernelObject",
+        "ExactKernelLift", "ExactCokernelColift", "LiftAlongInflation", "ColiftAlongDeflation",
+        "ExactProjectiveLift", "ExactInjectiveColift", "ExactPushout", "InjectionOfFirstCofactorOfExactPushout",
+        "InjectionOfSecondCofactorOfExactPushout", "UniversalMorphismFromExactPushout",
+        "IsLiftableAlongDeflationFromSomeExactProjectiveObject", "ColiftAlongInflationIntoSomeExactInjectiveObject",
+        "PreInverseForMorphisms", "UniversalMorphismFromDirectSum", "ComponentOfMorphismIntoDirectSum"
+    ], name -> not CanCompute( C, name ) );
+    if not IsEmpty( missing ) then
+        Error( "missing operations for the stable category: ", missing );
+    fi;
+    E := rec(
+        isZero := IsLiftableAlongDeflationFromSomeExactProjectiveObject,
+        extendZero := ColiftAlongInflationIntoSomeExactInjectiveObject,
+        ExactKernelEmbedding := ExactKernelEmbedding,
+        ExactCokernelProjection := ExactCokernelProjection,
+        ExactKernelObject := ExactKernelObject,
+        ExactCokernelObject := ExactCokernelObject,
+        ExactKernelLift := ExactKernelLift,
+        ExactCokernelColift := ExactCokernelColift,
+        LiftAlongInflation := LiftAlongInflation,
+        ColiftAlongDeflation := ColiftAlongDeflation,
+        ExactProjectiveLift := ExactProjectiveLift,
+        ExactInjectiveColift := ExactInjectiveColift,
+        Pushout := d -> ExactPushout( d[1], d[2] ),
+        InjectionOfCofactorOfPushout := function ( d, n )
+            if n = 1 then
+                return InjectionOfFirstCofactorOfExactPushout( d[1], d[2] );
+            fi;
+            return InjectionOfSecondCofactorOfExactPushout( d[1], d[2] );
+        end,
+        UniversalMorphismFromPushout := { d, t } -> UniversalMorphismFromExactPushout( d[1], d[2], t[1], t[2] ),
+        section := PreInverseForMorphisms
+    );
+    return STABLE_CATEGORIES_FROM_FROBENIUS_DATA( C, InflationIntoSomeExactInjectiveObject,
+        DeflationFromSomeExactProjectiveObject, E );
+end );
+
+InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory, IsFunction, IsFunction ],
+  function ( C, i, p )
+    return STABLE_CATEGORIES_FROM_FROBENIUS_DATA( C, i, p, rec(
+        isZero := f -> IsLiftable( f, p( Target( f ) ) ),
+        extendZero := f -> Colift( i( Source( f ) ), f ),
+        ExactKernelEmbedding := KernelEmbedding,
+        ExactCokernelProjection := CokernelProjection,
+        ExactKernelObject := KernelObject,
+        ExactCokernelObject := CokernelObject,
+        ExactKernelLift := KernelLift,
+        ExactCokernelColift := CokernelColift,
+        LiftAlongInflation := { j, f } -> Lift( f, j ),
+        ColiftAlongDeflation := Colift,
+        ExactProjectiveLift := Lift,
+        ExactInjectiveColift := Colift,
+        Pushout := Pushout,
+        InjectionOfCofactorOfPushout := InjectionOfCofactorOfPushout,
+        UniversalMorphismFromPushout := UniversalMorphismFromPushout,
+        section := e -> Lift( IdentityMorphism( Target( e ) ), e )
+    ) );
+end );
