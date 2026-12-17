@@ -25,9 +25,16 @@ BindGlobal( "STABLE_CATEGORIES_PAIR", function ( C, a, b )
     return CreatePreSheafByValues( C, Pair( [ Source( a ), Target( a ), Target( b ) ], [ a, b ] ) );
 end );
 
+BindGlobal( "STABLE_CATEGORIES_FREYD_KERNEL", function ( b )
+    if CanCompute( CapCategory( b ), "KernelEmbedding" ) then
+        return KernelEmbedding( b );
+    fi;
+    return WeakKernelEmbedding( b );
+end );
+
 InstallMethod( FreydPresentationCategory, [ IsCapCategory ],
   function ( V )
-    local C;
+    local C, is_split, zero_test;
     C := PreSheaves( PathCategory( FinQuiver( "stableFreyd(r,m)[a:m->r]" ) ), V : FinalizeCategory := false );
     AddMorphismToColiftingObject( C, function ( cat, X )
         local a, id, i, Y;
@@ -37,21 +44,61 @@ InstallMethod( FreydPresentationCategory, [ IsCapCategory ],
         Y := STABLE_CATEGORIES_ARROW( cat, UniversalMorphismFromDirectSum( [ a, id ] ) );
         return CreatePreSheafMorphismByValues( cat, X, [ i, id ], Y );
     end );
+
+    # The distinguished objects on both sides are the split epimorphisms.
+    is_split := { cat, X } -> IsSplitEpimorphism( ValuesOfPreSheaf( X )[2][1] );
+    if CanCompute( V, "IsSplitEpimorphism" ) then
+        AddIsColiftingObject( C, is_split );
+    fi;
+
+    # For a square (u,v): a -> b, both factorizations reduce to v = w b.
+    # This also works when arbitrary lifts of presheaves are unavailable.
+    zero_test := { cat, f } -> IsLiftable( ValuesOnAllObjects( f )[2], ValuesOfPreSheaf( Target( f ) )[2][1] );
+    if CanCompute( V, "IsLiftable" ) then
+        AddIsColiftableAlongMorphismToColiftingObject( C, zero_test );
+    fi;
+    if CanCompute( V, "Lift" ) then
+        AddWitnessForBeingColiftableAlongMorphismToColiftingObject( C, function ( cat, f )
+            local uv, b, w;
+            uv := ValuesOnAllObjects( f );
+            b := ValuesOfPreSheaf( Target( f ) )[2][1];
+            w := Lift( uv[2], b );
+            return CreatePreSheafMorphismByValues( cat, ColiftingObject( Source( f ) ),
+                [ UniversalMorphismFromDirectSum( [ uv[1], w ] ), uv[2] ], Target( f ) );
+        end );
+    fi;
+
     if CanCompute( V, "KernelEmbedding" ) or CanCompute( V, "WeakKernelEmbedding" ) then
+        if CanCompute( V, "IsSplitEpimorphism" ) then
+            AddIsLiftingObject( C, is_split );
+        fi;
         AddMorphismFromLiftingObject( C, function ( cat, X )
             local a, j, r, Y;
             a := ValuesOfPreSheaf( X )[2][1];
             # Only existence of a factorization of u-aw is needed.
-            if CanCompute( V, "KernelEmbedding" ) then
-                j := KernelEmbedding( a );
-            else
-                j := WeakKernelEmbedding( a );
-            fi;
+            j := STABLE_CATEGORIES_FREYD_KERNEL( a );
             r := ProjectionInFactorOfDirectSum( [ Source( a ), Source( j ) ], 1 );
             Y := STABLE_CATEGORIES_ARROW( cat, r );
             return CreatePreSheafMorphismByValues( cat, Y,
                 [ UniversalMorphismFromDirectSum( [ IdentityMorphism( Source( a ) ), j ] ), a ], X );
         end );
+        if CanCompute( V, "IsLiftable" ) then
+            AddIsLiftableAlongMorphismFromLiftingObject( C, zero_test );
+        fi;
+        if CanCompute( V, "Lift" ) then
+            AddWitnessForBeingLiftableAlongMorphismFromLiftingObject( C, function ( cat, f )
+                local a, b, uv, w, aw, t;
+                a := ValuesOfPreSheaf( Source( f ) )[2][1];
+                b := ValuesOfPreSheaf( Target( f ) )[2][1];
+                uv := ValuesOnAllObjects( f );
+                w := Lift( uv[2], b );
+                aw := PreCompose( a, w );
+                # (u - aw) b = 0, so a weak kernel suffices.
+                t := Lift( uv[1] - aw, STABLE_CATEGORIES_FREYD_KERNEL( b ) );
+                return CreatePreSheafMorphismByValues( cat, Source( f ),
+                    [ UniversalMorphismIntoDirectSum( [ aw, t ] ), w ], LiftingObject( Target( f ) ) );
+            end );
+        fi;
     fi;
     Finalize( C );
     return C;
