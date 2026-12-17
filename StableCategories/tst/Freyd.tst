@@ -1,44 +1,18 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-#@local k, A, C, V, arrow, square, relation, left, right, S, T, D
-#@local F, G, U, id, z, a, X, f, g, p, q, eq
-#@local w, H, Y, b, h
+#@local C, V, arrow, square, S, T, F, G, U, id, z, a
+#@local X, f, g, p, q, eq, w, H, Y, b, h
 
 gap> LoadPackage( "FreydCategoriesForCAP", false );;
 gap> LoadPackage( "StableCategories", false );;
 
-# Presheaves reverse the generating arrow, hence the order (target,source).
-gap> k := HomalgFieldOfRationals( );;
-gap> A := AlgebroidFromDataTables( k[PathCategory( FinQuiver( "fr(t,s)[a:t->s]" ) )] );;
-gap> C := PreSheaves( A : check_admissibility := true, FinalizeCategory := false );;
-gap> V := Target( C );;
-gap> arrow := a -> CreatePreSheafByValues( C, Pair( [ Target( a ), Source( a ) ], [ a ] ) );;
-gap> square := { X, u, v, Y } -> CreatePreSheafMorphismByValues( C, X, [ v, u ], Y );;
-gap> relation := X -> ValuesOfPreSheaf( X )[2][1];;
-
-# The distinguished objects are split epimorphisms. For a:R -> M
-# the left approximation has target [a,1]:R + M -> M.
-gap> left := function ( cat, X )
->     local a, id, i;
->     a := relation( X );
->     id := IdentityMorphism( Target( a ) );
->     i := InjectionOfCofactorOfDirectSum( [ Source( a ), Target( a ) ], 1 );
->     return square( X, i, id, arrow( UniversalMorphismFromDirectSum( [ a, id ] ) ) );
-> end;;
-
-# The right approximation has source pr_1:R + ker(a) -> R.
-gap> right := function ( cat, X )
->     local a, j, r;
->     a := relation( X );
->     j := KernelEmbedding( a );
->     r := ProjectionInFactorOfDirectSum( [ Source( a ), Source( j ) ], 1 );
->     return square( arrow( r ), UniversalMorphismFromDirectSum( [ IdentityMorphism( Source( a ) ), j ] ), a, X );
-> end;;
-gap> AddMorphismFromLiftingObject( C, right );
-gap> AddMorphismToColiftingObject( C, left );
-gap> Finalize( C );;
-gap> S := StableCategoryByClassOfLiftingObjects( C );;
-gap> T := StableCategoryByClassOfColiftingObjects( C );;
-gap> D := FreydCategory( V );;
+gap> V := MatrixCategory( HomalgFieldOfRationals( ) );;
+gap> S := FreydCategoryAsStableCategory( V, "lifting" );;
+gap> T := FreydCategoryAsStableCategory( V );;
+gap> C := AmbientCategory( S );;
+gap> IsIdenticalObj( C, AmbientCategory( T ) );
+true
+gap> arrow := a -> CreatePreSheafByValues( C, Pair( [ Source( a ), Target( a ) ], [ a ] ) );;
+gap> square := { X, u, v, Y } -> CreatePreSheafMorphismByValues( C, X, [ u, v ], Y );;
 gap> eq := IsCongruentForMorphisms;;
 
 # The rank-one endomorphism of k^2 presents a one-dimensional cokernel.
@@ -83,14 +57,9 @@ gap> for H in [ S, T ] do
 >     Assert( 0, Length( BasisOfExternalHom( X / H, X / H ) ) = 1 );
 >     Assert( 0, IsZeroForMorphisms( f / H ) and not IsZeroForMorphisms( g / H ) );
 >     Assert( 0, eq( (g + f) / H, g / H ) );
->     # Forget the relation component. In the other direction choose a witness.
->     F := CapFunctor( "From stable squares to Freyd presentations", H, D );
->     AddObjectFunction( F, X -> FreydCategoryObject( relation( UnderlyingCell( X ) ) ) );
->     AddMorphismFunction( F, { X, f, Y } -> FreydCategoryMorphism( X, ValuesOnAllObjects( UnderlyingCell( f ) )[1], Y ) );
->     G := CapFunctor( "From Freyd presentations to stable squares", D, H );
->     AddObjectFunction( G, X -> arrow( RelationMorphism( X ) ) / H );
->     AddMorphismFunction( G, { X, f, Y } -> StableCategoryMorphism( X,
->         square( UnderlyingCell( X ), MorphismWitness( f ), UnderlyingMorphism( f ), UnderlyingCell( Y ) ), Y ) );
+>     F := StableFreydEquivalence( H );
+>     G := InverseForMorphisms( F );
+>     Assert( 0, IsIdenticalObj( InverseForMorphisms( G ), F ) );
 >     Assert( 0, eq( F( PreCompose( (g + f) / H, b / H ) ), PreCompose( F( (g + f) / H ), F( b / H ) ) ) );
 >     for w in [ f, g, g + f, b ] do
 >         h := F( w / H );
