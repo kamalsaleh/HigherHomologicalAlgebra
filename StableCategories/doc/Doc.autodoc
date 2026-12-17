@@ -963,6 +963,84 @@ What if we impose only the commutativity relations? The script
 example and $v=xc+by$ in the Adelman example. Both diagrams still
 commute, but their classes now survive in all three quotients.
 
+@Section Graded rows over an exterior algebra
+What happens to multiplication by an exterior generator when we
+pass to a cokernel? We compute two maps between the same graded
+modules, first in the Freyd category and then in its two stable
+models. The script <F>examples/ExteriorAlgebra.g</F> requires
+Singular and the &GAP; package <Package>IO</Package>.
+
+@Subsection Two maps between shifted presentations
+Let $\Lambda=\bigwedge_{\mathbf Q}(e,f)$ with both generators in
+degree $-1$. We construct it as the Koszul dual of the standard
+graded polynomial ring $\mathbf Q[x,y]$. Write $P_i$ for the
+rank-one graded row with shift $i$. Right multiplication by $e$
+and $f$ gives degree-zero maps $e_i,f_i:P_{i+1}\to P_i$.
+@InsertChunk ExteriorRows
+Put $M_i=\mathrm{coker}(e_i)$. Thus $M_i$ is a shift of the
+graded left module $\Lambda/\Lambda e$. To see why both $e_0$
+and $f_0$ induce maps $M_1\to M_0$, consider the squares
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+P_2 & \stackrel{e_1}{\longrightarrow} & P_1\\
+{\scriptstyle 0}\big\downarrow\phantom{{\scriptstyle 0}} && \phantom{{\scriptstyle e_0}}\big\downarrow{\scriptstyle e_0}\\
+P_1 & \stackrel{e_0}{\longrightarrow} & P_0
+\end{array}
+\qquad\qquad
+\begin{array}{ccc}
+P_2 & \stackrel{e_1}{\longrightarrow} & P_1\\
+{\scriptstyle -f_1}\big\downarrow\phantom{{\scriptstyle -f_1}} && \phantom{{\scriptstyle f_0}}\big\downarrow{\scriptstyle f_0}\\
+P_1 & \stackrel{e_0}{\longrightarrow} & P_0 .
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Both squares go from the presentation e₁ to e₀. Their vertical pairs are (0,e₀) and (−f₁,f₀).</Alt>
+The first square commutes because $e^2=0$. In the second,
+$e_1 f_0=-f_1 e_0$ because $ef=-fe$. The minus sign matters
+since $ef$ is nonzero over $\mathbf Q$.
+@InsertChunk ExteriorRelations
+The Freyd category of graded rows is the category of finitely
+presented graded left $\Lambda$-modules. Let $\alpha$ and $\beta$
+be the maps represented by $e_0$ and $f_0$, respectively.
+The first sends the class of $1$ to the class of $e$, which is
+zero in $M_0$. The second sends it to the class of $f$, which
+is nonzero since $f\notin\Lambda e$.
+@InsertChunk ExteriorFreydMaps
+
+@Subsection The first syzygy
+Before taking the quotient of the target, the same $e_0$ induces
+a monomorphism $i:M_1\to P_0$. Indeed, an element of $\Lambda$
+is killed by right multiplication by $e$ exactly when it belongs
+to $\Lambda e$. Thus $\ker(e_0)=\mathrm{im}(e_1)$, giving the
+short exact sequence
+$$0\longrightarrow M_1\stackrel{i}{\longrightarrow}P_0
+\stackrel{p}{\longrightarrow}M_0\longrightarrow 0.$$
+In particular $ip=\alpha$. We check that the induced map
+$M_1\to\ker(p)$ is an isomorphism.
+@InsertChunk ExteriorSyzygy
+The first syzygy of $M_0$ is therefore a grading shift of $M_0$.
+Repeating the calculation gives a graded free resolution with
+multiplication by $e$ at every step.
+
+@Subsection The two squares in the stable models
+Return to the category of arrows between graded rows. Its objects
+<C>X1</C> and <C>X0</C> are the presentations $e_1$ and $e_0$.
+Both squares are nonzero here.
+@InsertChunk ExteriorSquares
+For the first square the right component factors through the
+target relation as $e_0=1_{P_1}e_0$. In the lifting construction
+the remaining difference is $0-e_1$, which factors through a
+weak kernel of $e_0$. We check that the intermediate arrows are
+split epimorphisms and that the two factorizations recover the
+original square.
+@InsertChunk ExteriorWitnesses
+In both stable models we divide out the ideal of squares that
+factor through split epimorphisms. Only the first square becomes zero.
+The comparison functors send the two classes to $\alpha$ and
+$\beta$ in the Freyd category.
+@InsertChunk ExteriorStableModels
+
 @Chapter The triangulated structure
 @Section Suspension and its quasi-inverse
 We follow the proof of Theorem 5.29 in Section 5.3 of Kamal Saleh,
