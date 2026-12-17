@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-#! @Chapter Exact and Frobenius categories
+#! @Chapter Operation reference
 #! @Section Exact structures
 DeclareProperty( "IsExactCategory", IsCapCategory );
 DeclareProperty( "IsFrobeniusCategory", IsCapCategory );
@@ -43,25 +43,26 @@ DeclareAttribute( "ExactKernelObject", IsCapCategoryMorphism );
 DeclareAttribute( "ExactCokernelObject", IsCapCategoryMorphism );
 
 #! @Description
-#! For an inflation a and a map b factoring through a, return the unique $u$ with $au=b$.
+#! For an inflation a and a map b factoring through a, return the unique $u$ with $ua=b$.
 #! @Arguments a, b
 DeclareOperation( "LiftAlongInflation", [ IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 #! @Description
-#! For a deflation a and a map b factoring through a, return the unique $u$ with $ua=b$.
+#! For a deflation a and a map b factoring through a, return the unique $u$ with $au=b$.
 #! @Arguments a, b
 DeclareOperation( "ColiftAlongDeflation", [ IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 #! @Description
-#! Given a deflation a and $ab=0$, return the unique $u$ with $ku=b$ for the chosen kernel $k$ of a.
+#! Given a deflation a and $ba=0$, return the unique $u$ with $uk=b$ for the chosen kernel $k$ of a.
 #! @Arguments a, b
 DeclareOperation( "ExactKernelLift", [ IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 #! @Description
-#! Given an inflation a and $ba=0$, return the unique $u$ with $uq=b$ for the chosen cokernel $q$ of a.
+#! Given an inflation a and $ab=0$, return the unique $u$ with $qu=b$ for the chosen cokernel $q$ of a.
 #! @Arguments a, b
 DeclareOperation( "ExactCokernelColift", [ IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
+#! @Section Pushouts and pullbacks
 #! @Description
 #! Push out the inflation a along b with the same source. The second leg is an inflation.
 #! @Arguments a, b
@@ -93,15 +94,16 @@ DeclareOperation( "InjectionOfSecondCofactorOfExactPushout", [ IsCapCategoryMorp
 DeclareOperation( "ProjectionInSecondFactorOfExactFiberProduct", [ IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 #! @Description
-#! For an inflation a and $ca=db$, return the unique map from the pushout of a and b restricting to c and d.
+#! For an inflation a and $ac=bd$, return the unique map from the pushout of a and b restricting to c and d.
 #! @Arguments a, b, c, d
 DeclareOperation( "UniversalMorphismFromExactPushout", [ IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 #! @Description
-#! For a deflation a and $ac=bd$, return the unique map into the pullback of a and b with components c and d.
+#! For a deflation a and $ca=db$, return the unique map into the pullback of a and b with components c and d.
 #! @Arguments a, b, c, d
 DeclareOperation( "UniversalMorphismIntoExactFiberProduct", [ IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
+#! @Section Relative projectives and injectives
 #! @Description
 #! Test whether maps from X lift along every deflation.
 #! @Arguments X
@@ -123,36 +125,36 @@ DeclareAttribute( "InflationIntoSomeExactInjectiveObject", IsCapCategoryObject )
 DeclareAttribute( "DeflationFromSomeExactProjectiveObject", IsCapCategoryObject );
 
 #! @Description
-#! Given a from a relative projective and a deflation b with the same target, return a lift $l$ with $bl=a$.
+#! Given a from a relative projective and a deflation b with the same target, return a lift $l$ with $lb=a$.
 #! @Arguments a, b
 DeclareOperation( "ExactProjectiveLift", [ IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 #! @Description
-#! Given an inflation a and a map b into a relative injective with the same source, return an extension $h$ with $ha=b$.
+#! Given an inflation a and a map b into a relative injective with the same source, return an extension $h$ with $ah=b$.
 #! @Arguments a, b
 DeclareOperation( "ExactInjectiveColift", [ IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 
 #! @Description
-#! For $a:X\to Y$, decide whether $p_Y l=a$ has a solution. In a Frobenius category this tests stable vanishing.
+#! For $a:X\to Y$, decide whether $l p_Y=a$ has a solution. In a Frobenius category this tests stable vanishing.
 #! @Arguments a
 DeclareProperty( "IsLiftableAlongDeflationFromSomeExactProjectiveObject", IsCapCategoryMorphism );
 
 #! @Description
-#! For $a:X\to Y$, decide whether $h i_X=a$ has a solution. In a Frobenius category this tests stable vanishing.
+#! For $a:X\to Y$, decide whether $i_X h=a$ has a solution. In a Frobenius category this tests stable vanishing.
 #! @Arguments a
 DeclareProperty( "IsColiftableAlongInflationIntoSomeExactInjectiveObject", IsCapCategoryMorphism );
 
 #! @Description
-#! For $a:X\to Y$ admitting an extension, return $h:I_X\to Y$ with $h i_X=a$.
+#! For $a:X\to Y$ admitting an extension, return $h:I_X\to Y$ with $i_X h=a$.
 #! @Arguments a
 DeclareAttribute( "ColiftAlongInflationIntoSomeExactInjectiveObject", IsCapCategoryMorphism );
 
 #! @Description
-#! For $a:X\to Y$ admitting a lift, return $l:X\to P_Y$ with $p_Y l=a$.
+#! For $a:X\to Y$ admitting a lift, return $l:X\to P_Y$ with $l p_Y=a$.
 #! @Arguments a
 DeclareAttribute( "LiftAlongDeflationFromSomeExactProjectiveObject", IsCapCategoryMorphism );
 
-#! @Section Installing the structure
+#! @Section Installing exact structures
 #! @Description
 #! Use all short exact sequences of the abelian category C before finalization.
 #! @Arguments C

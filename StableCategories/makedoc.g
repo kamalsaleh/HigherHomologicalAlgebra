@@ -19,6 +19,7 @@ AutoDoc( rec(
     ),
     gapdoc := rec( LaTeXOptions := rec( LateExtraPreamble := """
         \usepackage{lmodern}
+        \fvset{samepage=true}
         % Allow the long WithGiven operation names to fit in headings.
         \geometry{left=21mm,right=21mm}
     """ ) ),

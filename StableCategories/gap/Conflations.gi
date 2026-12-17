@@ -11,9 +11,9 @@ BindGlobal( "STABLE_CATEGORIES_CONNECTING_DATA", function ( S, i, p )
     a := InflationIntoSomeExactInjectiveObject( Source( i ) );
     u := ExactInjectiveColift( i, a );
     r := ExactCokernelProjection( a );
-    # The standard triangle uses j and q with q k = r and q j = 0.
-    # Since h p = j - k u, its last arrow transports to d = q h:
-    # d p = q (j - k u) = -r u. Compute d without constructing the cone.
+    # The standard triangle uses j and q with k q = r and j q = 0.
+    # Since p h = j - u k, the transported last arrow is d = h q.
+    # p d = (j - u k) q = -u r. Compute d without constructing the cone.
     return rec( a := a, u := u, d := ColiftAlongDeflation( p, -PreCompose( u, r ) ) / S );
 end );
 
@@ -30,7 +30,7 @@ InstallMethod( ExactTriangleFromConflation,
     st := StandardExactTriangle( t^0 );
     k := InjectionOfFirstCofactorOfExactPushout( data.a, i );
     j := UnderlyingCell( st^1 );
-    # j i = k a = k u i. Subtract k u to descend j along p without
+    # i j = a k = i u k. Subtract u k to descend j along p without
     # changing its stable class. The map into the cone is h above.
     into := ColiftAlongDeflation( p, j - PreCompose( data.u, k ) );
     back := UniversalMorphismFromExactPushout( data.a, i, ZeroMorphism( Target( data.a ), Target( p ) ), p );

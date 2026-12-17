@@ -6,8 +6,8 @@ DeclareCategory( "IsStableCategoryCell", IsCapCategoryCell );
 DeclareCategory( "IsStableCategoryObject", IsStableCategoryCell and IsQuotientCategoryObject );
 DeclareCategory( "IsStableCategoryMorphism", IsStableCategoryCell and IsQuotientCategoryMorphism );
 
-#! @Chapter Stable categories
-#! @Section Constructors
+#! @Chapter Operation reference
+#! @Section Quotient constructors
 #! @Description
 #! Quotient of a finalized additive category by a two-sided additive ideal.
 #! The predicate tests membership of an ambient morphism in the ideal.
@@ -20,8 +20,7 @@ DeclareOperation( "StableCategory", [ IsCapCategory, IsFunction ] );
 DeclareOperation( "StableCategoryByClassOfLiftingObjects", [ IsCapCategory ] );
 
 #! @Description
-#! Pass a right approximation of each target. Its source belongs to the
-#! chosen class and every map from that class factors through it.
+#! Supply a function assigning to each $Y$ a right $\mathcal L$-approximation $p_Y:L_Y\to Y$.
 #! @Arguments C, approximation
 DeclareOperation( "StableCategoryByClassOfLiftingObjects", [ IsCapCategory, IsFunction ] );
 
@@ -31,7 +30,7 @@ DeclareOperation( "StableCategoryByClassOfLiftingObjects", [ IsCapCategory, IsFu
 DeclareOperation( "StableCategoryByClassOfColiftingObjects", [ IsCapCategory ] );
 
 #! @Description
-#! Dually, pass a left approximation of each source.
+#! Supply a function assigning to each $X$ a left $\mathcal Q$-approximation $i_X:X\to Q_X$.
 #! @Arguments C, approximation
 DeclareOperation( "StableCategoryByClassOfColiftingObjects", [ IsCapCategory, IsFunction ] );
 
@@ -56,6 +55,7 @@ DeclareAttribute( "CongruencyTestFunction", IsStableCategory );
 
 DeclareAttribute( "StableHomRelationFunction", IsStableCategory );
 
+#! @Section Stable Hom objects
 #! @Description
 #! Return the morphism in the range of the ambient Hom structure whose
 #! image represents maps factoring through the distinguished class.
@@ -74,16 +74,16 @@ DeclareOperation( "StableHomProjection", [ IsStableCategoryObject, IsStableCateg
 #! Let $S$ be the stable category of a Frobenius exact category and
 #! $X\stackrel{i}{\longrightarrow}Y\stackrel{p}{\longrightarrow}Z$ a conflation in its ambient category.
 #! Choose $a:X\to I_X$ with cokernel $r:I_X\to\Sigma X$ as in the
-#! suspension construction. Extend $a$ to $u:Y\to I_X$ with $ui=a$.
-#! Return $[d]$ where $dp=-ru$. For any $s:W\to Z$, $[d][s]=0$
+#! suspension construction. Extend $a$ to $u:Y\to I_X$ with $iu=a$.
+#! Return $[d]$ where $pd=-ur$. For any $s:W\to Z$, $[s][d]=0$
 #! exactly when $s$ lifts through $p$. In particular $[d]=0$ exactly
 #! when the conflation splits.
 #! <P/>
 #! To see the sign, let $k:I_X\to C(i)$ and $j:Y\to C(i)$ be the
-#! pushout maps. Since $ka=ji$, the difference $j-ku$ kills $i$ and
-#! defines $h:Z\to C(i)$ with $hp=j-ku$. The standard triangle uses
-#! $j$ and the map $q$ with $qk=r$ and $qj=0$. Hence $d=qh$ satisfies
-#! $dp=q(j-ku)=-ru$. The map induced directly on cokernels is $-d$.
+#! pushout maps. Since $ak=ij$, the difference $j-uk$ kills $i$ and
+#! defines $h:Z\to C(i)$ with $ph=j-uk$. The standard triangle uses
+#! $j$ and the map $q$ with $kq=r$ and $jq=0$. Hence $d=hq$ satisfies
+#! $pd=(j-uk)q=-ur$. The map induced directly on cokernels is $-d$.
 #! @Arguments S, i, p
 DeclareOperation( "ConnectingMorphismOfConflation", [ IsStableCategory, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
 

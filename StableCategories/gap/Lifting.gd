@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-#! @Chapter Stable categories
+#! @Chapter Operation reference
 #! @Section Operations for lifting and colifting systems
 
 #! @Description
@@ -14,32 +14,32 @@ DeclareProperty( "IsLiftingObject", IsCapCategoryObject );
 DeclareProperty( "IsColiftingObject", IsCapCategoryObject );
 
 #! @Description
-#! Return the chosen approximation object of A.
+#! Return the source $L_A$ of the chosen right approximation $p_A:L_A\to A$.
 #! @Arguments A
 DeclareAttribute( "LiftingObject", IsCapCategoryObject );
 
 #! @Description
-#! Return the chosen approximation object of A.
+#! Return the target $Q_A$ of the chosen left approximation $i_A:A\to Q_A$.
 #! @Arguments A
 DeclareAttribute( "ColiftingObject", IsCapCategoryObject );
 
 #! @Description
-#! Return the chosen approximation of A.
+#! Return the chosen right approximation $p_A:L_A\to A$.
 #! @Arguments A
 DeclareAttribute( "MorphismFromLiftingObject", IsCapCategoryObject );
 
 #! @Description
-#! Return the chosen approximation of A. Use the supplied approximation objects.
+#! Return the chosen right approximation $p_A:U\to A$ with $U=L_A$.
 #! @Arguments A, U
 DeclareOperation( "MorphismFromLiftingObjectWithGivenLiftingObject", [ IsCapCategoryObject, IsCapCategoryObject ] );
 
 #! @Description
-#! Return the chosen approximation of A.
+#! Return the chosen left approximation $i_A:A\to Q_A$.
 #! @Arguments A
 DeclareAttribute( "MorphismToColiftingObject", IsCapCategoryObject );
 
 #! @Description
-#! Return the chosen approximation of A. Use the supplied approximation objects.
+#! Return the chosen left approximation $i_A:A\to U$ with $U=Q_A$.
 #! @Arguments A, U
 DeclareOperation( "MorphismToColiftingObjectWithGivenColiftingObject", [ IsCapCategoryObject, IsCapCategoryObject ] );
 

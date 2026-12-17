@@ -1,16 +1,493 @@
-@Chapter Stable categories
-@Section Computations
+@Chapter Stable quotients and approximations
+@Section Which morphisms become zero?
+Let $\mathcal C$ be an additive category. Suppose we want two maps
+$f,g:X\to Y$ to represent the same morphism whenever their difference
+factors through a certain kind of object. Which choices give a category,
+and how can we decide this equality without searching through all objects?
+
+@Subsection Quotients by an ideal
+A two-sided additive ideal $\mathcal J$ assigns a subgroup
+$\mathcal J(X,Y)$ of each morphism group, closed under composition on
+both sides by arbitrary morphisms. The quotient keeps the objects and sets
+$$\mathrm{Hom}_{\mathcal C/\mathcal J}(X,Y)=
+\mathrm{Hom}_{\mathcal C}(X,Y)/\mathcal J(X,Y).$$
+Write $[f]$ for the class of $f$. We use CAP's <Emph>pre-composition
+notation</Emph> throughout. For $X\stackrel{g}{\longrightarrow}Y
+\stackrel{f}{\longrightarrow}Z$, write $gf$ for <C>PreCompose( g, f )</C>.
+Read $gf$ from left to right, first $g$, then $f$. Composition on
+classes is well defined since
+$$gf-g'f'=(g-g')f+g'(f-f').$$
+
+A map $d:X\to Y$ factors through $P$ if there exist
+$a:X\to P$ and $b:P\to Y$ with $d=ab$. For a class $\mathcal L$
+containing zero and closed under finite direct
+sums, the maps factoring through an object of $\mathcal L$ form an
+ideal $[\mathcal L]$. Indeed, differences factor through the direct
+sum of the two intermediate objects. We call the quotient a stable
+category. In particular $X$ becomes zero exactly when its identity
+belongs to the ideal, equivalently when $X$ is a retract of an object
+of $\mathcal L$. Here a retract means that the factorization
+$1_X=ab$ exhibits $a$ as a split monomorphism and $b$ as a split
+epimorphism.
+
+@Subsection Computing with representatives
+On a finalized CAP category <C>C</C>, <C>StableCategory( C, test )</C>
+takes a predicate deciding membership in the ideal. The caller must
+ensure the ideal axioms. The package tests $[f]=[g]$ by applying the
+predicate to $f-g$.
 A stable morphism is represented by an ambient morphism. For a stable
 category <C>S</C>, write <C>X / S</C> or <C>f / S</C> for the image and
 <C>UnderlyingCell</C> for its representative. Compare classes using
 <C>IsCongruentForMorphisms</C>.
 
-@Subsection The induced Hom structure
-This construction follows the theorem and its dual corollary in
-<Emph>Homomorphism Structure on Stable Categories</Emph>, Chapter 4 of
-Kamal Saleh's doctoral thesis (Siegen, 2022). Suppose the ambient
-category has a Hom structure $(I,H,\nu)$ with abelian range
-$\mathcal D$. The distinguished object $I$ must be projective and
+@Section Lifting and colifting objects
+We use Definitions 2.52, 2.55 and 2.61 and Lemmas 2.53 and 2.54 of
+Kamal Saleh's thesis (Siegen, 2022),
+<URL>https://doi.org/10.25819/ubsi/10144</URL>.
+We write $p_X$ and $i_X$ for the thesis maps $\ell_X$ and $q_X$.
+A chosen intermediate object reduces the equality test to deciding
+a single factorization problem.
+
+@Subsection Right and left approximations
+Let $\mathcal L$ and $\mathcal Q$ be classes of objects in $\mathcal C$.
+
+A morphism $p_Y:L_Y\to Y$ is a <Emph>right $\mathcal L$-approximation</Emph>
+of $Y$ if $L_Y\in\mathcal L$ and the following condition holds.
+For every $P\in\mathcal L$ and every morphism $f:P\to Y$, there exists
+a morphism $g:P\to L_Y$ such that $f=g p_Y$.
+
+Dually, a morphism $i_X:X\to Q_X$ is a <Emph>left $\mathcal Q$-approximation</Emph>
+of $X$ if $Q_X\in\mathcal Q$ and the following condition holds.
+For every $Q\in\mathcal Q$ and every morphism $f:X\to Q$, there exists
+a morphism $h:Q_X\to Q$ such that $f=i_X h$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+P & \stackrel{g}{\dashrightarrow} & L_Y\\
+& {\scriptstyle f}\searrow & \big\downarrow{\scriptstyle p_Y}\\
+&& Y
+\end{array}\qquad\qquad \begin{array}{ccc}
+X &&\\
+{\scriptstyle i_X}\big\downarrow & \searrow{\scriptstyle f} &\\
+Q_X & \stackrel{h}{\dashrightarrow} & Q
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The path from P to Y via L_Y represents f in the first diagram. The path from X to Q via Q_X represents f in the second.</Alt>
+We call $g$ a <Emph>lift</Emph> of $f$ along $p_Y$ and $h$ a
+<Emph>colift</Emph> of $f$ along $i_X$. Neither is required to be unique.
+
+Choosing a right $\mathcal L$-approximation for each object gives a
+lifting system. Choosing a left $\mathcal Q$-approximation for each
+object gives a colifting system. For any $f:X\to Y$, lift $p_X f$
+along $p_Y$ and extend $f i_Y$ across $i_X$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+L_X & \stackrel{p_X}{\longrightarrow} & X\\
+{\scriptstyle u}\big\downarrow\phantom{{\scriptstyle u}} && \phantom{{\scriptstyle f}}\big\downarrow{\scriptstyle f}\\
+L_Y & \stackrel{p_Y}{\longrightarrow} & Y
+\end{array}\qquad\qquad \begin{array}{ccc}
+X & \stackrel{i_X}{\longrightarrow} & Q_X\\
+{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v}\\
+Y & \stackrel{i_Y}{\longrightarrow} & Q_Y
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The lifting square has u p_Y = p_X f. The colifting square has i_X v = f i_Y.</Alt>
+The choices of $u$ and $v$ need not be functorial. Taking the
+identity of an object in the relevant class shows that $p_P$ has a
+section $s_P$ with $s_P p_P=1_P$, while $i_Q$ has a retraction
+$r_Q$ with $i_Q r_Q=1_Q$.
+
+Conversely, assume these splittings and the existence of completions
+for all $f$. For $b:P\to Y$ with $P$ in $\mathcal L$, complete the
+left square below. For $a:X\to Q$ with $Q$ in $\mathcal Q$, complete
+the right square.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+L_P & \stackrel{p_P}{\longrightarrow} & P\\
+{\scriptstyle u_b}\big\downarrow\phantom{{\scriptstyle u_b}} && \phantom{{\scriptstyle b}}\big\downarrow{\scriptstyle b}\\
+L_Y & \stackrel{p_Y}{\longrightarrow} & Y
+\end{array}\qquad\qquad \begin{array}{ccc}
+X & \stackrel{i_X}{\longrightarrow} & Q_X\\
+{\scriptstyle a}\big\downarrow\phantom{{\scriptstyle a}} && \phantom{{\scriptstyle v_a}}\big\downarrow{\scriptstyle v_a}\\
+Q & \stackrel{i_Q}{\longrightarrow} & Q_Q
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Use the section of p_P to lift b by s_P u_b. Use the retraction of i_Q to extend a by v_a r_Q.</Alt>
+Then $s_P u_b p_Y=b$ and $i_X v_a r_Q=a$. This proves the
+approximation properties without requiring functorial choices.
+
+@Subsection Testing a stable equality
+Take $d=f-g:X\to Y$. In the lifting quotient we seek $\ell$ on
+the left. In the colifting quotient we seek $h$ on the right.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+X & \stackrel{\ell}{\longrightarrow} & L_Y\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle p_Y}}\big\downarrow{\scriptstyle p_Y}\\
+X & \stackrel{d}{\longrightarrow} & Y
+\end{array}\qquad\qquad \begin{array}{ccc}
+X & \stackrel{d}{\longrightarrow} & Y\\
+{\scriptstyle i_X}\big\downarrow\phantom{{\scriptstyle i_X}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+Q_X & \stackrel{h}{\longrightarrow} & Y
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Left, d = ell p_Y. Right, d = i_X h. These test equality in the two different quotients.</Alt>
+For example, if $d=ab$ through $P$ in $\mathcal L$, take
+$\ell=a s_P u_b$. Conversely, $\ell$ exhibits a factorization through
+$L_Y$. Dually $d=ab$ through $Q$ in $\mathcal Q$ yields $h=v_a r_Q b$.
+Each test defines an ideal in the ambient category.
+For instance $\ell_1 p_Y-\ell_2 p_Y=(\ell_1-\ell_2)p_Y$, and for
+$z:Y\to Z$ we have $\ell p_Y z=\ell u_z p_Z$. This argument works even
+when closure of the chosen class under sums was not assumed.
+
+@Section Working with approximations in GAP
+Each file in <F>examples/</F> can be run in a fresh GAP session.
+Within a file, run the examples in order. For this chapter, use
+<F>examples/Approximations.g</F>.
+@Subsection The same identity in two quotients
+In rational vector spaces the zero ideal keeps every morphism distinct.
+Taking $p_Y=1_Y$ instead makes every map liftable. The identity of a
+one-dimensional space distinguishes the two quotients.
+@InsertChunk IdentityInTwoQuotients
+The second constructor takes a unary function on objects of an already
+finalized category. The colifting constructor accepts a left
+approximation in exactly the same way.
+
+@Subsection Installing the systems
+Take representations of a single arrow over the rationals. A projective
+cover gives a right approximation by projectives, and an injective
+envelope gives a left approximation by injectives. Install both before
+finalizing the category <C>C</C>.
+@InsertChunk InstallBothApproximations
+The quotients can differ. The first kills precisely the maps lifting
+along the target approximation, the second those extending across the
+source approximation. When ambient lifts and colifts are computable,
+CAP derives the following operations from the approximations.
+Choose an indecomposable projective $P$ and take its inclusion
+$f:P\to I_P$ into an injective envelope. The first two calls after
+constructing <C>f</C> complete the approximation squares. Since the
+source is projective and the target injective, both tests succeed.
+@InsertChunk CheckBothFactorizations
+Here $l p_{I_P}=f$ and $i_P h=f$. With splitting tests available, the
+default membership predicates recognize the retract closures of the
+classes. Passing to these closures does not change either ideal.
+For finer membership tests install <C>AddIsLiftingObject</C> or
+<C>AddIsColiftingObject</C> explicitly.
+
+@Chapter Computable exact categories
+@Section Conflations, inflations and deflations
+We now specify which kernel-cokernel pairs are admissible.
+We follow Definitions 5.20 and 5.21 in Section 5.3 of the thesis.
+
+Let $\mathcal C$ be additive. An exact structure $\mathcal E$ selects
+kernel-cokernel pairs
+$$A \mathop{\longrightarrow}^{j} B \mathop{\longrightarrow}^{e} D.$$
+Such a pair is a <Emph>conflation</Emph>. Its first map is an
+<Emph>inflation</Emph> and its second a <Emph>deflation</Emph>.
+Thus $j$ is a kernel of $e$ and $e$ is a cokernel of $j$. This formulation
+only requires kernels and cokernels for the indicated maps.
+
+A pushout of two maps with common source completes them to a
+commutative square through which every other such completion factors
+uniquely. A pullback, also called a fiber product, is the dual
+construction for two maps with common target. The seven axioms in the thesis can be read as follows.
+<List>
+<Item>E1. A pair isomorphic to a conflation is a conflation.</Item>
+<Item>E2. Composites of inflations are inflations, and composites of
+deflations are deflations.</Item>
+<Item>E3. The canonical inclusion and projection
+$A\to A\oplus D\to D$ form a conflation.</Item>
+<Item>E4. Pulling back a deflation along any map to its target is
+possible and gives a deflation.</Item>
+<Item>E5. Pushing out an inflation along any map from its source is
+possible and gives an inflation.</Item>
+<Item>E6. If $a$ has a kernel and $ba$ is a deflation, then $a$ is a
+deflation.</Item>
+<Item>E7. If $a$ has a cokernel and $ab$ is an inflation, then $a$ is
+an inflation.</Item>
+</List>
+
+@Section Recognizing and completing a conflation
+Computability requires algorithms for the existence statements, a
+decision procedure for conflations and a way to complete either
+admissible map to a conflation. In <F>examples/Exact.g</F>
+we work over $R=\mathbf Q[x]/(x^2)$ with the usual short exact
+sequences. The simple module $M$ has a projective cover $e:R\to M$.
+Take its kernel embedding $j$ and compare the given pair with the
+two pairs obtained by completing one of its maps.
+@InsertChunk ExactModuleCategory
+The loop acts by zero on the one-dimensional space <C>V</C>.
+@InsertChunk CompleteExactPair
+All three tests succeed here. In general the first can fail even when
+$je=0$. For instance, take $0\to B\to 0$ with $B$ nonzero. The default
+test checks admissibility and vanishing of the composite, then asks
+whether the induced map <C>ExactKernelLift( e, j )</C> from $A$ to
+the chosen kernel of $e$ is an isomorphism. This implements invariance
+under a change of kernel representative.
+
+@Subsection Universal factorizations
+For a conflation $(j,e)$, maps $b:W\to B$ with $be=0$ and
+$c:B\to T$ with $jc=0$ determine unique arrows $l$ and $h$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+W & \stackrel{b}{\longrightarrow} & B\\
+{\scriptstyle l}\big\downarrow\phantom{{\scriptstyle l}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+A & \stackrel{j}{\longrightarrow} & B
+\end{array}\qquad\qquad \begin{array}{ccc}
+B & \stackrel{e}{\longrightarrow} & D\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle h}}\big\downarrow{\scriptstyle h}\\
+B & \stackrel{c}{\longrightarrow} & T
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The two factorizations are l j = b through the kernel and e h = c through the cokernel.</Alt>
+Use <C>LiftAlongInflation( j, b )</C> and
+<C>ColiftAlongDeflation( e, c )</C> when the two representatives are
+specified. Use <C>ExactKernelLift( e, b )</C> or
+<C>ExactCokernelColift( j, c )</C> to use the chosen representatives.
+
+@Section Pullbacks and pushouts
+Here are EX 4 and EX 5 of Definition 5.20. On the left pull back
+the deflation $e$ along $g$. On the right push out the inflation
+$j$ along $f$. The new deflation is $t$ and the new inflation is $v$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+F & \stackrel{s}{\longrightarrow} & B\\
+{\scriptstyle t}\big\downarrow\phantom{{\scriptstyle t}} && \phantom{{\scriptstyle e}}\big\downarrow{\scriptstyle e}\\
+Y & \stackrel{g}{\longrightarrow} & D
+\end{array}\qquad\qquad \begin{array}{ccc}
+A & \stackrel{j}{\longrightarrow} & B\\
+{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle u}}\big\downarrow{\scriptstyle u}\\
+Y & \stackrel{v}{\longrightarrow} & Q
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The left square is the pullback with s e = t g and t a deflation. The right square is the pushout with j u = f v and v an inflation.</Alt>
+@Subsection Pulling back a deflation
+The exact kernel of $[e,-g]:B\oplus Y\to D$ has components $s,t$.
+A pair $(a,b)$ with $ae=bg$ factors uniquely through this kernel.
+This computes the universal map into $F$.
+Pull the cover <C>e</C> back along itself, so $Y=R$ and $g=e$.
+@InsertChunk PullBackCover
+
+@Subsection Pushing out an inflation
+For $j:A\to B$ an inflation and $f:A\to Y$, the map
+$(j,-f):A\to B\oplus Y$ is an inflation. Indeed it factors through the
+split graph inclusion $(1,-f)$ followed by $j\oplus 1_Y$.
+Its exact cokernel is the pushout. The two summand inclusions followed
+by the cokernel projection give $u:B\to Q$ and $v:Y\to Q$.
+Now push the kernel embedding <C>j</C> out along itself.
+@InsertChunk PushOutKernel
+For $c:B\to Z$ and $d:Y\to Z$ with $jc=fd$, the row $[c,d]$
+annihilates $(j,-f)$. Its unique descent is
+<C>UniversalMorphismFromExactPushout( j, f, c, d )</C>.
+
+@Subsection Transporting a conflation
+Because $je=0$, the compatible maps $e$ and $0$ induce
+$\bar e:Q\to D$. Dually the pullback gives $\bar j:A\to F$.
+The two constructions preserve the unchanged end of the conflation.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+A & \stackrel{j}{\longrightarrow} & B & \stackrel{e}{\longrightarrow} & D\\
+{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle u}}\big\downarrow{\scriptstyle u} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+Y & \stackrel{v}{\longrightarrow} & Q & \stackrel{\bar e}{\longrightarrow} & D
+\end{array}\qquad \begin{array}{ccccc}
+A & \stackrel{\bar j}{\longrightarrow} & F & \stackrel{t}{\longrightarrow} & Y\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle s}}\big\downarrow{\scriptstyle s} && \phantom{{\scriptstyle g}}\big\downarrow{\scriptstyle g}\\
+A & \stackrel{j}{\longrightarrow} & B & \stackrel{e}{\longrightarrow} & D
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Pushing out changes the first term from A to Y, with D fixed. Pulling back changes the last term from D to Y, with A fixed.</Alt>
+In both diagrams each row is a conflation. In particular a
+conflation splits if its deflation has a section, or equivalently
+if its inflation has a retraction. Indeed, given a section $s$ of
+$e$, the difference $1_B-es$ factors through $j$ and induces a
+retraction of $j$. The reverse argument is dual.
+
+@Subsection A lifting problem as a splitting problem
+Let $g:Y\to D$ and form the pullback of $e$ along $g$. If
+$b:Y\to B$ satisfies $be=g$, the universal property gives a
+section $\sigma$ of $t$ with $\sigma s=b$. Conversely, any section
+gives the lift $\sigma s$. Dually, a map $f:A\to Y$ extends across
+$j$ precisely when the pushout inflation $v$ admits a retraction.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+Y & \stackrel{\sigma}{\longrightarrow} & F\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle t}}\big\downarrow{\scriptstyle t}\\
+Y & \stackrel{1}{\longrightarrow} & Y
+\end{array}\qquad\qquad \begin{array}{ccc}
+Y & \stackrel{v}{\longrightarrow} & Q\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle \rho}}\big\downarrow{\scriptstyle \rho}\\
+Y & \stackrel{1}{\longrightarrow} & Y
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The section satisfies sigma t = 1. The retraction satisfies v rho = 1. The resulting lift is sigma s and the extension is u rho.</Alt>
+In the second square the extension is $u\rho$, since
+$ju\rho=fv\rho=f$. These two tests use only the selected
+conflations and the universal squares.
+
+@Chapter Frobenius categories and their stable quotients
+@Section Relative projectives and injectives
+Fix an exact category $(\mathcal C,\mathcal E)$ as in Chapter 2.
+In the terminology of Definitions 5.22 and 5.24 of the thesis,
+an object $P$ is $\mathcal E$-projective if every map $f:P\to D$
+lifts along every deflation $e:B\to D$. The operation
+<C>ExactProjectiveLift( f, e )</C> computes $l$ with $le=f$.
+Dually, $I$ is $\mathcal E$-injective if any $f:A\to I$ extends
+across every inflation $j:A\to B$. The operation
+<C>ExactInjectiveColift( j, f )</C> computes $h$ with $jh=f$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+P & \stackrel{l}{\longrightarrow} & B\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle e}}\big\downarrow{\scriptstyle e}\\
+P & \stackrel{f}{\longrightarrow} & D
+\end{array}\qquad\qquad \begin{array}{ccc}
+A & \stackrel{f}{\longrightarrow} & I\\
+{\scriptstyle j}\big\downarrow\phantom{{\scriptstyle j}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+B & \stackrel{h}{\longrightarrow} & I
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Projectivity gives a lift l with l e = f. Injectivity gives a colift h with j h = f.</Alt>
+Unlike the kernel and cokernel factorizations, these solutions need
+not be unique. The left square asks for a lift through a deflation,
+the right square for an extension across an inflation.
+
+@Subsection Enough projectives and injectives
+Having enough of both means that for each $X$ we can choose a
+deflation $p_X:P_X\to X$ from a relative projective and an inflation
+$i_X:X\to I_X$ into a relative injective. The category is
+<Emph>Frobenius</Emph> when it has enough of both and the two classes
+coincide. Neither minimality nor functorial choices are required.
+
+The session in <F>examples/Frobenius.g</F> starts here.
+Install the operations on a fresh additive category before finalization.
+A category returned from a cache may already carry a structure.
+For a concrete example take finite-dimensional modules over the dual
+numbers $R=\mathbf Q[x]/(x^2)$. The regular module is injective
+because the pairing given by the coefficient of $x$ in a product
+identifies $R$ with its vector space dual. Thus in the usual exact
+structure the finite projectives and injectives coincide.
+The loop in the presentation below acts as multiplication by $x$.
+@InsertChunk FrobeniusModules
+Let <C>M</C> be the simple module $R/(x)$. Choose the two approximations
+and test whether they split.
+@InsertChunk FrobeniusApproximations
+In general, $X$ is relative projective precisely when $p_X$ splits. One direction
+lifts the identity of $X$, and the converse uses that a retract of a
+projective is projective. The dual test asks whether $i_X$ splits.
+These are the default tests for <C>IsExactProjectiveObject</C> and
+<C>IsExactInjectiveObject</C> when the splitting tests are available.
+
+@Section When the two ideals agree
+In an exact category, having enough projectives gives the right
+approximations of Chapter 1. Having enough injectives gives the left
+ones. For the category of representations of a single arrow these
+ideals differ. The separate script <F>examples/Arrows.g</F> tests
+which indecomposables vanish in each quotient.
+
+For a Frobenius category the two classes coincide. We denote their
+common quotient by $\underline{\mathcal C}$. Form it for the category
+<C>C</C> of modules over the dual numbers defined above.
+@InsertChunk FrobeniusQuotient
+Both factorizations in
+the following diagram now decide the same equality, $[f]=[g]$ for
+$d=f-g$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+X & \stackrel{\ell}{\longrightarrow} & P_Y\\
+{\scriptstyle i_X}\big\downarrow\phantom{{\scriptstyle i_X}} && \phantom{{\scriptstyle p_Y}}\big\downarrow{\scriptstyle p_Y}\\
+I_X & \stackrel{h}{\longrightarrow} & Y
+\end{array}\qquad \ell p_Y=d=i_X h.
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The two paths from X to Y represent d. One goes through P_Y, the other through I_X.</Alt>
+@Subsection Deciding equality and computing witnesses
+In the stable quotient we identify $f,g:X\to Y$ when $f-g$ factors
+through a projective-injective object. Lemma 5.25 reduces the search
+over all such objects to a single lifting problem. If $f-g=ab$ through
+$P$, lift $b:P\to Y$ along $p_Y$ and precompose the lift with $a$.
+Conversely, any lift of $f-g$ along $p_Y$ gives the required
+factorization through $P_Y$. The dual argument extends $f-g$ across
+$i_X$. For a concrete example take $f=p_M i_M$ and $g=0$.
+Although $f$ is nonzero, its class vanishes. Recover both witnesses
+and check their defining equations.
+@InsertChunk FrobeniusWitnesses
+Here $X=P_M$ and $Y=I_M$. The witnesses satisfy
+$l p_Y=d=i_X h$ in the ambient category.
+The stable zero test uses the lift. The extension also lets us correct
+a square which commutes only in the quotient.
+
+@Section Choosing an exact structure
+The caller certifies the axioms. The constructor checks which operations
+are available. An abelian category need not be Frobenius.
+
+@Subsection Two structures on modules over the dual numbers
+In the usual structure, $M\to R\to M$ given by $1\mapsto x$ and the
+quotient map is a conflation. It cannot split since every map $M\to R$
+lands in $(x)$. Thus $1_M$ survives. Since all endomorphisms of $M$
+are scalars, the stable endomorphism space has dimension one. Compare
+$M$ with its projective cover $P$.
+@InsertChunk SimpleAndCover
+
+On a fresh copy of the category, <C>AddSplitExactStructure( C )</C>
+takes only split conflations and supplies identity approximations.
+Every object is projective-injective. The same sequence now fails the
+conflation test and $M$ becomes zero. See <F>tst/ExactStructures.tst</F>
+for both computations.
+
+@Subsection Custom exact structures
+Set <C>SetIsExactCategory( C, true )</C> and install the admissibility
+tests, paired kernels and cokernels and factorizations using the
+Add-methods. CAP derives factorizations from ambient lifts and colifts
+when possible. On a finalized category, <C>StableCategoryOfFrobeniusCategory( C, i, p )</C>
+accepts unary functions choosing injective inflations and projective
+deflations. Ambient operations must compute the exact constructions
+on these maps.
+
+@Section Comparing the two ideals for a single arrow
+@InsertChunk ArrowQuotients
+
+@Chapter Computing stable Hom objects
+@Section From a zero test to a Hom object
+The quotient construction decides whether two morphisms agree. To
+compute with a whole morphism space, one needs a presentation of the
+subgroup killed by the quotient. A right approximation of the target
+or a left approximation of the source supplies precisely this data.
+
+We follow Construction 4.20, Theorem 4.23 and Corollary 4.24 in
+Section 4.3 of the thesis. A Hom structure on $\mathcal C$ consists
+of a distinguished object $I$ in a category $\mathcal D$, a bifunctor
+$H:\mathcal C^{\mathrm{op}}\times\mathcal C\to\mathcal D$ and natural
+bijections
+$$\nu_{X,Y}:\mathrm{Hom}_{\mathcal C}(X,Y)\longrightarrow
+\mathrm{Hom}_{\mathcal D}(I,H(X,Y)).$$
+Here $\mathcal D$ is abelian and the structure is additive.
+The distinguished object $I$ must be projective and
 $\mathrm{Hom}_{\mathcal D}(I,-)$ must be faithful. Thus $I$ is a
 projective generator. The constructors check projectivity and the
 availability of the required operations. Faithfulness is a hypothesis
@@ -24,117 +501,73 @@ $r_{X,Y}=H(1_X,p_Y):H(X,L_Y)\to H(X,Y)$.</Item>
 <Item>For a left approximation $i_X:X\to Q_X$, use
 $r_{X,Y}=H(i_X,1_Y):H(Q_X,Y)\to H(X,Y)$.</Item>
 </List>
-The stable Hom object is the cokernel of $r_{X,Y}$. Write $\pi_{X,Y}$
+The stable Hom object $\underline H(X,Y)$ is the cokernel of $r_{X,Y}$. Write $\pi_{X,Y}$
 for its projection. Applying $\mathrm{Hom}_{\mathcal D}(I,-)$ to
 this cokernel presentation preserves exactness by projectivity. Under
 $\nu$ the image of the relation map consists precisely of morphisms
 factoring through the distinguished class. The resulting quotient
 therefore represents stable morphisms.
 
-@Subsection Functoriality and representatives
-For $f:A\to X$ and $g:Y\to B$, the induced map is the unique
-cokernel colift making the following square commute.
-<Alt Not="HTML noMathJax">
+@Section Functoriality of the quotient
+Let $f:A\to X$ and $g:Y\to B$. For the lifting quotient choose
+$u:L_Y\to L_B$ with $u p_B=p_Y g$. Applying $H$ gives the left
+square. The right square defines the map on cokernels.
+
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
-\begin{array}{ccc}
-H(X,Y)&\stackrel{\pi_{X,Y}}{\longrightarrow}&\underline H(X,Y)\\
-{\scriptstyle H(f,g)}\big\downarrow\phantom{{\scriptstyle H(f,g)}}&&
-\phantom{{\scriptstyle\underline H(f,g)}}\big\downarrow{\scriptstyle\underline H(f,g)}\\
-H(A,B)&\stackrel{\pi_{A,B}}{\longrightarrow}&\underline H(A,B)
+\begin{array}{ccccc}
+H(X,L_Y) & \stackrel{H(1,p_Y)}{\longrightarrow} & H(X,Y) & \stackrel{\pi_{X,Y}}{\longrightarrow} & \underline H(X,Y)\\
+{\scriptstyle H(f,u)}\big\downarrow\phantom{{\scriptstyle H(f,u)}} && \phantom{{\scriptstyle H(f,g)}}\big\downarrow{\scriptstyle H(f,g)} && \phantom{{\scriptstyle \underline H([f],[g])}}\big\downarrow{\scriptstyle \underline H([f],[g])}\\
+H(A,L_B) & \stackrel{H(1,p_B)}{\longrightarrow} & H(A,B) & \stackrel{\pi_{A,B}}{\longrightarrow} & \underline H(A,B)
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">First applying H(f,g) and then projecting gives the same map as projecting first and then applying stable Hom to (f,g).</Alt>
+<Alt Only="HTML noMathJax Text">The lifting relation maps H(1,p_Y) and H(1,p_B) are connected by H(f,u) and H(f,g). The projections induce the stable map.</Alt>
+In the colifting quotient instead choose $v:Q_A\to Q_X$ with
+$i_A v=f i_X$. The first argument of $H$ is contravariant, so the
+left vertical arrow goes from $H(Q_X,Y)$ to $H(Q_A,B)$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+H(Q_X,Y) & \stackrel{H(i_X,1)}{\longrightarrow} & H(X,Y) & \stackrel{\pi_{X,Y}}{\longrightarrow} & \underline H(X,Y)\\
+{\scriptstyle H(v,g)}\big\downarrow\phantom{{\scriptstyle H(v,g)}} && \phantom{{\scriptstyle H(f,g)}}\big\downarrow{\scriptstyle H(f,g)} && \phantom{{\scriptstyle \underline H([f],[g])}}\big\downarrow{\scriptstyle \underline H([f],[g])}\\
+H(Q_A,B) & \stackrel{H(i_A,1)}{\longrightarrow} & H(A,B) & \stackrel{\pi_{A,B}}{\longrightarrow} & \underline H(A,B)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">For colifting use H(v,g) on the relations. The middle arrow and the induced map on the quotient have the same form as before.</Alt>
+The right vertical map is independent of the completion since the
+top projection is epic.
 Composing on either side preserves the factorization ideal. Changing
 $f$ or $g$ by a map in the ideal therefore leaves the induced action
 on maps from $I$ unchanged. Faithfulness gives equality in $\mathcal D$.
 
+@Section Interpreting a stable morphism
 For a stable map <C>f</C>, CAP interprets its representative via
 $\nu$ and postcomposes with $\pi$. Conversely it lifts a map from
 $I$ through $\pi$ using <C>ProjectiveLift</C> or <C>Lift</C>, then
 applies the inverse ambient interpretation and takes the stable class.
 Two lifts differ by an element of the image of the relation map.
-@BeginLog
-src := Source( f );;
-dst := Target( f );;
-r := StableHomRelation( src, dst );;
-q := StableHomProjection( src, dst );;
-IsZeroForMorphisms( PreCompose( r, q ) );
-IsEqualForObjects( Target( q ), HomomorphismStructureOnObjects( src, dst ) );
-v := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure(
-         f );;
-g := InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism(
-         src, dst, v );;
-IsCongruentForMorphisms( f, g );
-@EndLog
+In <F>examples/StableHom.g</F> we use the simple module
+$M$ over the dual numbers and its projective cover $P$.
+@InsertChunk StableHomModules
+Let $f$ be the stable class of the projector onto $M$ in $M\oplus P$.
+Compare the dimensions before and after passing to the quotient.
+@InsertChunk StableHomProjector
+Check that the quotient projection kills the relation and that
+interpreting the class in both directions recovers <C>f</C>.
+@InsertChunk InterpretStableProjector
 These operations are installed automatically for lifting, colifting and
 Frobenius quotients when the required computations are available.
 A bare ideal membership predicate does not provide the relation map.
 
-See <F>tst/StableHom.tst</F> for additional checks.
-Over the dual numbers let $M$ be the simple module and $P$ its
-projective cover object. The endomorphism space of $M\oplus P$ has
-dimension five. The stable endomorphism space has dimension one.
 The identity and the projector onto $M$ have distinct representatives
-but the same image under $\pi$. The example verifies the square above
+but the same image under $\pi$. The separate script
+<F>tst/StableHom.tst</F> verifies the functoriality square
 using the inclusion and projection of $M$ in all three quotients.
 
-@Section Systems of lifting and colifting objects
-We follow the subsection <Emph>Stable Categories Defined by Classes of
-(Co)Lifting Objects</Emph> in Chapter 2 of Kamal Saleh's thesis
-<Emph>Constructive Category Theory and Tilting Equivalences via Strong
-Exceptional Sequences</Emph> (Siegen, 2022). Composition $gf$ means
-<C>PreCompose( f, g )</C>.
-
-A lifting system on an additive category consists of a class $\mathcal L$
-and maps $p_X:L_X\to X$ with $L_X$ in the class. For $X$ in the class,
-$p_X$ must split. For every $f:X\to Y$ there must be a completion
-$u:L_X\to L_Y$ with $p_Y u=f p_X$. Equivalently, every map from an
-object of the class to $Y$ factors through $p_Y$. Indeed, if $X$ belongs
-to the class, precompose $u$ with a section of $p_X$. Conversely, apply
-the factorization property to $f p_X$. The completions need not be unique
-or functorial.
-
-Dually, a colifting system chooses $i_X:X\to Q_X$ with $Q_X$ in the
-distinguished class. The map $i_X$ splits for $X$ in that class.
-A completion $v:Q_X\to Q_Y$ satisfies $v i_X=i_Y f$.
-To install the systems independently on an unfinalized category, supply
-the corresponding right and left approximations.
-@BeginLog
-AddMorphismFromLiftingObject( C, { cat, X } -> p( X ) );
-AddMorphismToColiftingObject( C, { cat, X } -> i( X ) );
-Finalize( C );
-L := StableCategoryByClassOfLiftingObjects( C );;
-J := StableCategoryByClassOfColiftingObjects( C );;
-@EndLog
-The quotients can differ. The first kills precisely the maps lifting
-along the target approximation, the second those extending across the
-source approximation. When ambient lifts and colifts are computable,
-CAP derives the following operations from the approximations.
-@BeginLog
-u := LiftingMorphism( f );;
-v := ColiftingMorphism( f );;
-if IsLiftableAlongMorphismFromLiftingObject( f ) then
-    l := WitnessForBeingLiftableAlongMorphismFromLiftingObject( f );;
-fi;
-if IsColiftableAlongMorphismToColiftingObject( f ) then
-    h := WitnessForBeingColiftableAlongMorphismToColiftingObject( f );;
-fi;
-@EndLog
-Here $p_Y l=f$ and $h i_X=f$. With splitting tests available, the
-default membership predicates recognize the retract closures of the
-classes. Passing to these closures does not change either ideal.
-For finer membership tests install <C>AddIsLiftingObject</C> or
-<C>AddIsColiftingObject</C> explicitly.
-
-In an exact category the chosen projective deflations supply the right
-approximations and the chosen injective inflations supply the left ones.
-Either side can be available independently. In a Frobenius category both
-ideals agree. Use <C>StableCategoryOfFrobeniusCategory</C> for the
-additional triangulated structure. For a finalized category one may also
-pass a unary approximation function directly as the second constructor
-argument without installing a system.
-
+@Chapter Freyd and Adelman categories as stable quotients
 @Section Recovering the Freyd category from squares
 Let $\mathcal C$ be additive and write $\mathcal S$ for the split
 epimorphisms, viewed as objects of the arrow category. We will identify
@@ -143,28 +576,30 @@ $$\mathrm{Arr}(\mathcal C)/[\mathcal S]\simeq\mathcal A(\mathcal C).$$
 Here $[\mathcal S]$ consists of maps factoring through objects of
 $\mathcal S$. A map from $a:R\to M$ to $b:S\to N$ is a commutative
 square. The horizontal arrows are the presentations.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccc}
 R & \stackrel{a}{\longrightarrow} & M \\
 {\scriptstyle u}\big\downarrow\phantom{{\scriptstyle u}} && \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v}\\
 S & \stackrel{b}{\longrightarrow} & N
 \end{array}
-\qquad bu=va .
+\qquad ub=av .
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The square has horizontal arrows a and b and vertical arrows u and v, with bu = va.</Alt>
+<Alt Only="HTML noMathJax Text">The square has horizontal arrows a and b and vertical arrows u and v, with ub = av.</Alt>
+The Freyd category has the same presentations as objects. A
+morphism is represented by $v$ admitting such a witness $u$.
 The comparison functor keeps $v$ and uses $u$ as a witness. In the
-Freyd category the class vanishes exactly when $v=bw$ for some
+Freyd category the class vanishes exactly when $v=wb$ for some
 $w:M\to S$. If the square factors through a split epimorphism, a
 section of that epimorphism gives such a $w$. The following diagrams
 prove the converse. In each diagram the composite of the two vertical
 maps in each column is the corresponding component of the original map.
 
 @Subsection The colifting construction in the thesis
-Insert the split epimorphism $[a,1_M]$ as the middle row.
+Following Corollary 2.65 of the thesis, insert the split epimorphism $[a,1_M]$ as the middle row.
 The upper square is the chosen left approximation of $a$.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccc}
 R & \stackrel{a}{\longrightarrow} & M\\
@@ -175,30 +610,34 @@ S & \stackrel{b}{\longrightarrow} & N
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The vertical pairs are (ι_R, 1_M) and ([u,w], v). The middle row is [a,1_M] from R ⊕ M to M.</Alt>
-The lower square commutes exactly when $[bu,bw]=[va,v]$. Its first
+<Alt Only="HTML noMathJax Text">The vertical pairs are (ι_R, 1_M) and ([u,w], v). The middle row is [a,1_M] from R ⊕ M to M.</Alt>
+The lower square commutes exactly when $[ub,wb]=[av,v]$. Its first
 component is given, and the second is the Freyd zero test. When $b$
-splits, a section $s$ gives $w=sv$, proving the approximation property.
+splits, a section $s$ gives $w=vs$, proving the approximation property.
 This construction uses only biproducts.
 
 @Subsection A lifting construction using weak kernels
-Let $k:K\to S$ be a weak kernel of $b$. The lower square is the right
-approximation of $b$. We write $(p,q)$ for a column and $[p,q]$ for a row.
-<Alt Not="HTML noMathJax">
+A weak kernel $k:K\to S$ of $b$ satisfies $kb=0$ and every map
+annihilated by $b$ factors through $k$, possibly in several ways. The lower square is the right
+approximation of $b$. In block displays, columns index source summands
+and rows index target summands. Thus $(p,q)$ denotes a column into a
+direct sum and $[p,q]$ a row out of it. Composites of the entries
+are read in path order, just as for single arrows.
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccc}
 R & \stackrel{a}{\longrightarrow} & M\\
-{\scriptstyle (wa,t)}\big\downarrow\phantom{{\scriptstyle (wa,t)}} && \phantom{{\scriptstyle w}}\big\downarrow{\scriptstyle w}\\
+{\scriptstyle (aw,t)}\big\downarrow\phantom{{\scriptstyle (aw,t)}} && \phantom{{\scriptstyle w}}\big\downarrow{\scriptstyle w}\\
 S\oplus K & \stackrel{\pi_S}{\longrightarrow} & S\\
 {\scriptstyle [1_S,k]}\big\downarrow\phantom{{\scriptstyle [1_S,k]}} && \phantom{{\scriptstyle b}}\big\downarrow{\scriptstyle b}\\
 S & \stackrel{b}{\longrightarrow} & N
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The vertical pairs are ((wa,t), w) and ([1_S,k], b). The middle row is the projection from S ⊕ K to S.</Alt>
-Given $bw=v$, the equation $b(u-wa)=0$ yields $t:R\to K$ with
-$kt=u-wa$. Uniqueness of $t$ is unnecessary. Thus the left composite is $wa+kt=u$. If $a$ has a
-section $s$, take $w=us$. This proves the right approximation property.
+<Alt Only="HTML noMathJax Text">The vertical pairs are ((aw,t), w) and ([1_S,k], b). The middle row is the projection from S ⊕ K to S.</Alt>
+Given $wb=v$, the equation $(u-aw)b=0$ yields $t:R\to K$ with
+$tk=u-aw$. Uniqueness of $t$ is unnecessary. Thus the left composite is $aw+tk=u$. If $a$ has a
+section $s$, take $w=su$. This proves the right approximation property.
 
 Every Freyd morphism admits a square representative by definition.
 Two choices of $u$ for the same $v$ differ by a square with zero
@@ -206,42 +645,99 @@ right component. More generally the calculation above identifies the
 kernel ideal of the comparison functor with $[\mathcal S]$. Since every
 presentation is an arrow, this proves the claimed equivalence.
 
-@Subsection Comparing the computations
-The example realizes arrows as presheaves on a single generating arrow
-over the rationals. For $a=\mathrm{diag}(1,0)$ the square $(1,a)$ is
-nonzero before quotienting and vanishes in both quotients. The identity
-square survives. The stable endomorphism space is one-dimensional.
-For each quotient a CAP functor forgets $u$ and retains $v$. Its inverse
-uses <C>MorphismWitness</C> to recover a compatible $u$. Two choices
-differ by a square with second component zero, hence give the same class.
-The example checks both round trips and composition.
-See <F>tst/Freyd.tst</F> for additional checks.
+@Subsection Two presentations of the same vector space
+Start the session in <F>examples/Freyd.g</F> with
+the category <C>V</C> of finite-dimensional rational vector spaces.
+Let $U=\mathbf Q$ and take
+$$a=\mathrm{diag}(1,0):U^2\to U^2,
+\qquad z=0:U\to U.$$
+The cokernel of $a$ is the second coordinate line. The cokernel of
+$z$ is $U$ itself. We will exhibit an isomorphism between the two
+presentations in the Freyd category and compute it again in each
+stable model.
+@InsertChunk FreydPresentation
+Write $\pi_2:U^2\to U$ and $\iota_2:U\to U^2$ for the second
+projection and inclusion. They represent Freyd morphisms
+$\alpha:A\to B$ and $\beta:B\to A$ since $a\pi_2=0$ and $z\iota_2=0$.
+In our composition order $\iota_2\pi_2=1_U$ and
+$1_{U^2}-\pi_2\iota_2=a$. The latter difference factors through
+the relation $a$ of $A$, so $\alpha\beta=1_A$ in the Freyd category.
+@InsertChunk FreydClassicalMaps
 
-@Subsection Using the Freyd comparison functors
-Load the optional packages and choose a finalized additive base category.
-The following example uses finite-dimensional rational vector spaces.
-@BeginLog
-LoadPackage( "StableCategories" );;
-LoadPackage( "FunctorCategories" );;
-LoadPackage( "FreydCategoriesForCAP" );;
-V := MatrixCategory( HomalgFieldOfRationals( ) );;
-S := FreydCategoryAsStableCategory( V );;
-F := StableFreydEquivalence( S );;
-G := InverseForMorphisms( F );;
-@EndLog
-The default uses the colifting construction. Pass <C>"lifting"</C> as
-a second argument for the weak kernel construction. The two quotients share
-<C>FreydPresentationCategory( V )</C>, the category of arrows in <C>V</C>.
-The functor <C>F</C> takes values in <C>FreydCategory( V )</C>.
-Use <C>G</C> on an existing Freyd object or morphism to obtain a stable
-diagram. The construction requires the relevant factorization tests
-in the presheaf category and witness computations in the base.
+@Subsection A nonzero square that becomes zero
+<C>FreydPresentationCategory( V )</C> constructs the arrow category
+$\mathrm{Arr}(V)$ before taking the quotient. Its objects are arrows
+in <C>V</C> and its morphisms are commutative squares. CAP represents
+the objects as presheaves on a single generating arrow. The function
+<C>asArrow</C> below supplies the two vertex values and the arrow value.
+
+Write <C>Xa</C> and <C>Xz</C> for the arrows $a$ and $z$. Compare
+the endomorphism $f=(1_{U^2},a)$ of <C>Xa</C> with its identity $g$.
+The square for $f$ commutes because $a^2=a$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+U^2 & \stackrel{a}{\longrightarrow} & U^2\\
+{\scriptstyle 1}\big\downarrow && \big\downarrow{\scriptstyle a}\\
+U^2 & \stackrel{a}{\longrightarrow} & U^2
+\end{array}
+\qquad\qquad
+\begin{array}{ccc}
+U^2 & \stackrel{a}{\longrightarrow} & U^2\\
+{\scriptstyle 1}\big\downarrow && \big\downarrow{\scriptstyle 1}\\
+U^2 & \stackrel{a}{\longrightarrow} & U^2
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Both squares have a in both rows. Their columns are (1,a) for f and (1,1) for g.</Alt>
+@InsertChunk FreydArrowCategory
+The right component of $f$ represents zero in the Freyd category
+because $a=1_{U^2}a$. Compute the two factorizations of the whole
+square in <C>C</C>. For the right approximation $p$ and the left
+approximation $i$, the witnesses satisfy $lp=f=ih$.
+@InsertChunk FreydFactorizations
+
+@Subsection Comparing the two stable quotients
+The default construction uses colifting. The lifting construction also
+requires weak kernels, which are available here. Both quotients have
+the same ambient category <C>C</C>. In each quotient check that $f$
+vanishes, $g$ survives and $g+f$ represents $g$. The endomorphism space
+of the resulting object has dimension one, as expected for a line.
+@InsertChunk FreydStableClasses
+
+@Subsection An isomorphism in both stable models
+Represent $\alpha$ and $\beta$ by the squares $b=(0,\pi_2)$ and
+$c=(0,\iota_2)$, respectively. Read the diagram from top to bottom.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+U^2 & \stackrel{a}{\longrightarrow} & U^2\\
+{\scriptstyle 0}\big\downarrow && \big\downarrow{\scriptstyle \pi_2}\\
+U & \stackrel{z}{\longrightarrow} & U\\
+{\scriptstyle 0}\big\downarrow && \big\downarrow{\scriptstyle \iota_2}\\
+U^2 & \stackrel{a}{\longrightarrow} & U^2
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The three rows are a, z and a. The two squares have components (0,pi_2) and (0,iota_2).</Alt>
+The composite $bc$ differs from $g$ by exactly the square $f$ above.
+In the other order, $cb=(0,1_U)$ differs from the identity of
+<C>Xz</C> by $(1_U,0)$. Both differences vanish in the quotient.
+@InsertChunk FreydStableIsomorphism
+The comparison functor keeps the right component of a square. Compare
+its values on $b$ and $c$ with the independently constructed Freyd
+morphisms $\alpha$ and $\beta$. The inverse functor <C>G</C> uses
+<C>MorphismWitness</C> to fill in the left component. Its choice may
+differ from ours, so we compare the resulting stable classes.
+@InsertChunk FreydRoundTrip
+The test <F>tst/Freyd.tst</F> also checks compatibility with
+composition and with the approximation operations in the opposite category.
 
 @Section Recovering the Adelman category from composable pairs
 Let $\mathcal D$ be the category of diagrams of shape
 $1\to 2\to 3$ in an additive category $\mathcal C$. A morphism
 $f=(u,v,w):X\to Y$ consists of two commutative squares.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccc}
 R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
@@ -249,20 +745,21 @@ R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
 R' & \stackrel{c}{\longrightarrow} & M' & \stackrel{d}{\longrightarrow} & N'
 \end{array}
 \qquad
-\begin{array}{l}cu=va,\\dv=wb.\end{array}
+\begin{array}{l}uc=av,\\vd=bw.\end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The rows are X = (R → M → N) and Y = (R′ → M′ → N′), with arrows (a,b) and (c,d). The vertical maps satisfy cu = va and dv = wb.</Alt>
-The composites $ba$ and $dc$ may be nonzero. The comparison functor
-retains $v$ and regards $u,w$ as witnesses. Its zero criterion is
-$$v=cx+yb,\qquad x:M\to R',\quad y:N\to M'.$$
+<Alt Only="HTML noMathJax Text">The rows are X = (R → M → N) and Y = (R′ → M′ → N′), with arrows (a,b) and (c,d). The vertical maps satisfy uc = av and vd = bw.</Alt>
+The composites $ab$ and $cd$ may be nonzero. In the Adelman category these pairs are objects and a morphism
+is represented by a middle map admitting both witnesses. The comparison
+functor retains $v$ and regards $u,w$ as witnesses. Its zero criterion is
+$$v=xc+by,\qquad x:M\to R',\quad y:N\to M'.$$
 The two terms have different meanings. The first factors through the
 relation of the target and the second through the corelation of the
 source. In particular a sum can vanish in the quotient even if neither
 factorization alone is possible for $v$.
 
 Let $\mathcal N$ consist of diagrams whose identity satisfies this
-criterion. For $X$ this means $1_M=a\alpha+\beta b$ for some
+criterion. For $X$ this means $1_M=\alpha a+b\beta$ for some
 $\alpha:M\to R$ and $\beta:N\to M$. The criterion defines an additive
 ideal by commutativity of the two squares, so every map through
 $\mathcal N$ satisfies it. We prove the converse in two ways. Either
@@ -274,66 +771,66 @@ formulas below $(p,q)$ denotes a column and $[p,q]$ a row.
 
 @Subsection Left approximation
 Choose the middle row $Q_X$ and the top two squares using only $X$.
-For a decomposition $v=cx+yb$, the bottom two squares give an extension
+For a decomposition $v=xc+by$, the bottom two squares give an extension
 of $f$ across the left approximation $X\to Q_X$.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccc}
 R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
 {\scriptstyle (1,0)}\big\downarrow\phantom{{\scriptstyle (1,0)}} && \phantom{{\scriptstyle (1,b)}}\big\downarrow{\scriptstyle (1,b)} && \phantom{{\scriptstyle (1,1)}}\big\downarrow{\scriptstyle (1,1)}\\
 R\oplus M & \stackrel{r}{\longrightarrow} & M\oplus N & \stackrel{s}{\longrightarrow} & N\oplus N\\
-{\scriptstyle [u,x]}\big\downarrow\phantom{{\scriptstyle [u,x]}} && \phantom{{\scriptstyle [cx,y]}}\big\downarrow{\scriptstyle [cx,y]} && \phantom{{\scriptstyle [w-dy,dy]}}\big\downarrow{\scriptstyle [w-dy,dy]}\\
+{\scriptstyle [u,x]}\big\downarrow\phantom{{\scriptstyle [u,x]}} && \phantom{{\scriptstyle [xc,y]}}\big\downarrow{\scriptstyle [xc,y]} && \phantom{{\scriptstyle [w-yd,yd]}}\big\downarrow{\scriptstyle [w-yd,yd]}\\
 R' & \stackrel{c}{\longrightarrow} & M' & \stackrel{d}{\longrightarrow} & N'
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The middle row is R ⊕ M → M ⊕ N → N ⊕ N. The upper components are (1,0), (1,b), (1,1). The lower components are [u,x], [cx,y], [w−dy,dy].</Alt>
-<Alt Not="HTML noMathJax">
+<Alt Only="HTML noMathJax Text">The middle row is R ⊕ M → M ⊕ N → N ⊕ N. The upper components are (1,0), (1,b), (1,1). The lower components are [u,x], [xc,y], [w−yd,yd].</Alt>
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
-r=\left(\begin{array}{cc}a&1\\ba&0\end{array}\right),
+r=\left(\begin{array}{cc}a&1\\ab&0\end{array}\right),
 \qquad s=\left(\begin{array}{cc}b&0\\0&1\end{array}\right).
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The map r sends (h,m) to (ah+m,bah) and s sends (m,n) to (bm,n).</Alt>
+<Alt Only="HTML noMathJax Text">The map r sends (h,m) to (a(h)+m,b(a(h))) and s sends (m,n) to (b(m),n).</Alt>
 The first summand of $M\oplus N$ is the image of the second column
 of $r$, while the second summand is preserved by $s$. Thus the two
 summand projections followed by their inclusions express the middle
 identity as a sum through $r$ and $s$, so $Q_X$ belongs to $\mathcal N$.
 
-For the bottom left square, $[cx,y]r=[va,cx]=c[u,x]$. For the bottom
+For the bottom left square, $r[xc,y]=[av,xc]=[u,x]c$. For the bottom
 right square the key equality is
-$$(w-dy)b=dv-dyb=dcx.$$
-This explains the two copies of $N$. The first records $w-dy$ and
-the second records $dy$. Their sum recovers $w$, even when $dcx$
+$$b(w-yd)=vd-byd=xcd.$$
+This explains the two copies of $N$. The first records $w-yd$ and
+the second records $yd$. Their sum recovers $w$, even when $xcd$
 is nonzero. Every map into an object of $\mathcal N$ satisfies the
 zero criterion and therefore extends across this approximation.
 
 @Subsection Right approximation
 Dually, the bottom two squares depend only on $Y$. The upper squares
 give a lift of $f$ along the right approximation $P_Y\to Y$.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccc}
 R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
-{\scriptstyle (xa,u-xa)}\big\downarrow\phantom{{\scriptstyle (xa,u-xa)}} && \phantom{{\scriptstyle (x,yb)}}\big\downarrow{\scriptstyle (x,yb)} && \phantom{{\scriptstyle (w,y)}}\big\downarrow{\scriptstyle (w,y)}\\
+{\scriptstyle (ax,u-ax)}\big\downarrow\phantom{{\scriptstyle (ax,u-ax)}} && \phantom{{\scriptstyle (x,by)}}\big\downarrow{\scriptstyle (x,by)} && \phantom{{\scriptstyle (w,y)}}\big\downarrow{\scriptstyle (w,y)}\\
 R'\oplus R' & \stackrel{p}{\longrightarrow} & R'\oplus M' & \stackrel{q}{\longrightarrow} & N'\oplus M'\\
 {\scriptstyle [1,1]}\big\downarrow\phantom{{\scriptstyle [1,1]}} && \phantom{{\scriptstyle [c,1]}}\big\downarrow{\scriptstyle [c,1]} && \phantom{{\scriptstyle [1,0]}}\big\downarrow{\scriptstyle [1,0]}\\
 R' & \stackrel{c}{\longrightarrow} & M' & \stackrel{d}{\longrightarrow} & N'
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The middle row is R′ ⊕ R′ → R′ ⊕ M′ → N′ ⊕ M′. The upper components are (xa,u−xa), (x,yb), (w,y). The lower components are [1,1], [c,1], [1,0].</Alt>
-<Alt Not="HTML noMathJax">
+<Alt Only="HTML noMathJax Text">The middle row is R′ ⊕ R′ → R′ ⊕ M′ → N′ ⊕ M′. The upper components are (ax,u−ax), (x,by), (w,y). The lower components are [1,1], [c,1], [1,0].</Alt>
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 p=\left(\begin{array}{cc}1&0\\0&c\end{array}\right),
-\qquad q=\left(\begin{array}{cc}dc&d\\0&1\end{array}\right).
+\qquad q=\left(\begin{array}{cc}cd&d\\0&1\end{array}\right).
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The map p sends (h,j) to (h,cj) and q sends (h,m) to (d(ch+m),m).</Alt>
+<Alt Only="HTML noMathJax Text">The map p sends (h,j) to (h,c(j)) and q sends (h,m) to (d(c(h)+m),m).</Alt>
 The first column of $p$ and the second row of $q$ exhibit the
 decomposition of the middle identity, so $P_Y$ belongs to $\mathcal N$.
-The top left square uses $c(u-xa)=yba$ and the top right uses
-$d(cx+yb)=wb$. The vertical composites are $u$, $cx+yb=v$ and $w$.
+The top left square uses $(u-ax)c=aby$ and the top right uses
+$(xc+by)d=bw$. The vertical composites are $u$, $xc+by=v$ and $w$.
 In particular, every map from an object of $\mathcal N$ lifts.
 
 @Subsection Why the comparison is an equivalence
@@ -346,16 +843,14 @@ difference satisfies the Adelman zero criterion. This proves fullness
 and faithfulness on the quotient. Both constructions use only biproducts.
 
 @Subsection Using the Adelman comparison functors
-With the same packages and base as above, use
-@BeginLog
-T := AdelmanCategoryAsStableCategory( V );;
-H := StableAdelmanEquivalence( T );;
-J := InverseForMorphisms( H );;
-U := 1 / V;;
-z := ZeroMorphism( U, U );;
-presentation := AdelmanCategoryObject( z, z );;
-IsEqualForObjects( H( J( presentation ) ), presentation );
-@EndLog
+The analogue of the arrow category here is
+<C>AdelmanPresentationCategory( V )</C>. Its objects are composable
+pairs in <C>V</C> and its morphisms are pairs of adjacent commutative
+squares. The quotient identifies two parallel ladders
+when their middle maps differ by a sum $xc+by$.
+
+The computations in <F>examples/Adelman.g</F> use rational vector spaces.
+@InsertChunk AdelmanRoundTrip
 The default is colifting. Pass <C>"lifting"</C> as a second
 argument for the right approximation. Both use
 <C>AdelmanPresentationCategory( V )</C>. As for Freyd presentations,
@@ -365,17 +860,17 @@ uses <C>RelationWitness</C> and <C>CorelationWitness</C> to fill in the
 outer components. Different choices give the same stable class because
 their difference has zero middle map.
 
-See <F>tst/Adelman.tst</F> for additional checks.
-For $a$ the first inclusion into a triple sum and $b$ the second
-projection, the example checks a middle map with diagonal $(1,1,0)$.
-It requires both terms of the ideal. The example also checks a
-nonzero composite and a map with only its outer components nonzero.
+@Subsection A sum of two factorizations
+@InsertChunk AdelmanIdeal
+
+The tests in <F>tst/Adelman.tst</F> also cover a nonzero
+composite and a morphism with only its outer components nonzero.
 
 A further test uses the regular module over the dual numbers, with $x$
 acting by multiplication. Both $(1,x)$ and $(x,1)$ are zero objects in
 the quotient because one adjacent map is the identity. Their composite
-is $x\ne 0$. This detects the error of requiring $(w-dy)b=0$ or
-$c(u-xa)=0$ in the two constructions.
+is $x\ne 0$. This detects the error of requiring $b(w-yd)=0$ or
+$(u-ax)c=0$ in the two constructions.
 
 @Section Testing the two equivalences with free presentations
 We can test the constructions without choosing numerical matrices.
@@ -387,7 +882,7 @@ before invoking a solver. Only the horizontal and vertical arrows
 form the diagram morphism.
 
 @Subsection A free Freyd square
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccc}
 R & \stackrel{a}{\longrightarrow} & M\\
@@ -395,25 +890,34 @@ R & \stackrel{a}{\longrightarrow} & M\\
 \swarrow{\scriptstyle w} & \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v}\\
 S & \stackrel{b}{\longrightarrow} & N
 \end{array}
-\qquad bu=va,\qquad v=bw .
+\qquad ub=av,\qquad v=wb .
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The square has rows a and b, columns u and v, and diagonal w from M to S. Impose bu = va and v = bw.</Alt>
+<Alt Only="HTML noMathJax Text">The square has rows a and b, columns u and v, and diagonal w from M to S. Impose ub = av and v = wb.</Alt>
 The commuting square gives a Freyd morphism, and the diagonal kills
-it. Crucially, $u-wa$ is nonzero even though $b(u-wa)=0$. This forces
+it. Crucially, $u-aw$ is nonzero even though $(u-aw)b=0$. This forces
 the right approximation to account for a nontrivial weak kernel term.
-In GAP the paths are written in traversal order.
-@BeginLog
-k := HomalgFieldOfRationals( );;
-B := k[PathCategory( FinQuiver(
-    "fr(r,m,s,n)[a:r->m,b:s->n,u:r->s,v:m->n,w:m->s]" ) )];;
-A := AlgebroidFromDataTables( B / [ B.a * B.v - B.u * B.b,
-                                    B.v - B.w * B.b ] );;
-V := AdditiveClosure( A );;
-@EndLog
+Write the paths in traversal order. We now use <C>V</C> for the
+additive closure of this presentation. First check $v=wb$ in <C>V</C>.
+@InsertChunk FreeFreydWitness
+
+@Subsection The Freyd morphism in the three quotients
+The map $v:M\to N$ is nonzero in <C>V</C>. As a morphism from the
+presentation $a$ to the presentation $b$, it represents zero in the
+Freyd category. Test both statements and recover the diagonal $w$.
+@InsertChunk FreeFreydMorphism
+For the stable models the input is the entire commutative square
+$(u,v)$. Construct it independently in the arrow category and check
+that it is well defined and nonzero there.
+@InsertChunk FreeFreydSquare
+Pass the square to the colifting quotient <C>Sc</C> and the lifting
+quotient <C>Sl</C>. The first pair of answers tests vanishing in the
+two quotients. The second checks that both comparison functors send
+the stable class to the Freyd morphism constructed above.
+@InsertChunk FreeFreydQuotients
 
 @Subsection A free Adelman diagram
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccc}
 R & \stackrel{a}{\longrightarrow} & M & \stackrel{b}{\longrightarrow} & N\\
@@ -424,61 +928,153 @@ S & \stackrel{c}{\longrightarrow} & T & \stackrel{d}{\longrightarrow} & P
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The rows are (a,b) and (c,d), the columns u,v,w and the diagonals x from M to S and y from N to T.</Alt>
+<Alt Only="HTML noMathJax Text">The rows are (a,b) and (c,d), the columns u,v,w and the diagonals x from M to S and y from N to T.</Alt>
 Impose the two commutativity relations and one witness equation
-$$cu=va,\qquad dv=wb,\qquad v=cx+yb.$$
-The paths $cx$ and $yb$ remain linearly independent. In particular,
+$$uc=av,\qquad vd=bw,\qquad v=xc+by.$$
+The paths $xc$ and $by$ remain linearly independent. In particular,
 $v$ neither lifts along $c$ nor extends across $b$ alone.
-Both $ba$ and $dc$ remain nonzero.
+Both $ab$ and $cd$ remain nonzero.
 
-See <F>tst/FreePresentations.tst</F> for additional checks.
-The example constructs each morphism independently in the classical
-category and in the diagram category. It checks the classical witnesses,
-the two stable factorizations and both comparison functors. It then
-omits only the last equation in each presentation. The resulting
-diagram still commutes, but now $v$ is independent of the witness paths
-and its class survives in all three computations.
+@Subsection Checking the two witness terms
+Using the same field <C>k</C>, construct the second quotient and
+test the middle map before passing to the Adelman category.
+@InsertChunk FreeAdelmanWitness
+The two negative answers rule out the individual factorizations.
+The last test verifies $v=xc+by$ in <C>V</C>.
 
-@Subsection Further examples
-These examples require FpLinearCategories and FunctorCategories.
-For the quiver with one arrow the two quotients kill different objects.
-For the dual numbers the regular module is projective and injective.
-Its image vanishes, while the simple module has a one-dimensional
-stable endomorphism space.
-For the truncated polynomial ring $k[x]/(x^3)$ the simple has period two.
-The third example checks the dimensions of its self extensions in degrees
-one through four using both syzygies and suspensions.
-The computations appear in the worked examples below.
+@Subsection The Adelman morphism in the three quotients
+Use $v$ as the middle map from $(a,b)$ to $(c,d)$. The first test
+compares $v$ in <C>V</C> with its class in the Adelman category.
+Then recover both diagonals from the Adelman morphism.
+@InsertChunk FreeAdelmanMorphism
+For the stable models, the representative is the ladder $(u,v,w)$
+between the two rows. The diagonals $x,y$ are witnesses and are
+not components of this morphism. Check the ladder before quotienting.
+@InsertChunk FreeAdelmanLadder
+Now form both stable categories for this new <C>V</C>. Test the two
+classes directly, then compare their images with <C>adelman</C>.
+@InsertChunk FreeAdelmanQuotients
+The square and the ladder are nonzero as diagrams. In each case,
+the corresponding morphism vanishes in the classical category and
+in both stable models.
 
-@Section The triangulated structure of a stable category
+What if we impose only the commutativity relations? The script
+<F>tst/FreePresentations.tst</F> omits $v=wb$ in the Freyd
+example and $v=xc+by$ in the Adelman example. Both diagrams still
+commute, but their classes now survive in all three quotients.
+
+@Chapter The triangulated structure
+@Section Suspension and its quasi-inverse
 We follow the proof of Theorem 5.29 in Section 5.3 of Kamal Saleh,
 <Emph>Constructive Category Theory and Tilting Equivalences via Strong
 Exceptional Sequences</Emph> (Siegen, 2022). We write $gf$ for
-<C>PreCompose( f, g )</C>. Brackets denote stable classes. We omit
+<C>PreCompose( g, f )</C>. Brackets denote stable classes. We omit
 them in diagrams of triangles, where all squares commute in the stable
 category. Equations used to construct representatives in the ambient
 Frobenius category are stated separately.
 
-@Subsection Suspension and the standard triangle (TR1)
-Choose an inflation $i_X:X\to I_X$ into an injective and write
-$\pi_X:I_X\to\Sigma X$ for its cokernel. Dually, $\Omega X$ is the
-kernel of a chosen deflation $p_X:P_X\to X$ from a projective.
-For $f:X\to Y$, extend $i_Y f$ to $F:I_X\to I_Y$ and descend
-$\pi_Y F$ along $\pi_X$. This computes a representative of $\Sigma f$.
-<Alt Not="HTML noMathJax">
+@Subsection Constructing both shifts
+Let $\mathcal C$ be Frobenius. Write $k_X:\Omega X\to P_X$ for
+the kernel of $p_X:P_X\to X$ and $\pi_X:I_X\to\Sigma X$ for the
+cokernel of $i_X:X\to I_X$. The first three and the last three
+objects of each row form conflations. The two middle squares are the
+lifting and colifting squares of Chapter 1.
+
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
-\begin{array}{ccccc}
-X & \stackrel{i_X}{\longrightarrow} & I_X & \stackrel{\pi_X}{\longrightarrow} & \Sigma X\\
-{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle F}}\big\downarrow{\scriptstyle F} && \phantom{{\scriptstyle \Sigma f}}\big\downarrow{\scriptstyle \Sigma f}\\
-Y & \stackrel{i_Y}{\longrightarrow} & I_Y & \stackrel{\pi_Y}{\longrightarrow} & \Sigma Y
+\begin{array}{ccccccccc}
+\Omega X & \stackrel{k_X}{\longrightarrow} & P_X & \stackrel{p_X}{\longrightarrow} & X & \stackrel{i_X}{\longrightarrow} & I_X & \stackrel{\pi_X}{\longrightarrow} & \Sigma X\\
+{\scriptstyle \Omega f}\big\downarrow\phantom{{\scriptstyle \Omega f}} && \phantom{{\scriptstyle G}}\big\downarrow{\scriptstyle G} && \phantom{{\scriptstyle f}}\big\downarrow{\scriptstyle f} && \phantom{{\scriptstyle F}}\big\downarrow{\scriptstyle F} && \phantom{{\scriptstyle \Sigma f}}\big\downarrow{\scriptstyle \Sigma f}\\
+\Omega Y & \stackrel{k_Y}{\longrightarrow} & P_Y & \stackrel{p_Y}{\longrightarrow} & Y & \stackrel{i_Y}{\longrightarrow} & I_Y & \stackrel{\pi_Y}{\longrightarrow} & \Sigma Y
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The two rows are the chosen injective conflations of X and Y. The vertical maps are f, F and the suspension of f.</Alt>
+<Alt Only="HTML noMathJax Text">The central arrow f induces a lift G on projectives and an extension F on injectives. The outer arrows are induced on kernels and cokernels.</Alt>
+Start with $f:X\to Y$. Projectivity gives $G$ with $G p_Y=p_X f$.
+Since $k_X G p_Y=0$, the map $k_X G$ factors through $k_Y$, giving
+$\Omega f$. Injectivity gives $F$ with $i_X F=f i_Y$. Since
+$i_X F\pi_Y=0$, descending $F\pi_Y$ along $\pi_X$ gives $\Sigma f$.
+Two choices of $F$ differ by a map through $\pi_X$. The induced maps
+therefore differ by a map through $I_Y$ and give the same stable class.
+If $f=i_X h$, we may take $F=h i_Y$, giving zero on cokernels.
+The dual argument applies to $G$. Composing two such diagrams
+computes the shifts of a composite. Thus both shifts are functors on
+the stable category.
+
+@Subsection A running example over the truncated polynomial ring
+@SubsectionLabel StableTriangleSetup
+The session in <F>examples/Triangles.g</F> starts here. Work in the category
+<C>C</C> of finite-dimensional modules over $R=\mathbf Q[x]/(x^3)$
+with its usual exact structure. The coefficient of $x^2$ in a product
+gives a nondegenerate pairing on $R$, so $R$ is self-injective.
+Write <C>S</C> for the stable category and <C>M</C> for $R/(x)$.
+@InsertChunk TriangleCategory
+In <C>S</C>, write <C>Ms</C> for $[M]$ and <C>OmegaM</C> for $\Omega[M]$. The underlying module of
+$\Omega[M]$ is the ideal $(x)$. Choose the first basis element of the stable
+Hom space from $[M]$ to $\Omega[M]$. Its representative <C>inc</C> embeds
+$M$ in $(x)$ as the socle. Compute its suspension first in <C>C</C>
+and compare the resulting class with the shift in <C>S</C>.
+@InsertChunk ShiftOfInclusion
+Here <C>t</C> represents the extension $F$ and <C>s</C> represents
+the shift of <C>inc</C>.
+
+@Subsection The shift adjunction
+For $x:\Omega R\to A$, extend $x i_A$ along $k_R$ to $H$. Descend
+$H\pi_A$ along $p_R$ to obtain $y$. In the opposite direction,
+given $y$, lift $p_R y$ along $\pi_A$ and restrict the lift to the
+kernel. The same diagram encodes both constructions.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+\Omega R & \stackrel{k_R}{\longrightarrow} & P_R & \stackrel{p_R}{\longrightarrow} & R\\
+{\scriptstyle x}\big\downarrow\phantom{{\scriptstyle x}} && \phantom{{\scriptstyle H}}\big\downarrow{\scriptstyle H} && \phantom{{\scriptstyle y}}\big\downarrow{\scriptstyle y}\\
+A & \stackrel{i_A}{\longrightarrow} & I_A & \stackrel{\pi_A}{\longrightarrow} & \Sigma A
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The middle arrow H satisfies k_R H = x i_A and H pi_A = p_R y. Compute either outer map from the other.</Alt>
+Two extensions of $x i_A$ differ by a map through $p_R$, so the
+resulting $y$ differ by a map through $I_A$. If $x$ factors through
+an injective, extend that factorization across $k_R$ to obtain $y=0$.
+The dual argument works for lifts. Using the same $H$ in both
+directions proves that the two assignments are inverse on classes.
+Pasting with the preceding diagram gives naturality. We obtain
+$$\underline{\mathrm{Hom}}(\Omega R,A)\cong
+\underline{\mathrm{Hom}}(R,\Sigma A).$$
+For $x=1_{\Omega R}$ this gives the unit $\eta_R$. For
+$y=1_{\Sigma A}$ it gives the counit $\varepsilon_A$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+\Omega R & \stackrel{k_R}{\longrightarrow} & P_R & \stackrel{p_R}{\longrightarrow} & R\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle H}}\big\downarrow{\scriptstyle H} && \phantom{{\scriptstyle \eta_R}}\big\downarrow{\scriptstyle \eta_R}\\
+\Omega R & \stackrel{i_{\Omega R}}{\longrightarrow} & I_{\Omega R} & \stackrel{\pi_{\Omega R}}{\longrightarrow} & \Sigma\Omega R
+\end{array}\qquad \begin{array}{ccccc}
+\Omega\Sigma A & \stackrel{k_{\Sigma A}}{\longrightarrow} & P_{\Sigma A} & \stackrel{p_{\Sigma A}}{\longrightarrow} & \Sigma A\\
+{\scriptstyle \varepsilon_A}\big\downarrow\phantom{{\scriptstyle \varepsilon_A}} && \phantom{{\scriptstyle H^\prime}}\big\downarrow{\scriptstyle H^\prime} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+A & \stackrel{i_A}{\longrightarrow} & I_A & \stackrel{\pi_A}{\longrightarrow} & \Sigma A
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Left, the common kernel gives the unit from R to Sigma Omega R. Right, the common cokernel gives the counit from Omega Sigma A to A.</Alt>
+Both comparisons are invertible stably. For the unit, extend
+$k_R$ across $i_{\Omega R}$ to compare the rows in reverse. Each
+round trip on the middle term differs from the identity by a map
+vanishing on the common kernel, so the induced difference on the
+cokernel factors through the middle term. The dual proof applies to
+the counit. Hence $\Omega$ and $\Sigma$ are quasi-inverse.
+
+@Section Standard cones and exact triangles (TR1)
+A triangle is a diagram $X\to Y\to Z\to\Sigma X$ in the stable
+category. A morphism of triangles consists of three vertical arrows
+making the squares commute, with the suspension of the first arrow
+as the fourth. We now specify the triangles called <Emph>exact</Emph>.
 To construct the standard triangle, push out $i_X$ along $f$.
 The left square below is the pushout in the ambient category.
-The right square determines $q_f$ together with $q_f j_f=0$.
-<Alt Not="HTML noMathJax">
+The right square determines $q_f$ together with $j_f q_f=0$.
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccc}
 X & \stackrel{i_X}{\longrightarrow} & I_X & \stackrel{\pi_X}{\longrightarrow} & \Sigma X\\
@@ -487,20 +1083,46 @@ Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The top row is the chosen injective conflation of X. The pushout row is Y → C(f) → ΣX, with vertical maps f, m_f and the identity.</Alt>
-Thus $m_f i_X=j_f f$ and $q_f m_f=\pi_X$. Passing to the quotient
+<Alt Only="HTML noMathJax Text">The top row is the chosen injective conflation of X. The pushout row is Y → C(f) → ΣX, with vertical maps f, m_f and the identity.</Alt>
+Thus $i_X m_f=f j_f$ and $m_f q_f=\pi_X$. Passing to the quotient
 gives the standard triangle
 $$X\stackrel{f}{\longrightarrow}Y\stackrel{j_f}{\longrightarrow}
 C(f)\stackrel{q_f}{\longrightarrow}\Sigma X.$$
-In particular $[j_f f]=0$ because the composite factors through $I_X$.
+In particular $[f j_f]=0$ because the composite factors through $I_X$.
 The GAP operations <C>StandardConeObject</C>,
 <C>MorphismIntoStandardConeObject</C> and
 <C>MorphismFromStandardConeObject</C> return $C(f)$, $j_f$ and $q_f$
 in the stable category.
+We declare a triangle exact if it is isomorphic to such a standard
+triangle. Thus every morphism starts an exact triangle. For $f=1_X$
+the pushout is $I_X$, which becomes zero. This yields the identity
+triangle $X\to X\to 0\to\Sigma X$.
 
+@Subsection Changing the injective approximation
+For two choices $i_X$ and $i'_X$, extend $i'_X$ across $i_X$ to
+$U$. It induces $V$ on the pushouts and $W$ on the cokernels.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+I_X & \stackrel{m_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X\\
+{\scriptstyle U}\big\downarrow\phantom{{\scriptstyle U}} && \phantom{{\scriptstyle V}}\big\downarrow{\scriptstyle V} && \phantom{{\scriptstyle W}}\big\downarrow{\scriptstyle W}\\
+I'_X & \stackrel{m'_f}{\longrightarrow} & C'(f) & \stackrel{q'_f}{\longrightarrow} & \Sigma' X
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The comparison V maps j_f to the second inclusion and m_f to the new first inclusion after U. The comparison W is induced on cokernels.</Alt>
+Here $j_f V=j'_f$ and $m_f V=U m'_f$, so $V q'_f=q_f W$.
+Extend in reverse to get the inverse comparison stably. Indeed, if
+the composite on $I_X$ is $1+\pi_X b$, the composite on $C(f)$
+is $1+q_f b m_f$ by checking both pushout maps. Its difference
+from the identity factors through $I_X$. This is the pushout
+comparison of Schanuel's lemma (Lemma 5.26).
+
+@Section Conflations and exact triangles
 @Subsection What the connecting morphism measures
 Let $X\stackrel{i}{\longrightarrow}Y\stackrel{p}{\longrightarrow}Z$
-be a conflation in a Frobenius category $\mathcal E$.
+be a conflation in the Frobenius category $(\mathcal C,\mathcal E)$.
 Passing to the stable category can destroy the kernel and cokernel
 properties. For instance, the chosen conflation
 $X\to I_X\to\Sigma X$ becomes $X\to 0\to\Sigma X$.
@@ -514,9 +1136,9 @@ For $s=1_Z$ this will say that the conflation splits exactly when
 $[d]=0$.
 
 First compute the map on cokernels. Injectivity gives $u:Y\to I_X$
-with $ui=i_X$. Since $\pi_X u$ kills $i$, it descends uniquely
-along $p$ to a map $\delta$. Both squares commute in $\mathcal E$.
-<Alt Not="HTML noMathJax">
+with $iu=i_X$. Since $u\pi_X$ kills $i$, it descends uniquely
+along $p$ to a map $\delta$. Both squares commute in $\mathcal C$.
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccc}
 X & \stackrel{i}{\longrightarrow} & Y & \stackrel{p}{\longrightarrow} & Z\\
@@ -525,21 +1147,23 @@ X & \stackrel{i_X}{\longrightarrow} & I_X & \stackrel{\pi_X}{\longrightarrow} & 
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The vertical maps are the identity, u and delta. The equations are u i = i_X and delta p = pi_X u.</Alt>
+<Alt Only="HTML noMathJax Text">The vertical maps are the identity, u and delta. The equations are i u = i_X and p delta = u pi_X.</Alt>
 The right square is a pullback. Indeed, pulling back the lower
 conflation along $\delta$ gives a comparison from the upper conflation
 which is the identity on both ends, hence an isomorphism by the short
-five lemma. Thus $s$ lifts through $p$ exactly when $\delta s$ lifts
-through $\pi_X$. This is equivalent to $[\delta s]=0$. One direction
+five lemma. Thus $s$ lifts through $p$ exactly when $s\delta$ lifts
+through $\pi_X$. This is equivalent to $[s\delta]=0$. One direction
 uses the factorization through $I_X$. In the other direction, a
 factorization through any projective-injective lifts along $\pi_X$
 by projectivity.
 
-This describes the isomorphism
+Write $\mathrm{Ext}^1_{\mathcal E}(Z,X)$ for the group of
+extension classes, identifying conflations by isomorphisms fixing
+$X$ and $Z$. The assignment to $[\delta]$ gives the isomorphism
 $$\mathrm{Ext}^1_{\mathcal E}(Z,X)\cong
-\underline{\mathrm{Hom}}_{\mathcal E}(Z,\Sigma X)$$
+\underline{\mathrm{Hom}}_{\mathcal C}(Z,\Sigma X)$$
 whose inverse pulls back the chosen injective conflation.
-If $u'-u=bp$ for $b:Z\to I_X$, then $\delta'-\delta=\pi_X b$.
+If $u'-u=pb$ for $b:Z\to I_X$, then $\delta'-\delta=b\pi_X$.
 Such a $b$ exists because $u'-u$ kills $i$. Thus $[\delta]$ is
 independent of the extension $u$. The lifting test works equally
 well with $-\delta$. To determine the sign used for triangles we
@@ -548,12 +1172,12 @@ must compare with the standard triangle of $[i]$.
 @Subsection Why the triangle ends in the negative of the cokernel map
 Write $k=m_i:I_X\to C(i)$ and $j=j_i:Y\to C(i)$ for the two
 maps into the pushout, and put $q=q_i$. The pushout square gives
-$k i_X=j i$. The package takes $[j]$ as the second arrow of the
+$i_X k=ij$. The package takes $[j]$ as the second arrow of the
 standard triangle and chooses the last arrow $[q]$ by
-$$qk=\pi_X,\qquad qj=0.$$
+$$kq=\pi_X,\qquad jq=0.$$
 We want to replace $C(i)$ by $Z$ while keeping the first two
 objects fixed. The desired comparison in the stable category is
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccccc}
 X & \stackrel{i}{\longrightarrow} & Y & \stackrel{p}{\longrightarrow} & Z & \stackrel{d}{\longrightarrow} & \Sigma X\\
@@ -562,53 +1186,71 @@ X & \stackrel{i}{\longrightarrow} & Y & \stackrel{j}{\longrightarrow} & C(i) & \
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The top row has arrows i, p, d and the standard row has i, j, q. The comparison is h from Z to C(i) and the identity elsewhere.</Alt>
+<Alt Only="HTML noMathJax Text">The top row has arrows i, p, d and the standard row has i, j, q. The comparison is h from Z to C(i) and the identity elsewhere.</Alt>
 <Emph>Making the middle square commute.</Emph>
-The map $j$ need not kill $i$ in $\mathcal E$, so we cannot simply
-descend $j$ along $p$. But $ku$ represents zero stably and has
+The map $j$ need not kill $i$ in $\mathcal C$, so we cannot simply
+descend $j$ along $p$. But $uk$ represents zero stably and has
 exactly the same restriction to $X$ as $j$. Subtract it to get
-$$(j-ku)i=ji-k i_X=0,\qquad hp=j-ku.$$
+$$i(j-uk)=ij-i_X k=0,\qquad ph=j-uk.$$
 The second equation defines $h$ uniquely since $p$ is the cokernel
-of $i$. It gives $[h][p]=[j]$.
+of $i$. It gives $[p][h]=[j]$.
 
 <Emph>Reading off the last arrow.</Emph>
-Take $d=qh$. In the ambient category we obtain
-$$dp=qhp=q(j-ku)=qj-(qk)u=-\pi_X u=-\delta p.$$
-Since $p$ is epic in $\mathcal E$, we get $d=-\delta$.
+Take $d=hq$. In the ambient category we obtain
+$$pd=phq=(j-uk)q=jq-u(kq)=-u\pi_X=-p\delta.$$
+Since $p$ is epic in $\mathcal C$, we get $d=-\delta$.
 The pushout equality alone does not determine this sign. For example,
 using $-q$ as the last arrow throughout the definition of standard
 triangles would give $+\delta$ with the very same pushout square.
 
 <Emph>Why this is an exact triangle.</Emph>
 The pushout gives $v:C(i)\to Z$ and $t:C(i)\to I_X$ with
-$$vk=0,\quad vj=p,\qquad tk=1_{I_X},\quad tj=u.$$
-Then $vhp=p$, so $vh=1_Z$. Checking on $k$ and $j$ gives
-$1_{C(i)}-hv=kt$. Thus $[h]$ and $[v]$ are inverse, and the upper
+$$kv=0,\quad jv=p,\qquad kt=1_{I_X},\quad jt=u.$$
+Then $phv=p$, so $hv=1_Z$. Checking on $k$ and $j$ gives
+$1_{C(i)}-vh=tk$. Thus $[h]$ and $[v]$ are inverse, and the upper
 row is isomorphic to a standard triangle. In fact $C(i)$ is
-isomorphic to $I_X\oplus Z$ already in $\mathcal E$.
+isomorphic to $I_X\oplus Z$ already in $\mathcal C$.
 The operation <C>ExactTriangleFromConflation</C> stores both comparisons.
 
-Applying stable Hom to the upper row now gives a long exact sequence.
-Writing $H(-)=\underline{\mathrm{Hom}}_{\mathcal E}(W,-)$, its segment
+The lifting test gives the following part of the stable Hom sequence.
+Writing $H(-)=\underline{\mathrm{Hom}}_{\mathcal C}(W,-)$, its segment
 $$H(Y)\stackrel{[p]_*}{\longrightarrow}H(Z)
 \stackrel{[d]_*}{\longrightarrow}H(\Sigma X)$$
-is exact at $H(Z)$. This is precisely the lifting test we started with.
+is exact at $H(Z)$. Indeed a stable lift can be corrected to
+an actual lift since its defect factors through a projective.
 
 <Emph>Two checks.</Emph> For a split conflation with retraction
-$l$ of $i$, take $u=i_X l$. Then $\pi_X u=0$ and $d=0$.
+$l$ of $i$, take $u=l i_X$. Then $u\pi_X=0$ and $d=0$.
 For $(i,p)=(i_X,\pi_X)$ take $u=1_{I_X}$. Now $\delta=1_{\Sigma X}$
 and the triangle is
 $$X\longrightarrow 0\longrightarrow\Sigma X
 \stackrel{-1_{\Sigma X}}{\longrightarrow}\Sigma X.$$
-This is the rotation of the identity triangle. The example
+In particular the last arrow still records the extension when both
+preceding arrows vanish. The example
 <C>TriangleWitnesses.g</C> also checks the sign on the nonsplit
 self-extension of the simple over $\mathbf Q[x]/(x^3)$, where all
 three stable arrows are nonzero.
 
 @Subsection Recovering a conflation from an exact triangle
-For a triangle with first map $[f]$ use the conflation
+For an exact triangle with first map $[f]$ use the conflation
 $$X\stackrel{(-i_X,f)^t}{\longrightarrow} I_X\oplus Y
 \stackrel{(m_f,j_f)}{\longrightarrow} C(f).$$
+The following diagram compares its stable triangle with the standard
+one. The upper row starts with the negative of the graph inflation
+from the pushout construction of Chapter 2.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+X & \stackrel{(-i_X,f)^t}{\longrightarrow} & I_X\oplus Y & \stackrel{(m_f,j_f)}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle \mathrm{pr}_2}}\big\downarrow{\scriptstyle \mathrm{pr}_2} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+X & \stackrel{f}{\longrightarrow} & Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Projecting the middle term onto Y makes the first square commute. The middle square commutes modulo the injective summand.</Alt>
+The difference in the middle square is $\mathrm{pr}_1 m_f$ and
+therefore vanishes in the quotient.
 The second map is the cokernel by the pushout property. Taking
 $u=-\mathrm{pr}_1$ gives $d=q_f$. Projection to $Y$ and inclusion
 of $Y$ are inverse in the stable category. Together with the given
@@ -616,20 +1258,60 @@ triangle's comparison to the standard triangle they yield the two
 isomorphisms returned below. This recovers a representative up to
 stable isomorphism, since the quotient forgets injective summands.
 
-@BeginLog
-T := ExactTriangleFromConflation( S, i, p );;
-D := ConflationFromExactTriangle( T );;
-IsConflationPair( D.inflation, D.deflation );
-IsCongruentForMorphisms( PreCompose( D.fromOriginal, D.toOriginal ),
-    IdentityMorphism( T ) );
-@EndLog
+@Subsection From a conflation to a triangle and back in GAP
+Continue the example from <Ref Subsect="Subsection_StableTriangleSetup"/> with the stable category <C>S</C>.
+The inclusion <C>inc</C> and its cokernel give a nonsplit extension
+$M\to (x)\to M$. First check the pair in <C>C</C>. Then construct the
+exact triangle <C>T</C> in <C>S</C> and compare its third arrow with
+the connecting morphism.
+@InsertChunk TriangleFromConflation
+To check the sign independently, extend the chosen injective inflation
+<C>a</C> along <C>i</C>. Descending the composite $u r$ along $p$
+gives the unsigned map $\delta$. The two answers distinguish
+$-[\delta]$ from $[\delta]$ in this example.
+@InsertChunk CheckConnectingSign
+Apply the reverse construction to this <C>T</C>. The record <C>D</C>
+contains a new conflation and its triangle <C>D.triangle</C>.
+The map <C>D.fromOriginal</C> goes from <C>T</C> to <C>D.triangle</C>.
+Check both composites with <C>D.toOriginal</C> in CAP order.
+@InsertChunk RecoverConflation
 
-@Section Rotation and the octahedral axiom
-@Subsection Rotation (TR2)
+@Subsection A morphism of conflations
+Suppose $(a,b,c)$ makes the first two squares commute in the ambient
+category. In the stable category the last square then commutes as well.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+X & \stackrel{i}{\longrightarrow} & Y & \stackrel{p}{\longrightarrow} & Z & \stackrel{d}{\longrightarrow} & \Sigma X\\
+{\scriptstyle a}\big\downarrow\phantom{{\scriptstyle a}} && \phantom{{\scriptstyle b}}\big\downarrow{\scriptstyle b} && \phantom{{\scriptstyle c}}\big\downarrow{\scriptstyle c} && \phantom{{\scriptstyle \Sigma a}}\big\downarrow{\scriptstyle \Sigma a}\\
+X' & \stackrel{i'}{\longrightarrow} & Y' & \stackrel{p'}{\longrightarrow} & Z' & \stackrel{d'}{\longrightarrow} & \Sigma X'
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The first squares satisfy i b = a i prime and p c = b p prime. The connecting maps obey c d prime = d (Sigma a) stably.</Alt>
+Choose extensions $iu=i_X$, $i'u'=i_{X'}$ and $i_X A=a i_{X'}$.
+The difference $uA-bu'$ kills $i$, so write $uA-bu'=pr$.
+Using the chosen representative of $\Sigma a$ gives
+$$p(cd'-d(\Sigma a))=(uA-bu')\pi_{X'}=pr\pi_{X'}.$$
+Cancel $p$ in the ambient category. The difference factors through
+$I_{X'}$, proving the last stable equality.
+
+For example, multiply all three terms of the conflation <C>i, p</C>
+by $-1$. This gives an endomorphism of the triangle <C>T</C> just
+constructed.
+@InsertChunk TriangleEndomorphism
+
+@Section Rotation and inverse rotation (TR2)
+Rotating $X\to Y\to Z\to\Sigma X$ moves the first arrow $f$
+to the last position as $-\Sigma f$. Applied to the identity
+triangle this recovers the sign $-1_{\Sigma X}$ computed above.
+
+@Subsection Comparing the rotated triangle with a standard one
 Read the top row as the rotation of the triangle of $f$. The bottom
 row is the standard triangle on its new first map $j_f$. The only
 comparison to construct is the third vertical arrow.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccccc}
 Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X & \stackrel{-\Sigma f}{\longrightarrow} & \Sigma Y\\
@@ -638,52 +1320,52 @@ Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{j_{j_f}}{\longrightarrow}
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The rotated row ends in −Σf. The standard row ends in q of j_f. The comparison λ goes from ΣX to C(j_f), with identities elsewhere.</Alt>
+<Alt Only="HTML noMathJax Text">The rotated row ends in −Σf. The standard row ends in q of j_f. The comparison λ goes from ΣX to C(j_f), with identities elsewhere.</Alt>
 In the ambient category, the difference
-$j_{j_f}m_f-m_{j_f}F$ vanishes on $i_X$, since both restrictions
-are $j_{j_f}j_f f$. There is therefore a unique $\lambda$ satisfying
-$$\lambda\pi_X=j_{j_f}m_f-m_{j_f}F.$$
+$m_f j_{j_f}-F m_{j_f}$ vanishes on $i_X$, since both restrictions
+are $f j_f j_{j_f}$. There is therefore a unique $\lambda$ satisfying
+$$\pi_X\lambda=m_f j_{j_f}-F m_{j_f}.$$
 The minus sign in the rotation now follows by composing with $q_{j_f}$.
-Indeed $q_{j_f}\lambda\pi_X=-\pi_Y F$, and $\pi_X$ is epic.
+Indeed $\pi_X\lambda q_{j_f}=-F\pi_Y$, and $\pi_X$ is epic.
 
 To see why the middle square commutes stably, use the pushout to
-define $t:C(f)\to I_Y$ by $t m_f=F$ and $t j_f=i_Y$.
-Then $\lambda q_f-j_{j_f}=-m_{j_f}t$ factors through $I_Y$.
+define $t:C(f)\to I_Y$ by $m_f t=F$ and $j_f t=i_Y$.
+Then $q_f\lambda-j_{j_f}=-t m_{j_f}$ factors through $I_Y$.
 For the reverse comparison $\rho:C(j_f)\to\Sigma X$, use the
-pushout defining $C(j_f)$ with $\rho m_{j_f}=0$ and
-$\rho j_{j_f}=q_f$. It follows that $\rho\lambda=1$.
+pushout defining $C(j_f)$ with $m_{j_f}\rho=0$ and
+$j_{j_f}\rho=q_f$. It follows that $\lambda\rho=1$.
 The other composite differs from the identity by a map through $I_Y$.
 Indeed the compatible pair $1_{I_Y},t$ induces a map
-$k:C(j_f)\to I_Y$ with $1-\lambda\rho=m_{j_f}k$.
+$k:C(j_f)\to I_Y$ with $1-\rho\lambda=k m_{j_f}$.
 
 @Subsection Inverse rotation
-Let $\eta:1\to\Sigma\Omega$ and $\varepsilon:\Omega\Sigma\to 1$
-be the unit and counit of the shift adjunction. Put
-$d=-\varepsilon_X\,\Omega(q_f)$. The rightmost object is
+Let $\eta_R:R\to\Sigma(\Omega R)$ and $\varepsilon_X:\Omega(\Sigma X)\to X$
+be the components of the unit and counit of the shift adjunction. Put
+$d=-\Omega(q_f)\,\varepsilon_X$. The rightmost object is
 $\Sigma\Omega C(f)$, so the last arrow uses the unit.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccccc}
 \Omega C(f) & \stackrel{d}{\longrightarrow} & X & \stackrel{j_d}{\longrightarrow} & C(d) & \stackrel{q_d}{\longrightarrow} & \Sigma\Omega C(f)\\
 {\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle \theta}}\big\downarrow{\scriptstyle \theta} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
-\Omega C(f) & \stackrel{d}{\longrightarrow} & X & \stackrel{f}{\longrightarrow} & Y & \stackrel{\eta_{C(f)}j_f}{\longrightarrow} & \Sigma\Omega C(f)
+\Omega C(f) & \stackrel{d}{\longrightarrow} & X & \stackrel{f}{\longrightarrow} & Y & \stackrel{j_f\eta_{C(f)}}{\longrightarrow} & \Sigma\Omega C(f)
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The standard triangle of d maps to the inverse rotation by θ from C(d) to Y. The last map of the lower row is the unit at C(f) after j_f.</Alt>
-Write $p_{C(f)}=m_f a+j_f b$ and let $k$ be its kernel embedding.
-The representative $d$ chosen by the adjunction satisfies $[bk]=[fd]$.
+<Alt Only="HTML noMathJax Text">The standard triangle of d maps to the inverse rotation by θ from C(d) to Y. The last map of the lower row is the unit at C(f) after j_f.</Alt>
+Write $p_{C(f)}=a m_f+b j_f$ and let $k$ be its kernel embedding.
+The representative $d$ chosen by the adjunction satisfies $[kb]=[df]$.
 Extend $k$ across $i_{\Omega C(f)}$ to $K$ and extend the stably
-zero difference $fd-bk$ across the same inflation to $D$.
-Then $(bK+D)i_{\Omega C(f)}=fd$. The pushout defining $C(d)$ gives
-$\theta$ with $\theta m_d=bK+D$ and $\theta j_d=f$.
+zero difference $df-kb$ across the same inflation to $D$.
+Then $i_{\Omega C(f)}(Kb+D)=df$. The pushout defining $C(d)$ gives
+$\theta$ with $m_d\theta=Kb+D$ and $j_d\theta=f$.
 The first component of a section of $[\theta,p_Y]$ represents
 the inverse of $\theta$ in the quotient.
 
-@Subsection Completing a morphism of triangles (TR3)
-Suppose $[vf]=[f'u]$. The first square below is given. The problem
+@Section Completing a morphism of triangles (TR3)
+Suppose $[fv]=[uf']$. The first square below is given. The problem
 is to construct $w$ making the remaining squares commute.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccccc}
 X & \stackrel{f}{\longrightarrow} & Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X\\
@@ -692,21 +1374,33 @@ X' & \stackrel{f'}{\longrightarrow} & Y' & \stackrel{j_{f'}}{\longrightarrow} & 
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The standard triangles of f and f′ are connected by u, v, the cone map w and Σu.</Alt>
-Choose $U:I_X\to I_{X'}$ with $Ui_X=i_{X'}u$.
-Since $vf-f'u$ factors through a projective-injective object,
+<Alt Only="HTML noMathJax Text">The standard triangles of f and f′ are connected by u, v, the cone map w and Σu.</Alt>
+Choose $U:I_X\to I_{X'}$ with $i_X U=u i_{X'}$.
+Since $fv-uf'$ factors through a projective-injective object,
 it extends to $D:I_X\to Y'$ along $i_X$. Define
-$$w j_f=j_{f'}v,\qquad w m_f=m_{f'}U+j_{f'}D.$$
-These maps agree on $X$ in the ambient category. The correction term
+$$j_f w=v j_{f'},\qquad m_f w=U m_{f'}+D j_{f'}.$$
+Both paths in the following square agree in the ambient category.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+X & \stackrel{i_X}{\longrightarrow} & I_X\\
+{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle U m_{f'}+D j_{f'}}}\big\downarrow{\scriptstyle U m_{f'}+D j_{f'}}\\
+Y & \stackrel{v j_{f'}}{\longrightarrow} & C(f')
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The correction D j(f′) makes both paths equal to f v j(f′).</Alt>
+The pushout of the top and left maps therefore supplies $w$. The correction term
 disappears after composition with $q_{f'}$, giving the last square.
 Use <C>MorphismBetweenStandardConeObjects</C> for this construction.
 
-@Subsection The octahedron (TR4)
-For $f:X\to Y$, $g:Y\to Z$ and $h:X\to Z$ with $[h]=[gf]$, arrange
+@Section The octahedron (TR4)
+For $f:X\to Y$, $g:Y\to Z$ and $h:X\to Z$ with $[h]=[fg]$, arrange
 the standard triangles of $f,h,g$ in that order. The two bands below
 are morphisms of triangles. Reading down the third column gives the
 first two arrows of the fourth triangle.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccccc}
 X & \stackrel{f}{\longrightarrow} & Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X\\
@@ -717,30 +1411,44 @@ Y & \stackrel{g}{\longrightarrow} & Z & \stackrel{j_g}{\longrightarrow} & C(g) &
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The three rows are the triangles of f, h and g. The first comparison has components 1, g, u, 1. The second has components f, 1, v, Σf.</Alt>
-The proof in the thesis takes $h=gf$ after choosing representatives.
+<Alt Only="HTML noMathJax Text">The three rows are the triangles of f, h and g. The first comparison has components 1, g, u, 1. The second has components f, 1, v, Σf.</Alt>
+The proof in the thesis takes $h=fg$ after choosing representatives.
 The implementation also accepts a specified $h$ with only stable
-equality. Choose $D:I_X\to Z$ with $Di_X=gf-h$. For the first band
+equality. Choose $D:I_X\to Z$ with $i_X D=fg-h$. For the first band
 use the identity on $I_X$ in TR3. This gives
-$$u j_f=j_h g,\qquad u m_f=m_h+j_h D.$$
+$$j_f u=g j_h,\qquad m_f u=m_h+D j_h.$$
 The first equation makes the square with $j_f,g,u,j_h$ commute
 already in the ambient category. The second ensures it is a pushout.
-Indeed, for maps $a:C(f)\to W$ and $b:Z\to W$ satisfying $a j_f=bg$,
-the unique map out of $C(h)$ is specified on its legs by
-$m_h\mapsto a m_f-bD$ and $j_h\mapsto b$.
+Indeed, for maps $a:C(f)\to W$ and $b:Z\to W$ satisfying $j_f a=gb$,
+the unique map $t:C(h)\to W$ satisfies $m_h t=m_f a-Db$
+and $j_h t=b$.
 
-For the second band put $J=i_{C(f)}$ and extend $i_Y$ across $Jj_f$
-to $\mu:I_{C(f)}\to I_Y$. Then $\mu Jj_f=i_Y$. Set
-$$v j_h=j_g,\qquad v m_h=m_g\mu Jm_f-j_gD.$$
+The ambient pushout used here is the right square below. When
+$h=fg$ and $D=0$, its composite with the left square is the
+defining pushout for $C(h)$.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+X & \stackrel{f}{\longrightarrow} & Y & \stackrel{g}{\longrightarrow} & Z\\
+{\scriptstyle i_X}\big\downarrow\phantom{{\scriptstyle i_X}} && \phantom{{\scriptstyle j_f}}\big\downarrow{\scriptstyle j_f} && \phantom{{\scriptstyle j_h}}\big\downarrow{\scriptstyle j_h}\\
+I_X & \stackrel{m_f}{\longrightarrow} & C(f) & \stackrel{u}{\longrightarrow} & C(h)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The two pushouts share j_f. The first is for f and the second pushes j_f along g.</Alt>
+For the second band put $J=i_{C(f)}$ and extend $i_Y$ across $j_f J$
+to $\mu:I_{C(f)}\to I_Y$. Then $j_f J\mu=i_Y$. Set
+$$j_h v=j_g,\qquad m_h v=m_f J\mu m_g-Dj_g.$$
 The same $D$ must be used in both bands. The implementation recovers
-it from $j_hD=u m_f-m_h$ since $j_h$ is monic. Substituting gives
-$vu=m_g\mu J$, so $[vu]=0$. Also $\mu Jm_f$ extends $i_Y f$,
-which gives $[q_g v]=[(\Sigma f)q_h]$.
+it from $D j_h=m_f u-m_h$ since $j_h$ is monic. Substituting gives
+$uv=J\mu m_g$, so $[uv]=0$. Also $m_f J\mu$ extends $f i_Y$,
+which gives $[v q_g]=[q_h(\Sigma f)]$.
 
 @Subsection Why the fourth triangle is exact
-The connecting map is $w=(\Sigma j_f)q_g$. To prove exactness, compare
+The connecting map is $w=q_g(\Sigma j_f)$. To prove exactness, compare
 the fourth triangle with the standard triangle of $u$.
-<Alt Not="HTML noMathJax">
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{ccccccc}
 C(f) & \stackrel{u}{\longrightarrow} & C(h) & \stackrel{v}{\longrightarrow} & C(g) & \stackrel{w}{\longrightarrow} & \Sigma C(f)\\
@@ -749,353 +1457,243 @@ C(f) & \stackrel{u}{\longrightarrow} & C(h) & \stackrel{j_u}{\longrightarrow} & 
 \end{array}
 ]]></Display>
 </Alt>
-<Alt Only="HTML noMathJax">The fourth triangle maps to the standard triangle of u by α from C(g) to C(u), with identities elsewhere. Its connecting map w is Σ(j_f) after q_g.</Alt>
-Choose $\lambda:I_Y\to I_{C(f)}$ with $\lambda i_Y=Jj_f$.
+<Alt Only="HTML noMathJax Text">The fourth triangle maps to the standard triangle of u by α from C(g) to C(u), with identities elsewhere. Its connecting map w is Σ(j_f) after q_g.</Alt>
+Choose $\lambda:I_Y\to I_{C(f)}$ with $i_Y\lambda=j_f J$.
 The two pushouts give the following comparison maps.
+<Alt Not="HTML noMathJax Text">
 <Display><![CDATA[
 \begin{array}{lll}
-\alpha:C(g)\to C(u), & \alpha m_g=m_u\lambda, & \alpha j_g=j_u j_h,\\
-\beta:C(u)\to C(g), & \beta m_u=m_g\mu, & \beta j_u=v .
+\alpha:C(g)\to C(u), & m_g\alpha=\lambda m_u, & j_g\alpha=j_h j_u,\\
+\beta:C(u)\to C(g), & m_u\beta=\mu m_g, & j_u\beta=v .
 \end{array}
 ]]></Display>
-The two choices of inflation of $Y$, namely $i_Y$ and $Jj_f$,
+</Alt>
+<Alt Only="HTML noMathJax Text">The comparison from C(g) to C(u) takes m_g to lambda m_u and j_g to j_h j_u. The reverse takes m_u to mu m_g and j_u to v.</Alt>
+The following two pushout squares explain why $C(u)$ is also a
+pushout along $g$. Read the outer rectangle as one square.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{J}{\longrightarrow} & I_{C(f)}\\
+{\scriptstyle g}\big\downarrow\phantom{{\scriptstyle g}} && \phantom{{\scriptstyle u}}\big\downarrow{\scriptstyle u} && \phantom{{\scriptstyle m_u}}\big\downarrow{\scriptstyle m_u}\\
+Z & \stackrel{j_h}{\longrightarrow} & C(h) & \stackrel{j_u}{\longrightarrow} & C(u)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The pushouts of j_f along g and J along u paste to the pushout of j_f J along g.</Alt>
+The two choices of inflation of $Y$, namely $i_Y$ and $j_f J$,
 give stably isomorphic pushouts along $g$ by Schanuel's lemma
-(Lemma 5.26). The first pushout is $C(g)$. The second is $C(u)$
-by composing the pushout defining $C(u)$ with the pushout square
-for $u$ above. Thus $[\alpha]$ and $[\beta]$ are mutually inverse.
-The last square reads $[q_u\alpha]=[(\Sigma j_f)q_g]$.
+(Lemma 5.26). These are $C(g)$ and $C(u)$ respectively. Thus $[\alpha]$ and $[\beta]$ are mutually inverse.
+The last square reads $[\alpha q_u]=[q_g(\Sigma j_f)]$.
 There is no rotation sign on this connecting map.
 
 @Subsection Inspecting the witnesses in GAP
-For composable stable morphisms <C>f</C>, <C>g</C> and a representative
-<C>h</C> of their composite, request the comparison maps as follows.
-@BeginLog
-rot := Rotation( StandardExactTriangle( f ) : compute_witnesses := true );;
-invrot := InverseRotation( StandardExactTriangle( f )
-                           : compute_witnesses := true );;
-oct := ExactTriangleByOctahedralAxiom( f, g, h
-                                       : compute_witnesses := true );;
-into := WitnessIsomorphismIntoStandardExactTriangle( oct );;
-back := WitnessIsomorphismFromStandardExactTriangle( oct );;
-Assert( 0, IsWellDefined( into ) and IsWellDefined( back ) );
-@EndLog
-The third components <C>into[2]</C> and <C>back[2]</C> are the two
-comparisons in the last diagram. The following example over
-$\mathbf Q[x]/(x^3)$ checks all squares, both inverse identities and
-the signs. It uses both an ambient composite and the zero representative
-of the same stable class.
-See <F>tst/TriangleWitnesses.tst</F> for additional checks.
+Return to <C>Ms</C>, <C>OmegaM</C> and <C>inc</C> from
+<Ref Subsect="Subsection_StableTriangleSetup"/>. Take a nonzero stable
+map $f:\Omega[M]\to [M]$ and the inclusion $g:[M]\to \Omega[M]$. Their composite has a
+nonzero representative but vanishes in the stable category.
+@InsertChunk OctahedralInputs
+Request witnesses for both rotations and the fourth triangle.
+@InsertChunk OctahedralComparisons
+The components <C>into[2]</C> and <C>back[2]</C> represent the inverse
+maps $[\alpha]$ and $[\beta]$ between $C(g)$ and $C(u)$.
+<F>tst/TriangleWitnesses.tst</F> checks the squares, inverse
+identities and signs for both representatives of $fg$.
 
-@Chapter Exact and Frobenius categories
-@Section What makes an exact structure computable?
-This chapter follows Kamal Saleh, <Emph>Constructive Category Theory and
-Tilting Equivalences via Strong Exceptional Sequences</Emph> (doctoral
-thesis, University of Siegen, 2022), Section 5.3, especially Definitions
-5.20, 5.21, 5.22 and 5.24. We write $gf$ for $g\circ f$, which is
-<C>PreCompose( f, g )</C> in GAP.
+@Section Checking the shifts on modules
+For the simple module $M$ from <Ref Subsect="Subsection_StableTriangleSetup"/>
+and $n>0$, taking successive kernels of projective deflations gives
+the first isomorphism below. Iterating the shift adjunction gives the second.
+$$\mathrm{Ext}^n(M,M)\cong\underline{\mathrm{Hom}}(\Omega^n M,M)
+\cong\underline{\mathrm{Hom}}(M,\Sigma^n M).$$
+Over $R=\mathbf Q[x]/(x^3)$ the projective resolution of $M$ ends in
+$$\cdots\longrightarrow R\stackrel{x}{\longrightarrow}R
+\stackrel{x^2}{\longrightarrow}R\stackrel{x}{\longrightarrow}
+R\longrightarrow M\longrightarrow 0.$$
+The kernels of multiplication by $x$ and $x^2$ are $(x^2)$ and $(x)$,
+so $\Omega^2 M\cong M$. Applying $\mathrm{Hom}_R(-,M)$ makes every
+differential zero. Both computations should therefore give dimension
+one in each degree. Use <C>Ms</C> for the stable class of $M$.
+@InsertChunk PeriodicDimensions
+<F>examples/PeriodicResolution.g</F> also checks periodicity.
+Over the dual numbers, <F>tst/DualNumbers.tst</F> checks the unit,
+counit and cone of the identity.
 
-Let $\mathcal C$ be additive. An exact structure $\mathcal E$ selects
-kernel-cokernel pairs
-$$A \mathop{\longrightarrow}^{j} B \mathop{\longrightarrow}^{e} D.$$
-Such a pair is a <Emph>conflation</Emph>. Its first map is an
-<Emph>inflation</Emph> and its second a <Emph>deflation</Emph>.
-Thus $j$ is a kernel of $e$ and $e$ is a cokernel of $j$. This formulation
-only requires kernels and cokernels for the indicated maps.
+@Subsection A resolution of period two
+@InsertChunk PeriodTwo
 
-The seven axioms in the thesis can be read as follows.
-<List>
-<Item>E1. A pair isomorphic to a conflation is a conflation.</Item>
-<Item>E2. Composites of inflations are inflations, and composites of
-deflations are deflations.</Item>
-<Item>E3. The canonical inclusion and projection
-$A\to A\oplus D\to D$ form a conflation.</Item>
-<Item>E4. Pulling back a deflation along any map to its target is
-possible and gives a deflation.</Item>
-<Item>E5. Pushing out an inflation along any map from its source is
-possible and gives an inflation.</Item>
-<Item>E6. If $a$ has a kernel and $ab$ is a deflation, then $a$ is a
-deflation.</Item>
-<Item>E7. If $a$ has a cokernel and $ba$ is an inflation, then $a$ is
-an inflation.</Item>
-</List>
+@Subsection The simple module over the dual numbers
+@InsertChunk SimpleOverDualNumbers
 
-Computability requires algorithms for the existence statements, a
-decision procedure for conflations and a way to complete either
-admissible map to a conflation. Given an inflation <C>j</C> and a
-deflation <C>e</C>, the following calls illustrate the distinction.
-@BeginLog
-IsConflationPair( j, e );
-IsConflationPair( j, ExactCokernelProjection( j ) );
-IsConflationPair( ExactKernelEmbedding( e ), e );
-@EndLog
-The last two tests return <K>true</K>. The first can fail even when
-$ej=0$. For instance, take $0\to B\to 0$ with $B$ nonzero. The default
-test checks admissibility and vanishing of the composite, then asks
-whether the induced map <C>ExactKernelLift( e, j )</C> from $A$ to
-the chosen kernel of $e$ is an isomorphism. This implements invariance
-under a change of kernel representative.
+@Chapter Bounded cochain complexes
+@Section The degreewise split exact structure
+We illustrate Theorem 3.29 of the thesis and then compare the
+triangles computed in the two models.
+A bounded cochain complex $T$ has maps $d^n:T^n\to T^{n+1}$ with
+$d^n d^{n+1}=0$, and only finitely many nonzero terms. A cochain map
+commutes with all differentials. We take conflations to be sequences
+of cochain maps that split in every degree. For each adjacent pair
+of degrees this gives a diagram with split rows.
 
-@Subsection Computing the universal squares
-For $j:A\to B$ an inflation and $f:A\to Y$, the map
-$(j,-f):A\to B\oplus Y$ is an inflation. Indeed it factors through the
-split graph inclusion $(1,-f)$ followed by $j\oplus 1_Y$.
-Its exact cokernel is the pushout. The two summand inclusions followed
-by the cokernel projection give $u:B\to Q$ and $v:Y\to Q$.
-@BeginLog
-Q := ExactPushout( j, f );;
-u := InjectionOfFirstCofactorOfExactPushout( j, f );;
-v := InjectionOfSecondCofactorOfExactPushout( j, f );;
-IsInflation( v );
-IsCongruentForMorphisms( PreCompose( j, u ), PreCompose( f, v ) );
-@EndLog
-For $c:B\to Z$ and $d:Y\to Z$ with $cj=df$, the row $[c,d]$
-annihilates $(j,-f)$. Its unique descent is
-<C>UniversalMorphismFromExactPushout( j, f, c, d )</C>.
-Dually, for a deflation $e:B\to D$ and $g:Y\to D$,
-<C>ExactFiberProduct( e, g )</C> is the exact kernel of
-$[e,-g]:B\oplus Y\to D$. Its projection to $Y$ is a deflation.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+X^n & \stackrel{i^n}{\longrightarrow} & Y^n & \stackrel{p^n}{\longrightarrow} & Z^n\\
+{\scriptstyle d_X^n}\big\downarrow\phantom{{\scriptstyle d_X^n}} && \phantom{{\scriptstyle d_Y^n}}\big\downarrow{\scriptstyle d_Y^n} && \phantom{{\scriptstyle d_Z^n}}\big\downarrow{\scriptstyle d_Z^n}\\
+X^{n+1} & \stackrel{i^{n+1}}{\longrightarrow} & Y^{n+1} & \stackrel{p^{n+1}}{\longrightarrow} & Z^{n+1}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The rows are split conflations in the base category. The vertical maps are the differentials.</Alt>
+The splittings need not commute with the differentials. The
+homotopy category identifies two maps if their difference is a
+boundary $d_X h+h d_Y$ for a family $h^n:X^n\to Y^{n-1}$. A complex is
+contractible if its identity is a boundary.
 
-@Section From relative projectives to the stable category
-An object $P$ is $\mathcal E$-projective if every map $f:P\to D$
-lifts along every deflation $e:B\to D$. The operation
-<C>ExactProjectiveLift( f, e )</C> computes $l$ with $el=f$.
-Dually, $I$ is $\mathcal E$-injective if any $f:A\to I$ extends
-across every inflation $j:A\to B$. The operation
-<C>ExactInjectiveColift( j, f )</C> computes $h$ with $hj=f$.
+@Section Contractible approximations
+Use finite bounds and a base for which the component split tests and
+the required kernels, cokernels and lifts of complexes are computable.
+For a complex $T$, the chosen contractible complexes are
+$I(T)^n=T^{n+1}\oplus T^n$ and $P(T)^n=T^n\oplus T^{n-1}$.
+Both differentials send $(a,b)$ to $(0,a)$. The inflation is
+$t\mapsto(d^n(t),t)$ and the deflation is $(a,b)\mapsto a+d^{n-1}(b)$.
 
-Having enough of both means that for each $X$ we can choose a
-deflation $p_X:P_X\to X$ from a relative projective and an inflation
-$i_X:X\to I_X$ into a relative injective. The category is
-<Emph>Frobenius</Emph> when it has enough of both and the two classes
-coincide. Neither minimality nor functorial choices are required.
-@BeginLog
-p := DeflationFromSomeExactProjectiveObject( X );;
-i := InflationIntoSomeExactInjectiveObject( X );;
-@EndLog
-Now $X$ is relative projective precisely when $p_X$ splits. One direction
-lifts the identity of $X$, and the converse uses that a retract of a
-projective is projective. The dual test asks whether $i_X$ splits.
-These are the default tests for <C>IsExactProjectiveObject</C> and
-<C>IsExactInjectiveObject</C> when the splitting tests are available.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+P(T)^n & \stackrel{p^n}{\longrightarrow} & T^n & \stackrel{i^n}{\longrightarrow} & I(T)^n\\
+{\scriptstyle d_P^n}\big\downarrow\phantom{{\scriptstyle d_P^n}} && \phantom{{\scriptstyle d_T^n}}\big\downarrow{\scriptstyle d_T^n} && \phantom{{\scriptstyle d_I^n}}\big\downarrow{\scriptstyle d_I^n}\\
+P(T)^{n+1} & \stackrel{p^{n+1}}{\longrightarrow} & T^{n+1} & \stackrel{i^{n+1}}{\longrightarrow} & I(T)^{n+1}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The contractible approximations are cochain maps. Project to T on the left and include T on the right.</Alt>
+Each $p^n$ has the section $a\mapsto(a,0)$ and each $i^n$ has
+the retraction $(a,b)\mapsto b$. The homotopy $(a,b)\mapsto(b,0)$
+contracts both approximations. A map out of $P(T)$ is determined by
+its values on the first summands and a map into $I(T)$ by its
+components in the second summands. These components lift or extend
+using degreewise splittings. Thus $P(T)$ is projective and $I(T)$
+is injective. Writing $B^n=T^{n-1}$ with differential $-d_T^{n-1}$ gives
+$P(T)=I(B)$ on terms and differentials. Consequently both types are projective-injective. Their retracts give
+all projectives and all injectives.
 
-@Subsection Deciding equality and computing witnesses
-In the stable quotient we identify $f,g:X\to Y$ when $f-g$ factors
-through a projective-injective object. Lemma 5.25 reduces the search
-over all such objects to a single lifting problem. If $f-g=ba$ through
-$P$, lift $b:P\to Y$ along $p_Y$ and compose the lift with $a$.
-Conversely, any lift of $f-g$ along $p_Y$ gives the required
-factorization through $P_Y$. The dual argument extends $f-g$ across
-$i_X$. To recover witnesses for a stable equality, use
-@BeginLog
-d := f - g;;
-if IsLiftableAlongDeflationFromSomeExactProjectiveObject( d ) then
-    l := LiftAlongDeflationFromSomeExactProjectiveObject( d );;
-    h := ColiftAlongInflationIntoSomeExactInjectiveObject( d );;
-fi;
-@EndLog
-The witnesses satisfy $p_Y l=d=h i_X$ in the ambient category.
-The stable zero test uses the lift. The extension also lets us correct
-a square which commutes only in the quotient.
-
-@Subsection Why suspension and cones descend
-Write $q_X:I_X\to\Sigma X$ for the exact cokernel of $i_X$.
-To suspend $f:X\to Y$, extend $i_Y f$ across $i_X$ to $t:I_X\to I_Y$.
-Then $q_Y t$ annihilates $i_X$, so it induces a map on cokernels.
-@BeginLog
-i := InflationIntoSomeExactInjectiveObject( X );;
-j := InflationIntoSomeExactInjectiveObject( Y );;
-t := ExactInjectiveColift( i, PreCompose( f, j ) );;
-s := ExactCokernelColift( i,
-         PreCompose( t, ExactCokernelProjection( j ) ) );;
-@EndLog
-Two choices of $t$ differ by a map through $q_X$. The induced maps
-therefore differ by a map through $I_Y$ and give the same stable class.
-If $f=h i_X$, we may take $t=i_Y h$, giving zero on cokernels.
-Dually, the inverse suspension uses the exact kernel of $p_X$.
-
-Push out $i_X$ along $f$ as above. The compatible pair $(q_X,0)$
-induces the last map of the standard triangle
-$$X\longrightarrow Y\longrightarrow C(f)\longrightarrow\Sigma X.$$
-Schanuel's lemma (Lemma 5.26) compares two choices of injective
-inflation by extending each across the other. The induced maps on
-cokernels and on pushouts are inverse in the stable category.
-This explains why the concrete representatives may vary. Theorem 5.29
-establishes the triangulated structure.
-
-@Section Choosing an exact structure
-Install the operations on a fresh additive category before finalization.
-A category returned from a cache may already carry a structure.
-For the usual structure on an abelian Frobenius category with computable
-injective envelopes and projective covers, use the following calls.
-@BeginLog
-AddExactStructureFromAbelianCategory( C );
-AddFrobeniusStructure( C, MonomorphismIntoInjectiveEnvelopeObject,
-                      EpimorphismFromProjectiveCoverObject );
-Finalize( C );
-S := StableCategoryOfFrobeniusCategory( C );;
-@EndLog
-
-The caller certifies the exact and Frobenius axioms. The constructor checks
-the availability of the operations it needs. In particular, being abelian
-alone does not imply that the usual exact structure is Frobenius.
-
-@Subsection Two structures on modules over the dual numbers
-Let $R=\mathbf{Q}[x]/(x^2)$ and $M=R/(x)$. In the usual exact structure
-the sequence $M\to R\to M$ given by $1\mapsto x$ and the quotient map
-is a conflation. It cannot split since every map $M\to R$ lands in
-$(x)$. Thus the identity of $M$ survives in the stable category.
-In fact its stable endomorphism space has dimension one.
-
-On a fresh copy of the category, <C>AddSplitExactStructure( C )</C>
-instead takes only split conflations and supplies identity approximations.
-Every object is then projective-injective, so the same sequence fails
-the conflation test and the stable endomorphism space of $M$ is zero.
-Run the following example to check both computations.
-See <F>tst/ExactStructures.tst</F> for additional checks.
-
-@Subsection Custom exact structures
-For a custom exact category, set <C>SetIsExactCategory( C, true )</C>
-and install the admissibility tests, paired kernels and cokernels and
-factorizations using the Add-methods. The derivations use ambient lifts
-and colifts when available. Specialized methods can be installed directly.
-The three-argument stable constructor uses ambient operations for compatibility
-with previously finalized categories.
-
-@Section Bounded cochain complexes
 Loading both StableCategories and ComplexesCategories makes
 <C>AddDegreewiseSplitExactStructure</C> available. On a fresh base category
 <C>C</C>, construct its cochain category before the homotopy category,
 since the first call caches the result.
-@BeginLog
-D := ComplexesCategoryByCochains( C : FinalizeCategory := false );;
-AddDegreewiseSplitExactStructure( D );
-Finalize( D );
-S := StableCategoryOfFrobeniusCategory( D );;
-LoadPackage( "HomotopyCategories" );;
-K := HomotopyCategoryByCochains( C );;
-@EndLog
+In <F>examples/Cochains.g</F> take <C>C</C> to be the
+category of modules over the dual numbers. Loading HomotopyCategories
+also loads ComplexesCategories.
+@InsertChunk CochainCategories
 
-A conflation splits in each degree. The splittings need not commute with
-the differentials. Use finite bounds and a base for which the component
-split tests and the required kernels, cokernels and lifts of complexes
-are computable. For a complex $T$, the chosen contractible complexes are
-$I(T)^n=T^{n+1}\oplus T^n$ and $P(T)^n=T^n\oplus T^{n-1}$.
-Both differentials send $(a,b)$ to $(0,a)$. The inflation is
-$t\mapsto(d^nt,t)$ and the deflation is $(a,b)\mapsto a+d^{n-1}b$.
-
-See <F>tst/BoundedCochains.tst</F> for additional checks.
-The example uses the regular module $P$ over the dual numbers
-$A=\mathrm{Q}[x]/(x^2)$ and $T=(P\to P)$ in degrees zero and one with differential $x$.
+@Subsection A map invisible on cohomology
+Let $M$ be the simple module and $P$ the regular module over the dual
+numbers. Composing a projection onto $M$ with an inclusion of $M$ into
+$P$ gives multiplication by $x$ up to a nonzero scalar. Form the
+two-term complex $T=(P\to P)$ in degrees zero and one.
+@InsertChunk TwoTermComplex
 The map $f=(x,x)$ is a boundary with $h^1=1_P$. It factors through both
 contractible approximations. The map $g=(x,0)$ acts trivially on cohomology
 but cannot be a boundary, since multiplication by $x$ commutes with every
 endomorphism of $P$. The endomorphism space has dimension three before
-quotienting and dimension two in both quotients.
+quotienting and dimension two in both quotients. The script
+<F>tst/BoundedCochains.tst</F> also verifies the homotopies and
+the comparison of cones.
 
-The map $(a,b)\mapsto a-d^n b$ identifies the cokernel of the inflation
+@Section From the pushout to the mapping cone
+Use the signed shift $T[1]^n=T^{n+1}$ with differential $-d^{n+1}$.
+For a cochain map $g:T\to T$, order the terms of its mapping cone as
+$T^{n+1}\oplus T^n$ with differential
+$(a,y)\mapsto(-d^{n+1}(a),g^{n+1}(a)+d^n(y))$.
+Write $\sigma:\Sigma T\to T[1]$ for the comparison. The map
+$(a,b)\mapsto a-d^n(b)$ identifies the cokernel of the inflation
 with the signed shift. Together with the identity on the target of $g$,
-it induces an isomorphism from the exact pushout to the mapping cone by
-$((a,b),y)\mapsto(a-d^n b,g^n b+y)$. The example verifies both triangle
+it induces an isomorphism $U$ from the exact pushout to the mapping cone by
+$((a,b),y)\mapsto(a-d^n(b),g^n(b)+y)$. The example verifies both triangle
 squares as equalities of cochain maps.
 
-@Subsection The triangulated equivalence
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+T & \stackrel{j_g}{\longrightarrow} & C(g) & \stackrel{q_g}{\longrightarrow} & \Sigma T\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle U}}\big\downarrow{\scriptstyle U} && \phantom{{\scriptstyle \sigma}}\big\downarrow{\scriptstyle \sigma}\\
+T & \stackrel{j}{\longrightarrow} & \mathrm{Cone}(g) & \stackrel{q}{\longrightarrow} & T[1]
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The comparison U takes the pushout to the mapping cone. It fixes the target and induces the signed shift comparison sigma.</Alt>
+Here $j(y)=(0,y)$ and $q(a,y)=a$. The formula for $U$ is well
+defined because the two descriptions of a point in the pushout,
+via $i_T(t)$ and via $g(t)$, both give $(0,g(t))$. An inverse sends
+$(a,y)$ to the class of $((a,0),y)$.
 
+@Section The triangulated equivalence
 With $S$ and $K$ constructed above, the following CAP functors act by
 keeping the underlying cochain complexes and cochain maps.
-@BeginLog
-F := StableHomotopyEquivalence( S );;
-G := InverseForMorphisms( F );;
-eta := CommutativityNaturalTransformationWithShiftFunctor( F );;
-eps := CommutativityNaturalTransformationWithShiftFunctor( G );;
-TF := ExtendFunctorToCategoryOfTriangles( F );;
-TG := ExtendFunctorToCategoryOfTriangles( G );;
-@EndLog
+@InsertChunk CochainEquivalence
 
 A map through a contractible complex is null-homotopic. Conversely,
-given $f=dh+hd$, the maps $(a,b)\mapsto h^{n+1}a+d_Y^{n-1}h^n b$
+given $f^n=d_X^n h^{n+1}+h^n d_Y^{n-1}$, the maps
+$(a,b)\mapsto h^{n+1}(a)+d_Y^{n-1}(h^n(b))$
 define a cochain map from $I(X)$ to $Y$ extending $f$ along the
 inflation of $X$. Thus both quotients identify exactly the same maps,
 so the functors are mutually inverse.
 
 The component $\eta_X:F(\Sigma X)\to F(X)[1]$ is induced by
-$r_X^n(a,b)=a-d_X^n b$. It is natural because a cochain map commutes
+$r_X^n(a,b)=a-d_X^n(b)$. It is natural because a cochain map commutes
 with the differentials. The reverse comparison
 $G(Y[1])\to\Sigma G(Y)$ descends the cokernel projection along $r_Y$.
 Consequently the comparisons cancel on each round trip. On a triangle
 with last arrow $c:Z\to\Sigma X$, the functor on triangles uses
-$\eta_X\circ F(c)$. The pushout comparison above works for any cochain
+$F(c)\eta_X$. The pushout comparison above works for any cochain
 map in place of $g$, identifying this triangle with a mapping cone
 triangle. The example checks the two transported triangles explicitly.
 
-@Chapter Worked examples
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+F(X) & \stackrel{F(f)}{\longrightarrow} & F(Y) & \stackrel{F(j_f)}{\longrightarrow} & F(C(f)) & \stackrel{F(q_f)}{\longrightarrow} & F(\Sigma X)\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle U}}\big\downarrow{\scriptstyle U} && \phantom{{\scriptstyle \eta_X}}\big\downarrow{\scriptstyle \eta_X}\\
+F(X) & \stackrel{F(f)}{\longrightarrow} & F(Y) & \stackrel{j}{\longrightarrow} & \mathrm{Cone}(F(f)) & \stackrel{q}{\longrightarrow} & F(X)[1]
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">After applying F, the comparison on the third object is U and the last comparison is the natural shift isomorphism eta.</Alt>
+The top row becomes a triangle in the homotopy category after
+postcomposing its last map with $\eta_X$. The diagram then exhibits
+its isomorphism to a standard mapping cone triangle.
 
-@Section Projectives and injectives for a single arrow
-@InsertChunk ArrowQuotients
+@Chapter Operation reference
+@Section Quotient constructors
+Choose a predicate for a general ideal, an approximation for an
+object class, or the exact data of a Frobenius category. All constructors
+below take a finalized ambient category.
+@Section Operations for lifting and colifting systems
+The approximation maps and their splittings refer to objects.
+Completion maps and factorization witnesses refer to morphisms.
+@Section Exact structures
+These operations use the chosen exact structure on the ambient category.
+@Section Pushouts and pullbacks
+The inflation is the first argument of the pushout. The deflation is
+the first argument of the pullback.
+@Section Relative projectives and injectives
+All tests depend on the chosen conflations.
+@Section Installing exact structures
+Install the structure before finalization.
+@Section Stable Hom objects
+The relation and projection give the cokernel presentation in the
+range of the Hom structure.
+@Section Conflations and exact triangles
+These operations take ambient conflations and stable triangles.
 
-@Section The simple module over the dual numbers
-@InsertChunk SimpleOverDualNumbers
-
-@Section A resolution of period two
-@InsertChunk PeriodTwo
-
-@Section Lifting and colifting
-@InsertChunk IdentityInTwoQuotients
-@InsertChunk InstallBothApproximations
-@InsertChunk CheckBothFactorizations
-
-@Section Completing a conflation
-@InsertChunk ExactModuleCategory
-@InsertChunk CompleteExactPair
-@InsertChunk PullBackCover
-@InsertChunk PushOutKernel
-
-@Section Factoring through projectives and injectives
-@InsertChunk FrobeniusModules
-@InsertChunk FrobeniusApproximations
-@InsertChunk FrobeniusQuotient
-@InsertChunk FrobeniusWitnesses
-@InsertChunk SimpleAndCover
-
-@Section Computing stable endomorphisms
-@InsertChunk StableHomModules
-@InsertChunk StableHomProjector
-@InsertChunk InterpretStableProjector
-
-@Section Comparing presentations
-@InsertChunk FreydPresentation
-@InsertChunk FreydClassicalMaps
-@InsertChunk FreydArrowCategory
-@InsertChunk FreydFactorizations
-@InsertChunk FreydStableClasses
-@InsertChunk FreydStableIsomorphism
-@InsertChunk FreydRoundTrip
-@InsertChunk AdelmanRoundTrip
-
-@Section A sum of two factorizations
-@InsertChunk AdelmanIdeal
-
-@Section Prescribing witnesses by relations
-@InsertChunk FreeFreydWitness
-@InsertChunk FreeFreydMorphism
-@InsertChunk FreeFreydSquare
-@InsertChunk FreeFreydQuotients
-@InsertChunk FreeAdelmanWitness
-@InsertChunk FreeAdelmanMorphism
-@InsertChunk FreeAdelmanLadder
-@InsertChunk FreeAdelmanQuotients
-
-@Section Triangles over a truncated polynomial ring
-@InsertChunk TriangleCategory
-@InsertChunk ShiftOfInclusion
-@InsertChunk TriangleFromConflation
-@InsertChunk CheckConnectingSign
-@InsertChunk RecoverConflation
-@InsertChunk TriangleEndomorphism
-@InsertChunk OctahedralInputs
-@InsertChunk OctahedralComparisons
-@InsertChunk PeriodicDimensions
-
-@Section A two-term complex
-@InsertChunk CochainCategories
-@InsertChunk TwoTermComplex
-@InsertChunk CochainEquivalence
+@Chapter Method installation
+@Section Installing lifting and colifting operations
+An Add-method supplies an implementation to an unfinalized CAP
+category. In each entry below the function takes the category as its
+first argument. The optional weight is used in choosing derivations.
+@Section Installing exact operations
+Provide the basic operations for the chosen exact structure. Use
+derived operations when the ambient category already supports the
+necessary universal constructions.
