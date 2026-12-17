@@ -1,961 +1,250 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# StableCategories: Stable categories of additive categories
-#
-# Implementations
-#
-#
-#####################################################################
 
-########################
-##
-## Declarations
-##
-########################
-DeclareRepresentation( "IsStableCategoryRep",
-                       IsCapCategoryRep and IsStableCategory,
-                       [ ] );
-
-BindGlobal( "TheTypeOfStableCategory",
-        NewType( TheFamilyOfCapCategories,
-                IsStableCategoryRep ) );
-
-
-DeclareRepresentation( "IsStableCategoryObjectRep",
-                       IsCapCategoryObjectRep and IsStableCategoryObject,
-                       [ ] );
-
-BindGlobal( "TheTypeOfStableCategoryObject",
-        NewType( TheFamilyOfCapCategoryObjects,
-                IsStableCategoryObjectRep ) );
-
-DeclareRepresentation( "IsStableCategoryMorphismRep",
-                       IsCapCategoryMorphismRep and IsStableCategoryMorphism,
-                       [ ] );
-
-BindGlobal( "TheTypeOfStableCategoryMorphism",
-        NewType( TheFamilyOfCapCategoryMorphisms,
-                 IsStableCategoryMorphismRep ) );
-
-##################################
-##
-##  Lifting & Colifting structure
-##
-##################################
-
-InstallValue( CAP_INTERNAL_STABLE_CATEGORIES_BASIC_OPERATIONS, rec( ) );
-
-InstallValue( STABLE_CATEGORIES_METHOD_NAME_RECORD, rec(
-
-IsLiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  return_type := "bool" ),
-
-LiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  return_type := "object" ),
-
-LiftingMorphismWithGivenLiftingObjects := rec(
-
-    filter_list := [ "category", "object", "morphism", "object" ],
-    return_type := "morphism" ),
-    
-MorphismFromLiftingObjectWithGivenLiftingObject := rec(
-  filter_list := [ "category", "object", "object" ],
-  return_type := "morphism" ),
-
-MorphismFromLiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  with_given_object_position := "Source",
-  return_type := "morphism" ),
-
-SectionOfMorphismFromLiftingObjectWithGivenLiftingObject := rec(
-  filter_list := [ "category", "object", "object" ],
-  return_type := "morphism" ),
-
-SectionOfMorphismFromLiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  with_given_object_position := "Range",
-  return_type := "morphism" ),
-
-IsLiftableAlongMorphismFromLiftingObject := rec(
-  filter_list := [ "category", "morphism" ],
-  return_type := "bool" ),
-
-WitnessForBeingLiftableAlongMorphismFromLiftingObject := rec(
-  filter_list := [ "category", "morphism" ],
-  return_type := "morphism" ),
-
-IsColiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  return_type := "bool" ),
-
-ColiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  return_type := "object" ),
-
-ColiftingMorphismWithGivenColiftingObjects := rec(
-  filter_list := [ "category", "object", "morphism", "object" ],
-  return_type := "morphism" ),
-  
-MorphismToColiftingObjectWithGivenColiftingObject := rec(
-  filter_list := [ "category", "object", "object" ],
-  return_type := "morphism" ),
-
-MorphismToColiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  with_given_object_position := "Range",
-  return_type := "morphism" ),
-
-RetractionOfMorphismToColiftingObjectWithGivenColiftingObject := rec(
-  filter_list := [ "category", "object", "object" ],
-  return_type := "morphism" ),
-
-RetractionOfMorphismToColiftingObject := rec(
-  filter_list := [ "category", "object" ],
-  with_given_object_position := "Source",
-  return_type := "morphism" ),
-
-IsColiftableAlongMorphismToColiftingObject := rec(
-  filter_list := [ "category", "morphism" ],
-  return_type := "bool" ),
-
-WitnessForBeingColiftableAlongMorphismToColiftingObject := rec(
-  filter_list := [ "category", "morphism" ],
-  return_type := "morphism" ),
-
-) );
-
-CAP_INTERNAL_ENHANCE_NAME_RECORD( STABLE_CATEGORIES_METHOD_NAME_RECORD );
-
-CAP_INTERNAL_GENERATE_DECLARATIONS_AND_INSTALLATIONS_FROM_METHOD_NAME_RECORD(
-    STABLE_CATEGORIES_METHOD_NAME_RECORD,
-    "StableCategories",
-    "StableCategories",
-    "operations for stable categories",
-    "Add-methods"
-);
-
-CAP_INTERNAL_REGISTER_METHOD_NAME_RECORD_OF_PACKAGE( STABLE_CATEGORIES_METHOD_NAME_RECORD, "StableCategories" );
-
-CAP_INTERNAL_INSTALL_ADDS_FROM_RECORD( STABLE_CATEGORIES_METHOD_NAME_RECORD );
-
-########################
-#
-# convenience methods
-#
-########################
-
-##
-InstallMethod( LiftingMorphism,
-          [ IsCapCategoryMorphism ],
-  alpha -> LiftingMorphismWithGivenLiftingObjects(
-                LiftingObject( Source( alpha ) ),
-                alpha,
-                LiftingObject( Range( alpha ) )
-              )
-);
-
-##
-InstallMethod( ColiftingMorphism,
-          [ IsCapCategoryMorphism ],
-  alpha -> ColiftingMorphismWithGivenColiftingObjects(
-                ColiftingObject( Source( alpha ) ),
-                alpha,
-                ColiftingObject( Range( alpha ) )
-              )
-);
-
-########################
-#
-# category constructor
-#
-########################
-
-InstallMethod( StableCategoryByClassOfColiftingObjects,
-            [ IsCapCategory ],
-  function( category )
-    local name, can_be_factored_through_colifting_object, special_filters, stable_category,
-      SpecialFilters, with_hom_structure, category_of_hom_structure, to_be_finalized;
-    
-    if not CanCompute( category, "MorphismToColiftingObject" ) then
-      
-      Error( "The method 'MorphismToColiftingObject' should be added to ", Name( category ) );
-      
+InstallMethod( StableCategoryObject, [ IsStableCategory, IsCapCategoryObject ],
+  function ( S, X )
+    if not IsIdenticalObj( AmbientCategory( S ), CapCategory( X ) ) then
+        Error( "object outside the ambient category" );
     fi;
-    
-    if not CanCompute( category, "Colift" ) then
-      
-      Error( "The method 'Colift' should be added to ", Name( category ) );
-      
+    return ObjectConstructor( S, X );
+end );
+
+InstallMethod( StableCategoryMorphism, [ IsStableCategoryObject, IsCapCategoryMorphism, IsStableCategoryObject ],
+  function ( X, f, Y )
+    if not IsIdenticalObj( CapCategory( X ), CapCategory( Y ) ) or
+       not IsIdenticalObj( AmbientCategory( CapCategory( X ) ), CapCategory( f ) ) or
+       not IsEqualForObjects( UnderlyingCell( X ), Source( f ) ) or
+       not IsEqualForObjects( UnderlyingCell( Y ), Target( f ) ) then
+        Error( "incompatible representative of a stable morphism" );
     fi;
-    
-    can_be_factored_through_colifting_object := IsColiftableAlongMorphismToColiftingObject;
-    
-    stable_category := StableCategory( category, can_be_factored_through_colifting_object : FinalizeCategory := false );
-    
-    name := Concatenation( "Stable category( ", Name( category ), " ) defined by a system of colifting objects" );
-    
-    stable_category!.Name := name;
-    
-    with_hom_structure := ValueOption( "WithHomomorphismStructure" );
-    
-    if with_hom_structure <> false and
-         CanCompute( category, "DistinguishedObjectOfHomomorphismStructure" ) and
-           CanCompute( category, "HomomorphismStructureOnObjects" ) and
-             CanCompute( category, "HomomorphismStructureOnMorphismsWithGivenObjects" ) and
-               CanCompute( category, "DistinguishedObjectOfHomomorphismStructure" ) and
-                 CanCompute( category, "InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure" ) and
-                   CanCompute( category, "InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism" ) then
-                    
-                    category_of_hom_structure := RangeCategoryOfHomomorphismStructure( category );
-                    
-                    if HasIsAbelianCategory( category_of_hom_structure ) and IsAbelianCategory( category_of_hom_structure ) then
-                      
-                      ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_COLIFTING_STRUCTURE_WITH_ABELIAN_RANGE_CAT( stable_category );
-                    
-                    elif  LoadPackage( "FreydCategories" ) = true then
-                      
-                      ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_COLIFTING_STRUCTURE( stable_category );
-                    
-                    fi;
-                    
+    return MorphismConstructor( CapCategory( X ), X, f, Y );
+end );
+
+InstallMethod( StableCategoryMorphism, [ IsStableCategory, IsCapCategoryMorphism ],
+  { S, f } -> StableCategoryMorphism( StableCategoryObject( S, Source( f ) ), f,
+                                    StableCategoryObject( S, Target( f ) ) ) );
+
+InstallOtherMethod( \/, [ IsCapCategoryObject, IsStableCategory ],
+  { X, S } -> StableCategoryObject( S, X ) );
+InstallOtherMethod( \/, [ IsCapCategoryMorphism, IsStableCategory ],
+  { f, S } -> StableCategoryMorphism( S, f ) );
+
+BindGlobal( "STABLE_CATEGORIES_QUOTIENT", function ( C, test )
+    local S;
+    if not IsFinalized( C ) or not HasIsAdditiveCategory( C ) or not IsAdditiveCategory( C ) then
+        Error( "expected a finalized additive category" );
     fi;
-        
-    Finalize( stable_category );
-    
-    return stable_category;
-    
+    S := QuotientCategory( rec(
+        underlying_category := C,
+        name := Concatenation( "StableCategory( ", Name( C ), " )" ),
+        category_filter := IsStableCategory,
+        category_object_filter := IsStableCategoryObject,
+        category_morphism_filter := IsStableCategoryMorphism,
+        congruence_func := test,
+        nr_arguments_of_congruence_func := 1
+    ) : FinalizeCategory := false );
+    SetCongruencyTestFunction( S, test );
+    AddIsZeroForMorphisms( S, { cat, f } -> test( UnderlyingCell( f ) ) );
+    return S;
 end );
 
-InstallMethod( StableCategoryByClassOfLiftingObjects,
-            [ IsCapCategory ],
-  function( category )
-    local name, can_be_factored_through_lifting_object, stable_category, with_hom_structure, category_of_hom_structure;
-    
-    if not CanCompute( category, "MorphismFromLiftingObject" ) then
-      
-      Error( "The method 'MorphismFromLiftingObject' should be added to ", Name( category ) );
-      
+InstallMethod( StableCategory, [ IsCapCategory, IsFunction ],
+  function ( C, test )
+    local S;
+    S := STABLE_CATEGORIES_QUOTIENT( C, test );
+    Finalize( S );
+    return S;
+end );
+
+# For a projective distinguished object, maps from it lift through
+# the cokernel projection. The factorization ideal is the image of h.
+BindGlobal( "STABLE_CATEGORIES_ADD_HOM", function ( S, relation )
+    local C, H, h;
+    C := AmbientCategory( S );
+    if not HasRangeCategoryOfHomomorphismStructure( C ) then
+        return;
     fi;
-    
-    if not CanCompute( category, "Lift" ) then
-      
-      Error( "The method 'Lift' should be added to ", Name( category ) );
-      
+    H := RangeCategoryOfHomomorphismStructure( C );
+    if not ( HasIsAbelianCategory( H ) and IsAbelianCategory( H ) and
+             CanCompute( H, "Lift" ) and CanCompute( H, "CokernelColift" ) and
+             CanCompute( C, "DistinguishedObjectOfHomomorphismStructure" ) and
+             CanCompute( C, "HomomorphismStructureOnMorphisms" ) and
+             CanCompute( C, "InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure" ) and
+             CanCompute( C, "InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism" ) ) then
+        return;
     fi;
-    
-    can_be_factored_through_lifting_object := IsLiftableAlongMorphismFromLiftingObject;
-    
-    stable_category := StableCategory( category, can_be_factored_through_lifting_object : FinalizeCategory := false );
-    
-    name := Concatenation( "Stable category( ", Name( category ), " ) defined by a system of lifting objects" );
-    
-    stable_category!.Name := name;
-    
-    with_hom_structure := ValueOption( "WithHomomorphismStructure" );
-    
-    if with_hom_structure <> false and
-         CanCompute( category, "DistinguishedObjectOfHomomorphismStructure" ) and
-           CanCompute( category, "HomomorphismStructureOnObjects" ) and
-             CanCompute( category, "HomomorphismStructureOnMorphismsWithGivenObjects" ) and
-               CanCompute( category, "DistinguishedObjectOfHomomorphismStructure" ) and
-                 CanCompute( category, "InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure" ) and
-                   CanCompute( category, "InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism" ) then
-                    
-                    category_of_hom_structure := RangeCategoryOfHomomorphismStructure( category );
-                    
-                    if HasIsAbelianCategory( category_of_hom_structure ) and IsAbelianCategory( category_of_hom_structure ) then
-                     
-                      ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_LIFTING_STRUCTURE_WITH_ABELIAN_RANGE_CAT( stable_category );
-                      
-                    elif LoadPackage( "FreydCategories" ) = true then
-                      
-                      ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_LIFTING_STRUCTURE( stable_category );
-                      
-                    fi;
-                    
+    if not ( CanCompute( H, "IsProjective" ) and IsProjective( DistinguishedObjectOfHomomorphismStructure( C ) ) ) then
+        return;
     fi;
-    
-    Finalize( stable_category );
-    
-    return stable_category;
-    
+    h := { X, Y } -> relation( UnderlyingCell( X ), UnderlyingCell( Y ) );
+    SetRangeCategoryOfHomomorphismStructure( S, H );
+    AddDistinguishedObjectOfHomomorphismStructure( S, cat -> DistinguishedObjectOfHomomorphismStructure( C ) );
+    AddHomomorphismStructureOnObjects( S, { cat, X, Y } -> CokernelObject( h( X, Y ) ) );
+    AddHomomorphismStructureOnMorphismsWithGivenObjects( S, function ( cat, U, f, g, V )
+        local m, q;
+        m := HomomorphismStructureOnMorphisms( UnderlyingCell( f ), UnderlyingCell( g ) );
+        q := CokernelProjection( h( Source( f ), Target( g ) ) );
+        return CokernelColift( h( Target( f ), Source( g ) ), PreCompose( m, q ) );
+    end );
+    AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( S,
+      function ( cat, f )
+        local v;
+        v := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( UnderlyingCell( f ) );
+        return PreCompose( v, CokernelProjection( h( Source( f ), Target( f ) ) ) );
+    end );
+    AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( S,
+      function ( cat, X, Y, v )
+        local w;
+        w := Lift( v, CokernelProjection( h( X, Y ) ) );
+        return StableCategoryMorphism( X, InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism(
+            UnderlyingCell( X ), UnderlyingCell( Y ), w ), Y );
+    end );
 end );
 
-InstallMethod( StableCategory,
-              [ IsCapCategory, IsFunction ],
-  function( category, membership_function )
-    local congruency_test_function, to_be_finalized, name, name_membership_function, special_filters, stable_category;
-    
-    if not HasIsAdditiveCategory( category ) or not IsAdditiveCategory( category ) then
-      
-      Error( "The category in the input should be additive category" );
-    
-    fi;
-    
-    if not IsFinalized( category ) then
-      
-      Error( "The category in the input should be finalized category" );
-    
-    fi;
-    
-    congruency_test_function := function( alpha, beta ) return membership_function( alpha - beta ); end;
-        
-    name := ValueOption( "NameOfCategory" );
-    
-    if name = fail then
-      
-      name := Name( category );
-      
-      name_membership_function := NameFunction( membership_function );
-      
-      if name_membership_function = "unknown" then
-        
-        name_membership_function := "a congruency test function";
-        
-      fi;
-      
-      name := Concatenation( "Stable category( ", name, " ) defined by ", name_membership_function );
-    
-    fi;
-    
-    special_filters := ValueOption( "SpecialFilters" );
-    
-    if special_filters = fail then
-      
-      special_filters := [ IsStableCategory, IsStableCategoryObject, IsStableCategoryMorphism ];
-    
-    fi;
-    
-    stable_category := QuotientCategory( category, congruency_test_function: NameOfCategory := name,
-                                                                             FinalizeCategory := false,
-                                                                             SpecialFilters := special_filters );
-    
-    # It can be derived, but this is better, because the function membership_function may have been implemented
-    # to set some attributes, for example HomotopyMorphism in case the stable category is some homotopy category.
-    AddIsZeroForMorphisms( stable_category, phi -> membership_function( UnderlyingCell( phi ) ) );
-    
-    SetCongruencyTestFunction( stable_category, membership_function );
-    
-    Finalize( stable_category );
-    
-    return stable_category;
-    
+BindGlobal( "STABLE_CATEGORIES_BY_LIFT", function ( C, p )
+    local S;
+    S := STABLE_CATEGORIES_QUOTIENT( C, f -> IsLiftable( f, p( Target( f ) ) ) );
+    STABLE_CATEGORIES_ADD_HOM( S, { X, Y } -> HomomorphismStructureOnMorphisms( IdentityMorphism( X ), p( Y ) ) );
+    return S;
 end );
 
-########################
-#
-# cells constructor
-#
-########################
-
-##
-InstallMethod( StableCategoryObject,
-            [ IsStableCategory, IsCapCategoryObject ],
-  function( stable_category, a )
-    local stable_a;
-    
-    stable_a := QuotientCategoryObject( stable_category, a );
-    
-    SetFilterObj( stable_a, IsStableCategoryObject );
-    
-    return stable_a;
-    
+InstallMethod( StableCategoryByClassOfLiftingObjects, [ IsCapCategory, IsFunction ],
+  function ( C, p )
+    local S;
+    S := STABLE_CATEGORIES_BY_LIFT( C, p );
+    Finalize( S );
+    return S;
 end );
 
-##
-InstallOtherMethod( \/,
-          [ IsCapCategoryObject, IsStableCategory ],
-  function( a, Q )
-    
-    if not IsIdenticalObj( CapCategory( a ), UnderlyingCategory( Q ) ) then
-        TryNextMethod( );
-    fi;
-    
-    return StableCategoryObject( Q, a );
-    
+InstallMethod( StableCategoryByClassOfColiftingObjects, [ IsCapCategory, IsFunction ],
+  function ( C, i )
+    local S;
+    S := STABLE_CATEGORIES_QUOTIENT( C, f -> IsColiftable( i( Source( f ) ), f ) );
+    STABLE_CATEGORIES_ADD_HOM( S, { X, Y } -> HomomorphismStructureOnMorphisms( i( X ), IdentityMorphism( Y ) ) );
+    Finalize( S );
+    return S;
 end );
 
-InstallMethod( StableCategoryMorphism,
-          [ IsStableCategoryObject, IsCapCategoryMorphism, IsStableCategoryObject ],
-  function( s, alpha, r )
-    
-    alpha := QuotientCategoryMorphism( s, alpha, r );
-    
-    SetFilterObj( alpha, IsStableCategoryMorphism );
-    
-    return alpha;
-    
+InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory, IsFunction, IsFunction ],
+  function ( C, i, p )
+    local S, span;
+    S := STABLE_CATEGORIES_BY_LIFT( C, p );
+    SetIsTriangulatedCategory( S, true );
+    AddShiftOfObjectByInteger( S, function ( cat, X, n )
+        local step;
+        for step in [ 1 .. AbsInt( n ) ] do
+            if n > 0 then
+                X := ShiftOfObject( X );
+            else
+                X := InverseShiftOfObject( X );
+            fi;
+        od;
+        return X;
+    end );
+    AddShiftOfMorphismByIntegerWithGivenObjects( S, function ( cat, X, f, n, Y )
+        local step;
+        for step in [ 1 .. AbsInt( n ) ] do
+            if n > 0 then
+                f := ShiftOfMorphism( f );
+            else
+                f := InverseShiftOfMorphism( f );
+            fi;
+        od;
+        return StableCategoryMorphism( X, UnderlyingCell( f ), Y );
+    end );
+
+    # Compare the two conflations with common kernel Omega X.
+    AddUnitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
+        local e, k, j;
+        e := p( UnderlyingCell( X ) );
+        k := KernelEmbedding( e );
+        j := i( Source( k ) );
+        return StableCategoryMorphism( X, Colift( e, PreCompose( Colift( k, j ), CokernelProjection( j ) ) ), Y );
+    end );
+    AddInverseOfUnitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
+        local e, k, j;
+        e := p( UnderlyingCell( X ) );
+        k := KernelEmbedding( e );
+        j := i( Source( k ) );
+        return StableCategoryMorphism( Y, CokernelColift( j, PreCompose( Colift( j, k ), e ) ), X );
+    end );
+
+    # Dually compare the two conflations with common cokernel Sigma X.
+    AddCounitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
+        local j, q, e;
+        j := i( UnderlyingCell( X ) );
+        q := CokernelProjection( j );
+        e := p( Target( q ) );
+        return StableCategoryMorphism( Y, Lift( PreCompose( KernelEmbedding( e ), Lift( e, q ) ), j ), X );
+    end );
+    AddInverseOfCounitOfShiftAdjunctionWithGivenObject( S, function ( cat, X, Y )
+        local j, q, e;
+        j := i( UnderlyingCell( X ) );
+        q := CokernelProjection( j );
+        e := p( Target( q ) );
+        return StableCategoryMorphism( X, KernelLift( e, PreCompose( j, Lift( q, e ) ) ), Y );
+    end );
+
+
+    AddShiftOfObject( S, { cat, X } -> CokernelObject( i( UnderlyingCell( X ) ) ) / cat );
+    AddInverseShiftOfObject( S, { cat, X } -> KernelObject( p( UnderlyingCell( X ) ) ) / cat );
+
+    AddShiftOfMorphismWithGivenObjects( S, function ( cat, X, f, Y )
+        local a, b, u;
+        f := UnderlyingCell( f );
+        a := i( Source( f ) );
+        b := i( Target( f ) );
+        u := Colift( a, PreCompose( f, b ) );
+        return StableCategoryMorphism( X, CokernelColift( a, PreCompose( u, CokernelProjection( b ) ) ), Y );
+    end );
+    AddInverseShiftOfMorphismWithGivenObjects( S, function ( cat, X, f, Y )
+        local a, b, u;
+        f := UnderlyingCell( f );
+        a := p( Source( f ) );
+        b := p( Target( f ) );
+        u := Lift( PreCompose( a, f ), b );
+        return StableCategoryMorphism( X, KernelLift( b, PreCompose( KernelEmbedding( a ), u ) ), Y );
+    end );
+
+    # The pushout identifies i_X(x) with f(x).
+    span := f -> [ i( Source( UnderlyingCell( f ) ) ), UnderlyingCell( f ) ];
+    AddStandardConeObject( S, { cat, f } -> Pushout( span( f ) ) / cat );
+    AddMorphismIntoStandardConeObjectWithGivenStandardConeObject( S,
+      { cat, f, Z } -> StableCategoryMorphism( Target( f ), InjectionOfCofactorOfPushout( span( f ), 2 ), Z ) );
+    AddMorphismFromStandardConeObjectWithGivenObjects( S, function ( cat, Z, f, X )
+        local d, q;
+        d := span( f );
+        q := CokernelProjection( d[1] );
+        return StableCategoryMorphism( Z, UniversalMorphismFromPushout( d,
+            [ q, ZeroMorphism( Target( d[2] ), Target( q ) ) ] ), X );
+    end );
+    # A square need only commute modulo projectives. Extend its defect
+    # across the inflation so the corrected square commutes in C.
+    AddMorphismBetweenStandardConeObjectsWithGivenObjects( S, function ( cat, Z, square, W )
+        local d, e, u, v, defect, correction, extension, j, l, m;
+        d := span( square[1] );
+        e := span( square[4] );
+        u := UnderlyingCell( square[2] );
+        v := UnderlyingCell( square[3] );
+        defect := PreCompose( d[2], v ) - PreCompose( u, e[2] );
+        correction := Colift( d[1], defect );
+        extension := Colift( d[1], PreCompose( u, e[1] ) );
+        j := InjectionOfCofactorOfPushout( e, 1 );
+        l := InjectionOfCofactorOfPushout( e, 2 );
+        m := PreCompose( extension, j ) + PreCompose( correction, l );
+        return StableCategoryMorphism( Z, UniversalMorphismFromPushout( d, [ m, PreCompose( v, l ) ] ), W );
+    end );
+    Finalize( S );
+    return S;
 end );
 
-##
-InstallMethod( StableCategoryMorphism,
-            [ IsStableCategory, IsCapCategoryMorphism ],
-  function( stable_category, alpha )
-    
-    alpha := QuotientCategoryMorphism( stable_category, alpha );
-    
-    SetFilterObj( alpha, IsStableCategoryMorphism );
-    
-    return alpha;
-    
-end );
+InstallMethod( UnitOfShiftAdjunction, [ IsStableCategoryObject ],
+  X -> UnitOfShiftAdjunctionWithGivenObject( X, ShiftOfObject( InverseShiftOfObject( X ) ) ) );
 
-##
-InstallOtherMethod( \/,
-          [ IsCapCategoryMorphism, IsStableCategory ],
-  function( a, Q )
-    
-    if not IsIdenticalObj( CapCategory( a ), UnderlyingCategory( Q ) ) then
-        TryNextMethod( );
-    fi;
-    
-    return StableCategoryMorphism( Q, a );
-    
-end );
+InstallMethod( InverseOfUnitOfShiftAdjunction, [ IsStableCategoryObject ],
+  X -> InverseOfUnitOfShiftAdjunctionWithGivenObject( X, ShiftOfObject( InverseShiftOfObject( X ) ) ) );
 
-############################
-#
-#  Homomorphism structure
-#
-###########################
+InstallMethod( CounitOfShiftAdjunction, [ IsStableCategoryObject ],
+  X -> CounitOfShiftAdjunctionWithGivenObject( X, InverseShiftOfObject( ShiftOfObject( X ) ) ) );
 
-InstallMethodWithCache( HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_COLIFTING_OBJECTS,
-  [ IsStableCategoryObject, IsStableCategoryObject ],
-  function( stable_a, stable_b )
-    local a, b, a_to_I_a;
-        
-    a := UnderlyingCell( stable_a );
-        
-    b := UnderlyingCell( stable_b );
-        
-    a_to_I_a := MorphismToColiftingObject( a );
-        
-    return HomomorphismStructureOnMorphisms( a_to_I_a, IdentityMorphism( b ) );
-  
-end );
-
-InstallMethodWithCache( HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_LIFTING_OBJECTS,
-  [ IsStableCategoryObject, IsStableCategoryObject ],
-  function( stable_a, stable_b )
-    local a, b, P_b_to_b;
-        
-    a := UnderlyingCell( stable_a );
-        
-    b := UnderlyingCell( stable_b );
-        
-    P_b_to_b := MorphismFromLiftingObject( b );
-        
-    return HomomorphismStructureOnMorphisms( IdentityMorphism( a ), P_b_to_b );
-  
-end );
-
-
-
-InstallGlobalFunction( ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_COLIFTING_STRUCTURE_WITH_ABELIAN_RANGE_CAT,
-  
-  function( stable_category )
-    local category, category_of_hom_structure;
-    
-    category := UnderlyingCategory( stable_category );
-    
-    category_of_hom_structure := RangeCategoryOfHomomorphismStructure( category );
-    
-    SetRangeCategoryOfHomomorphismStructure( stable_category, category_of_hom_structure );
-    
-    AddDistinguishedObjectOfHomomorphismStructure( stable_category,
-       function( )
-         
-         return DistinguishedObjectOfHomomorphismStructure( category );
-    
-    end );
-    
-    ##
-    ##                              a -----------> I(a)
-    ##
-    ##   _hom_(_a_,_b_ ) <<-----  hom(a,b) <---- hom(I(a),b)
-    ##
-
-    AddHomomorphismStructureOnObjects( stable_category,
-      function( stable_a, stable_b )
-        
-        return CokernelObject( HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_COLIFTING_OBJECTS( stable_a, stable_b ) );
-    
-    end );
-    
-    ##                          coker(*)                        coker(*)
-    ##
-    ##
-    ##
-    ##      alpha                            hom(alpha,beta)
-    ##  a --------> b           Hom( a, d ) <------------------ Hom( b, c )
-    ##
-    ##                             /|\                            /|\
-    ##                              |                              |
-    ##                              |                              |
-    ##
-    ##  d <-------- c         Hom( I(a), d )                  Hom( I(b), c )
-    ##      beta
-    ##
-    
-    AddHomomorphismStructureOnMorphismsWithGivenObjects( stable_category,
-      function( s, stable_alpha, stable_beta, r )
-        local a, b, c, d, alpha, beta, hom_b_to_I_b_id_c, hom_a_to_I_a_id_d, hom_alpha_beta;
-        
-        a := UnderlyingCell( Source( stable_alpha ) );
-        
-        b := UnderlyingCell( Range( stable_alpha ) );
-        
-        c := UnderlyingCell( Source( stable_beta ) );
-        
-        d := UnderlyingCell( Range( stable_beta ) );
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        beta := UnderlyingCell( stable_beta );
-        
-        hom_b_to_I_b_id_c := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_COLIFTING_OBJECTS( Range( stable_alpha ),  Source( stable_beta ) );
-        
-        hom_a_to_I_a_id_d := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_COLIFTING_OBJECTS( Source( stable_alpha ), Range( stable_beta ) );
-        
-        hom_alpha_beta := HomomorphismStructureOnMorphisms( alpha, beta );
-        
-        return CokernelObjectFunctorial( hom_b_to_I_b_id_c, hom_alpha_beta, hom_a_to_I_a_id_d );
-        
-    end );
-
-    ##
-    ##                              a -----------> I(a)
-    ##
-    ##   _hom_(_a_,_b_ ) <<-----  hom(a,b) <---- hom(I(a),b)
-    ##
-
-    AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( stable_category,
-      function( stable_alpha )
-        local stable_a, stable_b, h, alpha, i;
-        
-        stable_a := Source( stable_alpha );
-        
-        stable_b := Range( stable_alpha );
-         
-        h := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_COLIFTING_OBJECTS( stable_a, stable_b );
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        i := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( alpha );
-        
-        return PreCompose( i, CokernelProjection( h ) );
-        
-    end );
-
-    ##
-    ##                              a -----------> I(a)
-    ##
-    ##   _hom_(_a_,_b_ ) <<-----  hom(a,b) <---- hom(I(a),b)
-    ##
-
-    AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( stable_category,
-      function( stable_a, stable_b, iota )
-        local a, b, h, l, i;
-        
-        a := UnderlyingCell( stable_a );
-        
-        b := UnderlyingCell( stable_b );
-        
-        h := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_COLIFTING_OBJECTS( stable_a, stable_b );
-        
-        l := Lift( iota, CokernelProjection( h ) );
-        
-        i := InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( a, b, l );
-        
-        return StableCategoryMorphism( stable_category, i );
-        
-    end );
-    
-end );
-
-InstallGlobalFunction( ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_COLIFTING_STRUCTURE,
-  
-  function( stable_category )
-    local category, range_category, freyd_cat;
-    
-    category := UnderlyingCategory( stable_category );
-    
-    range_category := RangeCategoryOfHomomorphismStructure( category );
-    
-    freyd_cat := ValueGlobal( "FreydCategory" )( range_category );
-    
-    SetRangeCategoryOfHomomorphismStructure( stable_category, freyd_cat );
-    
-    ##  -1       0       1
-    ## 
-    ##   0 <---- D <---- 0 <-----
-    ##
-    AddDistinguishedObjectOfHomomorphismStructure( stable_category,
-       function( )
-         local D;
-         
-         D := DistinguishedObjectOfHomomorphismStructure( category );
-         
-         return ValueGlobal( "AsFreydCategoryObject" )( D );
-         
-    end );
-    
-    ##
-    ##                a -----------> I(a)
-    ##            hom(a,b) <---- hom(I(a),b)
-    ##
-    ##
-    ##   -1          0               1                2
-    ##
-    ##    0 <---- hom(a,b) <---- hom(I(a),b) <------ 0 <---
-    ##
-    AddHomomorphismStructureOnObjects( stable_category,
-      function( stable_a, stable_b )
-        local h;
-        
-        h := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_COLIFTING_OBJECTS( stable_a, stable_b );
-        
-        return ValueGlobal( "FreydCategoryObject" )( h );
-    
-    end );
-    
-    ##                          coker(*)                        coker(*)
-    ##
-    ##
-    ##
-    ##      alpha                            hom(alpha,beta)
-    ##  a --------> b           Hom( a, d ) <------------------ Hom( b, c )
-    ##
-    ##                             /|\                            /|\
-    ##                              |                              |
-    ##                              |                              |
-    ##
-    ##  d <-------- c         Hom( I(a), d )                  Hom( I(b), c )
-    ##      beta
-    ##
-    AddHomomorphismStructureOnMorphismsWithGivenObjects( stable_category,
-      function( s, stable_alpha, stable_beta, r )
-        local alpha, beta, hom_alpha_beta; 
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        beta := UnderlyingCell( stable_beta );
-        
-        hom_alpha_beta := HomomorphismStructureOnMorphisms( alpha, beta );
-                
-        return ValueGlobal( "FreydCategoryMorphism" )( s, hom_alpha_beta, r );
-        
-    end );
-    
-    ##
-    AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( stable_category,
-      function( stable_alpha )
-        local stable_a, stable_b, hom_stable_a_stable_b, D, alpha, i;
-        
-        stable_a := Source( stable_alpha );
-        
-        stable_b := Range( stable_alpha );
-        
-        hom_stable_a_stable_b := HomomorphismStructureOnObjects( stable_a, stable_b );
-        
-        D := DistinguishedObjectOfHomomorphismStructure( stable_category );
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        i := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( alpha );
-        
-        return ValueGlobal( "FreydCategoryMorphism" )( D, i, hom_stable_a_stable_b );
-        
-    end );
-    #    
-    AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( stable_category,
-      function( stable_a, stable_b, iota )
-        local a, b, h, i;
-        
-        a := UnderlyingCell( stable_a );
-        
-        b := UnderlyingCell( stable_b );
-        
-        h := ValueGlobal( "MorphismDatum" )( iota );
-        
-        i := InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( a, b, h );
-        
-        return StableCategoryMorphism( stable_category, i );
-        
-    end );
-    
-end );
-
-InstallGlobalFunction( ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_LIFTING_STRUCTURE_WITH_ABELIAN_RANGE_CAT,
-  
-  function( stable_category )
-    local category, category_of_hom_structure;
-    
-    category := UnderlyingCategory( stable_category );
-    
-    category_of_hom_structure := RangeCategoryOfHomomorphismStructure( category );
-    
-    SetRangeCategoryOfHomomorphismStructure( stable_category, category_of_hom_structure );
-    
-    AddDistinguishedObjectOfHomomorphismStructure( stable_category,
-       function( )
-         
-         return DistinguishedObjectOfHomomorphismStructure( category );
-    
-    end );
-       
-    ##
-    ##                              b <----------- P(b)
-    ##
-    ##  _hom_(_a_,_b_ ) <<-----   hom(a,b) <---- hom(a,P(b))
-    ##
- 
-    AddHomomorphismStructureOnObjects( stable_category,
-      function( stable_a, stable_b )
-        
-        return CokernelObject( HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_LIFTING_OBJECTS( stable_a, stable_b ) );
-    
-    end );
-    
-    ##                          coker(*)                        coker(*)
-    ##
-    ##
-    ##
-    ##      alpha                            hom(alpha,beta)
-    ##  a --------> b           Hom( a, d ) <------------------ Hom( b, c )
-    ##
-    ##                             /|\                            /|\
-    ##                              |                              |
-    ##                              |                              |
-    ##
-    ##  d <-------- c         Hom( a, P(d) )                  Hom( b, P(c) )
-    ##      beta
-    ##
-    
-    AddHomomorphismStructureOnMorphismsWithGivenObjects( stable_category,
-      function( s, stable_alpha, stable_beta, r )
-        local a, b, c, d, alpha, beta, hom_id_b_P_c_to_c, hom_id_a_P_d_to_d, hom_alpha_beta;
-        
-        a := UnderlyingCell( Source( stable_alpha ) );
-        
-        b := UnderlyingCell( Range( stable_alpha ) );
-        
-        c := UnderlyingCell( Source( stable_beta ) );
-        
-        d := UnderlyingCell( Range( stable_beta ) );
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        beta := UnderlyingCell( stable_beta );
-        
-        hom_id_b_P_c_to_c := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_LIFTING_OBJECTS( Range( stable_alpha ),  Source( stable_beta ) );
-        
-        hom_id_a_P_d_to_d := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_LIFTING_OBJECTS( Source( stable_alpha ), Range( stable_beta ) );
-        
-        hom_alpha_beta := HomomorphismStructureOnMorphisms( alpha, beta );
-        
-        return CokernelObjectFunctorial( hom_id_b_P_c_to_c, hom_alpha_beta, hom_id_a_P_d_to_d );
-        
-    end );
-
-    ##
-    ##                              b <----------- P(b)
-    ##
-    ##  _hom_(_a_,_b_ ) <<-----   hom(a,b) <---- hom(a,P(b))
-    ##
-    
-    AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( stable_category,
-      function( stable_alpha )
-        local stable_a, stable_b, hom_stable_a_stable_b, h, alpha, i;
-        
-        stable_a := Source( stable_alpha );
-        
-        stable_b := Range( stable_alpha );
-        
-        hom_stable_a_stable_b := HomomorphismStructureOnObjects( stable_a, stable_b );
-        
-        h := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_LIFTING_OBJECTS( stable_a, stable_b );
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        i := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( alpha );
-        
-        return PreCompose( i, CokernelProjection( h ) );
-        
-    end );
-    
-    ##
-    ##                              b <----------- P(b)
-    ##
-    ##  _hom_(_a_,_b_ ) <<-----   hom(a,b) <---- hom(a,P(b))
-    ##
-    
-    AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( stable_category,
-      function( stable_a, stable_b, iota )
-        local a, b, h, l, i;
-        
-        a := UnderlyingCell( stable_a );
-        
-        b := UnderlyingCell( stable_b );
-            
-        h := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_LIFTING_OBJECTS( stable_a, stable_b );
-        
-        l := Lift( iota, CokernelProjection( h ) );
-        
-        i := InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( a, b, l );
-        
-        return StableCategoryMorphism( stable_category, i );
-        
-    end );
-    
-end );
-
-InstallGlobalFunction( ADD_HOMOMORPHISM_STRUCTURE_TO_STABLE_CATEGORY_BY_LIFTING_STRUCTURE,
-  
-  function( stable_category )
-    local category, range_category, freyd_cat;
-     
-    category := UnderlyingCategory( stable_category );
-    
-    range_category := RangeCategoryOfHomomorphismStructure( category );
-    
-    freyd_cat := ValueGlobal( "FreydCategory" )( range_category );
-    
-    SetRangeCategoryOfHomomorphismStructure( stable_category, freyd_cat );
-    
-    ##  -1       0       1
-    ## 
-    ##   0 <---- D <---- 0 <-----
-    ##
-    AddDistinguishedObjectOfHomomorphismStructure( stable_category,
-       function( )
-         local D;
-         
-         D := DistinguishedObjectOfHomomorphismStructure( category );
-         
-         return ValueGlobal( "AsFreydCategoryObject" )( D );
-         
-    end );
-    
-    ##
-    ##                b <---------- P(b)
-    ##            hom(a,b) <---- hom(a,P(b))
-    ##
-    ##
-    ##   -1          0               1                2
-    ##
-    ##    0 <---- hom(a,b) <---- hom(a,P(b)) <------ 0 <---
-    ##
-    AddHomomorphismStructureOnObjects( stable_category,
-      function( stable_a, stable_b )
-        local h;
-        
-        h := HOMOMORPHISM_STRUCTURE_ON_STABLE_OBJECTS_BY_LIFTING_OBJECTS( stable_a, stable_b );
-        
-        return ValueGlobal( "FreydCategoryObject" )( h );
-    
-    end );
-    
-    ##                          coker(*)                        coker(*)
-    ##
-    ##
-    ##
-    ##      alpha                            hom(alpha,beta)
-    ##  a --------> b           Hom( a, d ) <------------------ Hom( b, c )
-    ##
-    ##                             /|\                            /|\
-    ##                              |                              |
-    ##                              |                              |
-    ##
-    ##  d <-------- c         Hom( a, P(d) )                  Hom( b, P(c) )
-    ##      beta
-    ##
-    
-   AddHomomorphismStructureOnMorphismsWithGivenObjects( stable_category,
-      function( s, stable_alpha, stable_beta, r )
-        local alpha, beta, hom_alpha_beta; 
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        beta := UnderlyingCell( stable_beta );
-        
-        hom_alpha_beta := HomomorphismStructureOnMorphisms( alpha, beta );
-                
-        return ValueGlobal( "FreydCategoryMorphism" )( s, hom_alpha_beta, r );
-        
-    end );
-    
-    ##
-    ##                              b <----------- P(b)
-    ##
-    ##  _hom_(_a_,_b_ )  := Freyd( hom(a,b) <---- hom(a,P(b)) )
-    ##
- 
-    AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( stable_category,
-      function( stable_alpha )
-        local stable_a, stable_b, hom_stable_a_stable_b, D, alpha, i;
-        
-        stable_a := Source( stable_alpha );
-        
-        stable_b := Range( stable_alpha );
-        
-        hom_stable_a_stable_b := HomomorphismStructureOnObjects( stable_a, stable_b );
-        
-        D := DistinguishedObjectOfHomomorphismStructure( stable_category );
-        
-        alpha := UnderlyingCell( stable_alpha );
-        
-        i := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( alpha );
-        
-        return ValueGlobal( "FreydCategoryMorphism" )( D, i, hom_stable_a_stable_b );
-        
-    end );
-    #    
-    AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( stable_category,
-      function( stable_a, stable_b, iota )
-        local a, b, h, i;
-        
-        a := UnderlyingCell( stable_a );
-        
-        b := UnderlyingCell( stable_b );
-        
-        h := ValueGlobal( "MorphismDatum" )( iota );
-        
-        i := InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( a, b, h );
-        
-        return StableCategoryMorphism( stable_category, i );
-        
-    end );
-    
-end );
-
-
-#######################
-#
-# Display
-#
-######################
-
-##
-InstallMethod( Display,
-            [ IsStableCategoryObject ],
-  function( a )
-    
-    Print( "An object in ", Name( CapCategory( a ) ), " defined by the underlying object:\n\n" );
-    
-    Display( UnderlyingCell( a ) );
-    
-end );
-
-##
-InstallMethod( Display,
-            [ IsStableCategoryMorphism ],
-  function( alpha )
-    
-    Print( "A morphism in ", Name( CapCategory( alpha ) ), " defined by the underlying morphism:\n\n" );
-    
-    Display( UnderlyingCell( alpha ) );
-    
-end );
-
+InstallMethod( InverseOfCounitOfShiftAdjunction, [ IsStableCategoryObject ],
+  X -> InverseOfCounitOfShiftAdjunctionWithGivenObject( X, InverseShiftOfObject( ShiftOfObject( X ) ) ) );

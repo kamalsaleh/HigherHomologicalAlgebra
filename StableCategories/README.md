@@ -9,6 +9,59 @@
 
 <!-- END HEADER -->
 
+## Computing a stable category
+
+Load `FunctorCategories` for the examples. The core package uses CAP,
+QuotientCategories and TriangulatedCategories.
+
+```gap
+LoadPackage( "FunctorCategories" );
+LoadPackage( "StableCategories" );
+k := HomalgFieldOfRationals( );;
+B := k[PathCategory( FinQuiver( "q(o)[x:o->o]" ) )];;
+A := AlgebroidFromDataTables( B / [ B.x^3 ] );;
+C := PreSheaves( A : check_admissibility := true );;
+S := StableCategoryOfFrobeniusCategory( C,
+    MonomorphismIntoInjectiveEnvelopeObject,
+    EpimorphismFromProjectiveCoverObject );;
+V := 1 / Target( C );;
+M := CreatePreSheafByValues( C, Pair( [ V ], [ ZeroMorphism( V, V ) ] ) );;
+List( [ 1 .. 4 ], n -> Length( BasisOfExternalHom( M / S, ShiftOfObjectByInteger( M / S, n ) ) ) );
+# [ 1, 1, 1, 1 ]
+```
+
+The ring is self-injective. The last line computes the dimensions of
+the positive self-extensions of its simple module in degrees 1 through 4.
+Use `IsCongruentForMorphisms` for equality modulo projectives.
+
+## Choosing the quotient
+
+- `StableCategory( C, test )` takes a predicate for membership in an additive ideal.
+- `StableCategoryByClassOfLiftingObjects( C, p )` takes right approximations.
+- `StableCategoryByClassOfColiftingObjects( C, i )` takes left approximations.
+- `StableCategoryOfFrobeniusCategory( C, i, p )` requires the caller to
+  certify the Frobenius hypotheses and supply consistent choices of
+  inflations and deflations. CAP's ambient operations must compute the
+  necessary exact kernels, cokernels, pushouts, lifts and colifts.
+
+The last three constructors also compute stable Hom objects when the
+ambient Hom structure has a suitable abelian range with a projective
+distinguished object. The Frobenius constructor provides shifts, unit and
+counit comparisons, standard cones and maps between them. General
+rotation and octahedral witnesses remain open.
+
+## Migration and tests
+
+The former loaders were disabled. This version replaces the experimental
+exact-category method records with explicit approximation functions.
+The old arrow, complex and Freyd scripts are available in Git history.
+Run `gap -A -q makedoc.g` to extract the examples as GAP tests.
+Then run `gap -A -q tst/testall.g` from this directory with the suggested
+packages installed. See [Arrows](examples/Arrows.g),
+[DualNumbers](examples/DualNumbers.g) and
+[PeriodicResolution](examples/PeriodicResolution.g).
+
+
 <!-- BEGIN FOOTER -->
 [html-img]: https://img.shields.io/badge/🔗%20HTML-stable-blue.svg
 [html-url]: https://homalg-project.github.io/HigherHomologicalAlgebra/StableCategories/doc/chap0_mj.html
