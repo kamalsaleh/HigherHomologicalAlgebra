@@ -21,7 +21,7 @@ AutoDoc( rec(
         \usepackage{lmodern}
         \fvset{samepage=true}
         % Allow the long WithGiven operation names to fit in headings.
-        \geometry{left=21mm,right=21mm}
+        \geometry{left=20.75mm,right=20.75mm}
     """ ) ),
     scaffold := rec(
         entities := rec( homalg := "homalg", CAP := "CAP" ),
