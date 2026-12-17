@@ -30,8 +30,8 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
         return StableCategoryMorphism( Z, r, X );
     end );
 
-    # Inverse rotation. Write P(C(f)) -> C(f) as m(f) a + j(f) b.
-    # On Omega C(f), b agrees with f d up to a map through a projective,
+    # Inverse rotation. Write P(C(f)) -> C(f) as a m(f) + b j(f).
+    # On Omega C(f), b agrees with d f up to a map through a projective,
     # where d is the actual representative chosen by the shift adjunction.
     AddWitnessIsomorphismFromStandardConeObjectByInverseRotationAxiomWithGivenObjects( S,
       function ( cat, Z, f, Y )
@@ -61,7 +61,7 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
       { cat, Y, f, Z } -> InverseForMorphisms( cat,
           WitnessIsomorphismFromStandardConeObjectByInverseRotationAxiomWithGivenObjects( Z, f, Y ) ) );
 
-    # TR4. For h = g f only stably, choose D with D i_X = g f - h.
+    # TR4. For h = f g only stably, choose D with i_X D = f g - h.
     # Use the identity on I(X), so u and j(h) still give a pushout of
     # j(f) and g. A generic filler of the square need not do this.
     AddDomainMorphismByOctahedralAxiomWithGivenObjects( S,
@@ -75,7 +75,7 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
         return StableCategoryMorphism( U, r, W );
     end );
 
-    # Compare i_Y and i_C(f) j(f). Recover D from u itself, so no
+    # Compare i_Y and j(f) i_C(f). Recover D from u itself, so no
     # independent choice of colift can change the second square.
     octahedral_map := function ( f, g, h )
         local u, t, mu, r, v;
@@ -90,7 +90,7 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
     AddMorphismIntoConeObjectByOctahedralAxiomWithGivenObjects( S,
       { cat, W, f, g, h, V } -> StableCategoryMorphism( W, octahedral_map( f, g, h )[2], V ) );
 
-    # The connecting morphism Sigma(j(f)) q(g) is supplied by
+    # The connecting morphism q(g) Sigma(j(f)) is supplied by
     # TriangulatedCategories. Compare C(g) with the standard cone of u.
     AddWitnessIsomorphismFromStandardConeObjectByOctahedralAxiomWithGivenObjects( S,
       function ( cat, Z, f, g, h, V )

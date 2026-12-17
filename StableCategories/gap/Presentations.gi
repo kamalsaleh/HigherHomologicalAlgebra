@@ -41,7 +41,7 @@ InstallMethod( FreydPresentationCategory, [ IsCapCategory ],
         AddMorphismFromLiftingObject( C, function ( cat, X )
             local a, j, r, Y;
             a := ValuesOfPreSheaf( X )[2][1];
-            # Only existence of a factorization of u-wa is needed.
+            # Only existence of a factorization of u-aw is needed.
             if CanCompute( V, "KernelEmbedding" ) then
                 j := KernelEmbedding( a );
             else
@@ -63,7 +63,7 @@ InstallMethod( AdelmanPresentationCategory, [ IsCapCategory ],
     C := PreSheaves( PathCategory( FinQuiver( "stableAdelman(r,m,n)[a:m->r,b:n->m]" ) ), V : FinalizeCategory := false );
 
     # X = (R --a--> M --b--> N). Keep both copies of N so that
-    # a factorization can use w-dy and dy separately even when ba <> 0.
+    # a factorization can use w-yd and yd separately even when ab <> 0.
     AddMorphismToColiftingObject( C, function ( cat, X )
         local d, a, b, R, M, N, i, v, r, s, Y, j;
         d := ValuesOfPreSheaf( X )[2];
@@ -82,7 +82,7 @@ InstallMethod( AdelmanPresentationCategory, [ IsCapCategory ],
         return CreatePreSheafMorphismByValues( cat, X, [ i, v, j ], Y );
     end );
 
-    # Dually, the two copies of R accommodate xa and u-xa.
+    # Dually, the two copies of R accommodate ax and u-ax.
     AddMorphismFromLiftingObject( C, function ( cat, X )
         local d, a, b, R, M, N, p, v, r, s, Y, j;
         d := ValuesOfPreSheaf( X )[2];
