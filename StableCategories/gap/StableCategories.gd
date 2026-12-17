@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 DeclareCategory( "IsStableCategory", IsQuotientCategory );
+DeclareProperty( "IsStableCategoryFromExactStructure", IsStableCategory );
 DeclareCategory( "IsStableCategoryCell", IsCapCategoryCell );
 DeclareCategory( "IsStableCategoryObject", IsStableCategoryCell and IsQuotientCategoryObject );
 DeclareCategory( "IsStableCategoryMorphism", IsStableCategoryCell and IsQuotientCategoryMorphism );

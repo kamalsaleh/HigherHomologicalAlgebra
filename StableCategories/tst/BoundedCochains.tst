@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #@local k, B, A, C, D, S, K, V, M, P, top, socle
 #@local x, T, f, g, eq, i, p, a, b, h, n, Q
-#@local J, W, r, sigma, Z, j, q, l, u
+#@local J, W, r, sigma, Z, j, q, l, u, F, G, eta
+#@local eps, v, w, H, R, e, X, Y, L, tri
 
 gap> LoadPackage( "HomotopyCategories", false );;
 gap> LoadPackage( "StableCategories", false );;
@@ -83,6 +84,36 @@ gap> for Q in [ S, K ] do
 >     Assert( 0, Length( BasisOfExternalHom( T / Q, T / Q ) ) = 2 );
 > od;
 
+gap> F := StableHomotopyEquivalence( S );;
+gap> G := InverseForMorphisms( F );;
+gap> IsIdenticalObj( InverseForMorphisms( G ), F );
+true
+gap> eq( F( (g + f) / S ), g / K ) and eq( G( (g + f) / K ), g / S );
+true
+gap> eta := CommutativityNaturalTransformationWithShiftFunctor( F );;
+gap> eps := CommutativityNaturalTransformationWithShiftFunctor( G );;
+gap> L := CreateComplex( D, P, 0 );;
+gap> a := CreateComplexMorphism( D, T, [ IdentityMorphism( P ) ], 0, L );;
+gap> IsWellDefined( a );
+true
+gap> for v in [ g, a, g + f ] do
+>     for b in [ [ F, G, eta, v / S ], [ G, F, eps, v / K ] ] do
+>         H := b[1];
+>         R := b[2];
+>         e := b[3];
+>         w := b[4];
+>         X := Source( w );
+>         Y := Target( w );
+>         Assert( 0, eq( H( IdentityMorphism( X ) ), IdentityMorphism( H( X ) ) ) );
+>         Assert( 0, IsEqualForObjects( R( H( X ) ), X ) and eq( R( H( w ) ), w ) );
+>         Assert( 0, eq( PreCompose( H( ShiftOfMorphism( w ) ), e( Y ) ),
+>             PreCompose( e( X ), ShiftOfMorphism( H( w ) ) ) ) );
+>         Assert( 0, eq( PreCompose( R( e( X ) ),
+>             CommutativityNaturalTransformationWithShiftFunctor( R )( H( X ) ) ),
+>             IdentityMorphism( ShiftOfObject( X ) ) ) );
+>     od;
+> od;
+
 # Compare suspension with the signed shift. On I(T)^n the map
 # (a,b) -> a - d^n b annihilates i, so descends to its cokernel.
 gap> J := Target( i );;
@@ -90,6 +121,12 @@ gap> W := UnderlyingCell( ShiftOfObject( T / K ) );;
 gap> r := CreateComplexMorphism( D, J,
 >     n -> UniversalMorphismFromDirectSum( [ IdentityMorphism( T[n+1] ), -(T^n) ] ), W );;
 gap> sigma := ExactCokernelColift( i, r );;
+gap> eq( sigma, UnderlyingCell( eta( T / S ) ) );
+true
+gap> eq( PreCompose( sigma, UnderlyingCell( eps( T / K ) ) ), IdentityMorphism( Source( sigma ) ) );
+true
+gap> eq( PreCompose( UnderlyingCell( eps( T / K ) ), sigma ), IdentityMorphism( W ) );
+true
 gap> IsEqualForObjects( Source( sigma ), UnderlyingCell( ShiftOfObject( T / S ) ) );
 true
 gap> IsWellDefined( sigma ) and IsIsomorphism( sigma );
@@ -111,3 +148,19 @@ gap> eq( PreCompose( UnderlyingCell( MorphismIntoStandardConeObject( g / S ) ), 
 true
 gap> Assert( 0, eq( PreCompose( u, q ),
 >     PreCompose( UnderlyingCell( MorphismFromStandardConeObject( g / S ) ), sigma ) ) );;
+
+# Compare CAP's transported triangles with the standard ones.
+gap> tri := ExtendFunctorToCategoryOfTriangles( F )( StandardExactTriangle( g / S ) );;
+gap> eq( tri^0, g / K );
+true
+gap> eq( PreCompose( tri^1, u / K ), j / K );
+true
+gap> eq( PreCompose( u / K, q / K ), tri^2 );
+true
+gap> tri := ExtendFunctorToCategoryOfTriangles( G )( StandardExactTriangle( g / K ) );;
+gap> eq( tri^0, g / S );
+true
+gap> eq( PreCompose( MorphismIntoStandardConeObject( g / S ), u / S ), tri^1 );
+true
+gap> eq( PreCompose( u / S, tri^2 ), MorphismFromStandardConeObject( g / S ) );
+true

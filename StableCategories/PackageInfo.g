@@ -82,7 +82,9 @@ Dependencies := rec(
 ),
 
 Extensions := [ rec( needed := [ [ "ComplexesCategories", ">= 2026.07-01" ] ],
-                     filename := "gap/DegreewiseSplit.gi" ) ],
+                     filename := "gap/DegreewiseSplit.gi" ),
+                rec( needed := [ [ "HomotopyCategories", ">= 2026.07-01" ] ],
+                     filename := "gap/StableHomotopyEquivalence.gi" ) ],
 
 AvailabilityTest := function()
         return true;

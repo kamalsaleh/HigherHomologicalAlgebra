@@ -277,6 +277,35 @@ it induces an isomorphism from the exact pushout to the mapping cone by
 $((a,b),y)\mapsto(a-d^n b,g^n b+y)$. The example verifies both triangle
 squares as equalities of cochain maps.
 
+@Subsection The triangulated equivalence
+
+With $S$ and $K$ constructed above, the following CAP functors act by
+keeping the underlying cochain complexes and cochain maps.
+@BeginLog
+F := StableHomotopyEquivalence( S );;
+G := InverseForMorphisms( F );;
+eta := CommutativityNaturalTransformationWithShiftFunctor( F );;
+eps := CommutativityNaturalTransformationWithShiftFunctor( G );;
+TF := ExtendFunctorToCategoryOfTriangles( F );;
+TG := ExtendFunctorToCategoryOfTriangles( G );;
+@EndLog
+
+A map through a contractible complex is null-homotopic. Conversely,
+given $f=dh+hd$, the maps $(a,b)\mapsto h^{n+1}a+d_Y^{n-1}h^n b$
+define a cochain map from $I(X)$ to $Y$ extending $f$ along the
+inflation of $X$. Thus both quotients identify exactly the same maps,
+so the functors are mutually inverse.
+
+The component $\eta_X:F(\Sigma X)\to F(X)[1]$ is induced by
+$r_X^n(a,b)=a-d_X^n b$. It is natural because a cochain map commutes
+with the differentials. The reverse comparison
+$G(Y[1])\to\Sigma G(Y)$ descends the cokernel projection along $r_Y$.
+Consequently the comparisons cancel on each round trip. On a triangle
+with last arrow $c:Z\to\Sigma X$, the functor on triangles uses
+$\eta_X\circ F(c)$. The pushout comparison above works for any cochain
+map in place of $g$, identifying this triangle with a mapping cone
+triangle. The example checks the two transported triangles explicitly.
+
 @Chapter Worked examples
 
 @Section Projectives and injectives for a single arrow
@@ -311,3 +340,4 @@ squares as equalities of cochain maps.
 @Section A two-term complex
 @InsertChunk CochainCategories
 @InsertChunk TwoTermComplex
+@InsertChunk CochainEquivalence
