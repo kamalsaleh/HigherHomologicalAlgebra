@@ -29,8 +29,41 @@ The resulting object gives a triangle
 $X \to Y \to C(f) \to \Sigma X$. The last arrow is induced by the
 cokernel projection and the zero map from $Y$. A square commuting
 modulo projectives induces a map between cones by extending its defect
-across the inflation. The package does not provide general rotation
-or octahedral witnesses.
+across the inflation.
+
+@Section Rotation and the octahedral axiom
+Write $j_f:Y \to C(f)$ and $m_f:I_X \to C(f)$ for the pushout legs,
+and $q_f:C(f) \to \Sigma X$ for the connecting morphism.
+The constructions follow Theorem 5.29 in Kamal Saleh,
+<Emph>Constructive Category Theory and Tilting Equivalences via Strong
+Exceptional Sequences</Emph>.
+
+For rotation, choose $F:I_X \to I_Y$ extending $i_Y f$.
+Then $j_{j_f} m_f - m_{j_f} F$ descends to a map
+$\Sigma X \to C(j_f)$. Its inverse in the stable category is induced
+by zero on $I_Y$ and $q_f$ on $C(f)$. The last arrow is $-\Sigma f$.
+
+For inverse rotation, write the chosen deflation onto $C(f)$ as
+$m_f a + j_f b$. For $d:\Omega C(f) \to X$ obtained from the negative
+inverse shift of $q_f$ and the counit, the restriction of $b$ to
+$\Omega C(f)$ agrees with $f d$ modulo projectives. Extend the difference
+across the chosen inflation to obtain a map $C(d) \to Y$.
+For any stable isomorphism $w:U \to Y$, the first component of a section
+of $[w,p_Y]:U \oplus P_Y \to Y$ represents its inverse.
+
+For $f:X \to Y$, $g:Y \to Z$ and $h:X \to Z$ with $[h]=[g f]$,
+choose $D:I_X \to Z$ satisfying $D i_X=g f-h$. Define
+$u:C(f) \to C(h)$ by $u j_f=j_h g$ and $u m_f=m_h+j_h D$.
+Comparing $i_Y$ with $i_{C(f)} j_f$ gives inverse stable isomorphisms
+between $C(g)$ and $C(u)$. The resulting triangle is
+$C(f) \to C(h) \to C(g) \to \Sigma C(f)$ with last map
+$(\Sigma j_f) q_g$.
+
+Use <C>compute_witnesses := true</C> with <C>Rotation</C>,
+<C>InverseRotation</C> or <C>ExactTriangleByOctahedralAxiom</C>.
+The two comparison morphisms are available via
+<C>WitnessIsomorphismIntoStandardExactTriangle</C> and
+<C>WitnessIsomorphismFromStandardExactTriangle</C>.
 
 @Chapter Worked examples
 
