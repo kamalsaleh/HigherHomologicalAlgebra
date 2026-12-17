@@ -3,5 +3,8 @@
 #
 # Reading the implementation part of the package.
 #
+ReadPackage( "StableCategories", "gap/Exact.gi" );
+ReadPackage( "StableCategories", "gap/ExactInstallations.autogen.gi" );
+ReadPackage( "StableCategories", "gap/ExactStructures.gi" );
 ReadPackage( "StableCategories", "gap/TriangleWitnesses.gi" );
 ReadPackage( "StableCategories", "gap/StableCategories.gi" );

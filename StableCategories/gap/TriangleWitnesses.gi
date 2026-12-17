@@ -3,11 +3,11 @@
 # Pushout comparisons as in K. Saleh, PhD thesis, Theorem 5.29.
 # j(f) and m(f) are the legs from Y and I(X) into C(f), respectively.
 
-BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span )
+BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span, E )
     local j, m, q, octahedral_map;
 
     j := f -> UnderlyingCell( MorphismIntoStandardConeObject( f ) );
-    m := f -> InjectionOfCofactorOfPushout( span( f ), 1 );
+    m := f -> E.InjectionOfCofactorOfPushout( span( f ), 1 );
     q := f -> UnderlyingCell( MorphismFromStandardConeObject( f ) );
 
     # TR2. Subtract the extension through I(Y) so the map out of I(X)
@@ -17,16 +17,16 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
         local a, b, t, r;
         a := span( f )[1];
         b := DomainMorphismByRotationAxiom( f );
-        t := Colift( a, PreCompose( UnderlyingCell( f ), span( b )[1] ) );
+        t := E.ExactInjectiveColift( a, PreCompose( UnderlyingCell( f ), span( b )[1] ) );
         r := PreCompose( m( f ), j( b ) ) - PreCompose( t, m( b ) );
-        return StableCategoryMorphism( X, CokernelColift( a, r ), Z );
+        return StableCategoryMorphism( X, E.ExactCokernelColift( a, r ), Z );
     end );
 
     AddWitnessIsomorphismFromStandardConeObjectByRotationAxiomWithGivenObjects( S,
       function ( cat, Z, f, X )
         local d, r;
         d := span( DomainMorphismByRotationAxiom( f ) );
-        r := UniversalMorphismFromPushout( d, [ ZeroMorphism( Target( d[1] ), UnderlyingCell( X ) ), q( f ) ] );
+        r := E.UniversalMorphismFromPushout( d, [ ZeroMorphism( Target( d[1] ), UnderlyingCell( X ) ), q( f ) ] );
         return StableCategoryMorphism( Z, r, X );
     end );
 
@@ -38,12 +38,12 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
         local d, e, k, a, b, defect, r;
         d := span( DomainMorphismByInverseRotationAxiom( f ) );
         e := p( Target( j( f ) ) );
-        k := KernelEmbedding( e );
-        a := Lift( PreCompose( e, q( f ) ), CokernelProjection( span( f )[1] ) );
-        b := Lift( e - PreCompose( a, m( f ) ), j( f ) );
+        k := E.ExactKernelEmbedding( e );
+        a := E.ExactProjectiveLift( PreCompose( e, q( f ) ), E.ExactCokernelProjection( span( f )[1] ) );
+        b := E.LiftAlongInflation( j( f ), e - PreCompose( a, m( f ) ) );
         defect := PreCompose( d[2], UnderlyingCell( f ) ) - PreCompose( k, b );
-        r := PreCompose( Colift( d[1], k ), b ) + Colift( d[1], defect );
-        return StableCategoryMorphism( Z, UniversalMorphismFromPushout( d, [ r, UnderlyingCell( f ) ] ), Y );
+        r := PreCompose( E.ExactInjectiveColift( d[1], k ), b ) + E.extendZero( defect );
+        return StableCategoryMorphism( Z, E.UniversalMorphismFromPushout( d, [ r, UnderlyingCell( f ) ] ), Y );
     end );
 
     # A stable isomorphism w becomes a split epimorphism [w,p_Y].
@@ -52,7 +52,7 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
         local w, e, section, r;
         w := UnderlyingCell( iso );
         e := p( Target( w ) );
-        section := Lift( IdentityMorphism( Target( w ) ), UniversalMorphismFromDirectSum( [ w, e ] ) );
+        section := E.section( UniversalMorphismFromDirectSum( [ w, e ] ) );
         r := ComponentOfMorphismIntoDirectSum( section, [ Source( w ), Source( e ) ], 1 );
         return StableCategoryMorphism( Target( iso ), r, Source( iso ) );
     end );
@@ -69,8 +69,8 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
         local d, defect, t, r;
         d := span( f );
         defect := PreCompose( d[2], UnderlyingCell( g ) ) - UnderlyingCell( h );
-        t := Colift( d[1], defect );
-        r := UniversalMorphismFromPushout( d, [ m( h ) + PreCompose( t, j( h ) ),
+        t := E.extendZero( defect );
+        r := E.UniversalMorphismFromPushout( d, [ m( h ) + PreCompose( t, j( h ) ),
             PreCompose( UnderlyingCell( g ), j( h ) ) ] );
         return StableCategoryMorphism( U, r, W );
     end );
@@ -80,10 +80,10 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
     octahedral_map := function ( f, g, h )
         local u, t, mu, r, v;
         u := UnderlyingCell( DomainMorphismByOctahedralAxiom( f, g, h ) );
-        t := Lift( PreCompose( m( f ), u ) - m( h ), j( h ) );
-        mu := Colift( PreCompose( j( f ), i( Source( u ) ) ), span( g )[1] );
+        t := E.LiftAlongInflation( j( h ), PreCompose( m( f ), u ) - m( h ) );
+        mu := E.ExactInjectiveColift( PreCompose( j( f ), i( Source( u ) ) ), span( g )[1] );
         r := PreCompose( [ m( f ), i( Source( u ) ), mu, m( g ) ] ) - PreCompose( t, j( g ) );
-        v := UniversalMorphismFromPushout( span( h ), [ r, j( g ) ] );
+        v := E.UniversalMorphismFromPushout( span( h ), [ r, j( g ) ] );
         return [ PreCompose( mu, m( g ) ), v ];
     end;
 
@@ -97,15 +97,15 @@ BindGlobal( "STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES", function ( S, i, p, span
         local u, pair;
         u := DomainMorphismByOctahedralAxiom( f, g, h );
         pair := octahedral_map( f, g, h );
-        return StableCategoryMorphism( Z, UniversalMorphismFromPushout( span( u ), pair ), V );
+        return StableCategoryMorphism( Z, E.UniversalMorphismFromPushout( span( u ), pair ), V );
     end );
 
     AddWitnessIsomorphismIntoStandardConeObjectByOctahedralAxiomWithGivenObjects( S,
       function ( cat, V, f, g, h, Z )
         local u, lambda, r;
         u := DomainMorphismByOctahedralAxiom( f, g, h );
-        lambda := Colift( span( g )[1], PreCompose( j( f ), span( u )[1] ) );
-        r := UniversalMorphismFromPushout( span( g ), [ PreCompose( lambda, m( u ) ), PreCompose( j( h ), j( u ) ) ] );
+        lambda := E.ExactInjectiveColift( span( g )[1], PreCompose( j( f ), span( u )[1] ) );
+        r := E.UniversalMorphismFromPushout( span( g ), [ PreCompose( lambda, m( u ) ), PreCompose( j( h ), j( u ) ) ] );
         return StableCategoryMorphism( V, r, Z );
     end );
 end );

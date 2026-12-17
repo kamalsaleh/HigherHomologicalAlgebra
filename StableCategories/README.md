@@ -20,10 +20,13 @@ LoadPackage( "StableCategories" );
 k := HomalgFieldOfRationals( );;
 B := k[PathCategory( FinQuiver( "q(o)[x:o->o]" ) )];;
 A := AlgebroidFromDataTables( B / [ B.x^3 ] );;
-C := PreSheaves( A : check_admissibility := true );;
-S := StableCategoryOfFrobeniusCategory( C,
+C := PreSheaves( A : check_admissibility := true, FinalizeCategory := false );;
+AddExactStructureFromAbelianCategory( C );
+AddFrobeniusStructure( C,
     MonomorphismIntoInjectiveEnvelopeObject,
-    EpimorphismFromProjectiveCoverObject );;
+    EpimorphismFromProjectiveCoverObject );
+Finalize( C );
+S := StableCategoryOfFrobeniusCategory( C );;
 V := 1 / Target( C );;
 M := CreatePreSheafByValues( C, Pair( [ V ], [ ZeroMorphism( V, V ) ] ) );;
 List( [ 1 .. 4 ], n -> Length( BasisOfExternalHom( M / S, ShiftOfObjectByInteger( M / S, n ) ) ) );
@@ -39,10 +42,11 @@ Use `IsCongruentForMorphisms` for equality modulo projectives.
 - `StableCategory( C, test )` takes a predicate for membership in an additive ideal.
 - `StableCategoryByClassOfLiftingObjects( C, p )` takes right approximations.
 - `StableCategoryByClassOfColiftingObjects( C, i )` takes left approximations.
-- `StableCategoryOfFrobeniusCategory( C, i, p )` requires the caller to
-  certify the Frobenius hypotheses and supply consistent choices of
-  inflations and deflations. CAP's ambient operations must compute the
-  necessary exact kernels, cokernels, pushouts, lifts and colifts.
+- `StableCategoryOfFrobeniusCategory( C )` uses the exact operations on C.
+  The caller certifies that the two approximations in `AddFrobeniusStructure`
+  exhibit enough projectives and injectives and that those classes coincide.
+  The three-argument constructor remains available for finalized categories
+  whose ambient operations already compute the exact constructions.
 
 The last three constructors also compute stable Hom objects when the
 ambient Hom structure has a suitable abelian range with a projective
@@ -63,9 +67,12 @@ ExactTriangleByOctahedralAxiom( f, g, PreCompose( f, g ) : compute_witnesses := 
 
 ## Migration and tests
 
-The former loaders were disabled. This version replaces the experimental
-exact-category method records with explicit approximation functions.
-The old arrow, complex and Freyd scripts are available in Git history.
+Choose the exact structure before finalization. Use a fresh category for
+each choice, since CAP constructors can return cached categories.
+`AddSplitExactStructure( C )` supplies identity approximations and yields
+a zero stable category. [ExactStructures](tst/ExactStructures.tst)
+compares the usual and split structures on modules over the dual numbers.
+
 Run `gap -A -q makedoc.g` to extract the examples as GAP tests.
 Then run `gap -A -q tst/testall.g` from this directory with the suggested
 packages installed. See [Arrows](examples/Arrows.g),
