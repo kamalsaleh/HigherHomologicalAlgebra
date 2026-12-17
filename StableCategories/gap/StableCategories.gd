@@ -15,10 +15,20 @@ DeclareCategory( "IsStableCategoryMorphism", IsStableCategoryCell and IsQuotient
 DeclareOperation( "StableCategory", [ IsCapCategory, IsFunction ] );
 
 #! @Description
+#! Use the lifting system installed on the finalized additive category C.
+#! @Arguments C
+DeclareOperation( "StableCategoryByClassOfLiftingObjects", [ IsCapCategory ] );
+
+#! @Description
 #! Pass a right approximation of each target. Its source belongs to the
 #! chosen class and every map from that class factors through it.
 #! @Arguments C, approximation
 DeclareOperation( "StableCategoryByClassOfLiftingObjects", [ IsCapCategory, IsFunction ] );
+
+#! @Description
+#! Use the colifting system installed on the finalized additive category C.
+#! @Arguments C
+DeclareOperation( "StableCategoryByClassOfColiftingObjects", [ IsCapCategory ] );
 
 #! @Description
 #! Dually, pass a left approximation of each source.

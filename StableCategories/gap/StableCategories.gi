@@ -100,29 +100,43 @@ BindGlobal( "STABLE_CATEGORIES_ADD_HOM", function ( S, relation )
     end );
 end );
 
-BindGlobal( "STABLE_CATEGORIES_BY_LIFT", function ( C, p )
+BindGlobal( "STABLE_CATEGORIES_BY_LIFTING", function ( C, approximation, predicate )
     local S;
-    S := STABLE_CATEGORIES_QUOTIENT( C, f -> IsLiftable( f, p( Target( f ) ) ) );
-    STABLE_CATEGORIES_ADD_HOM( S, { X, Y } -> HomomorphismStructureOnMorphisms( IdentityMorphism( X ), p( Y ) ) );
+    S := STABLE_CATEGORIES_QUOTIENT( C, predicate );
+    STABLE_CATEGORIES_ADD_HOM( S, { X, Y } -> HomomorphismStructureOnMorphisms( IdentityMorphism( X ), approximation( Y ) ) );
+    Finalize( S );
     return S;
+end );
+
+InstallMethod( StableCategoryByClassOfLiftingObjects, [ IsCapCategory ],
+  function ( C )
+    if not CanCompute( C, "MorphismFromLiftingObject" ) or not CanCompute( C, "IsLiftableAlongMorphismFromLiftingObject" ) then
+        Error( "the lifting system requires MorphismFromLiftingObject and IsLiftableAlongMorphismFromLiftingObject" );
+    fi;
+    return STABLE_CATEGORIES_BY_LIFTING( C, MorphismFromLiftingObject, IsLiftableAlongMorphismFromLiftingObject );
 end );
 
 InstallMethod( StableCategoryByClassOfLiftingObjects, [ IsCapCategory, IsFunction ],
-  function ( C, p )
+    { C, approximation } -> STABLE_CATEGORIES_BY_LIFTING( C, approximation, f -> IsLiftable( f, approximation( Target( f ) ) ) ) );
+
+BindGlobal( "STABLE_CATEGORIES_BY_COLIFTING", function ( C, approximation, predicate )
     local S;
-    S := STABLE_CATEGORIES_BY_LIFT( C, p );
+    S := STABLE_CATEGORIES_QUOTIENT( C, predicate );
+    STABLE_CATEGORIES_ADD_HOM( S, { X, Y } -> HomomorphismStructureOnMorphisms( approximation( X ), IdentityMorphism( Y ) ) );
     Finalize( S );
     return S;
 end );
 
-InstallMethod( StableCategoryByClassOfColiftingObjects, [ IsCapCategory, IsFunction ],
-  function ( C, i )
-    local S;
-    S := STABLE_CATEGORIES_QUOTIENT( C, f -> IsColiftable( i( Source( f ) ), f ) );
-    STABLE_CATEGORIES_ADD_HOM( S, { X, Y } -> HomomorphismStructureOnMorphisms( i( X ), IdentityMorphism( Y ) ) );
-    Finalize( S );
-    return S;
+InstallMethod( StableCategoryByClassOfColiftingObjects, [ IsCapCategory ],
+  function ( C )
+    if not CanCompute( C, "MorphismToColiftingObject" ) or not CanCompute( C, "IsColiftableAlongMorphismToColiftingObject" ) then
+        Error( "the colifting system requires MorphismToColiftingObject and IsColiftableAlongMorphismToColiftingObject" );
+    fi;
+    return STABLE_CATEGORIES_BY_COLIFTING( C, MorphismToColiftingObject, IsColiftableAlongMorphismToColiftingObject );
 end );
+
+InstallMethod( StableCategoryByClassOfColiftingObjects, [ IsCapCategory, IsFunction ],
+    { C, approximation } -> STABLE_CATEGORIES_BY_COLIFTING( C, approximation, f -> IsColiftable( approximation( Source( f ) ), f ) ) );
 
 # The two entry points share the triangulated construction. The compatibility
 # adapter leaves the original finalized category untouched.

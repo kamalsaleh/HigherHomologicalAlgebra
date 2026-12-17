@@ -19,6 +19,8 @@ AutoDoc( rec(
     ),
     gapdoc := rec( LaTeXOptions := rec( LateExtraPreamble := """
         \usepackage{lmodern}
+        % Allow the long WithGiven operation names to fit in headings.
+        \geometry{left=21mm,right=21mm}
     """ ) ),
     scaffold := rec(
         entities := rec( homalg := "homalg", CAP := "CAP" ),
