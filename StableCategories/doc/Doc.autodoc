@@ -1,21 +1,44 @@
-@Chapter Exact and Frobenius Categories
+@Chapter Stable categories
+@Section Computations
+A stable morphism is represented by an ambient morphism. For a stable
+category <C>S</C>, write <C>X / S</C> or <C>f / S</C> for the image and
+<C>UnderlyingCell</C> for its representative. Compare classes using
+<C>IsCongruentForMorphisms</C>. For a right approximation
+$P_Y \to Y$, the stable Hom space is the cokernel of
+$\mathrm{Hom}(X,P_Y) \to \mathrm{Hom}(X,Y)$.
+The dual construction uses a left approximation of $X$.
+These constructions require a compatible ambient Hom structure with
+abelian range and projective distinguished object.
 
-@Section GAP categories
-@Section Exact categories operations
+@Section Examples
+These examples require FpLinearCategories and FunctorCategories.
+For the quiver with one arrow the two quotients kill different objects.
+For the dual numbers the regular module is projective and injective.
+Its image vanishes, while the simple module has a one-dimensional
+stable endomorphism space.
+For the truncated polynomial ring $k[x]/(x^3)$ the simple has period two.
+The third example checks the dimensions of its self extensions in degrees
+one through four using both syzygies and suspensions.
+The computations appear in the worked examples below.
 
-@Chapter Lifting and Colifting systems
+@Section Frobenius categories
+Given an inflation $i_X:X \to I_X$ and a deflation $p_X:P_X \to X$,
+suspension is the cokernel of $i_X$ and inverse suspension is the
+kernel of $p_X$. For $f:X \to Y$, push out $i_X$ along $f$.
+The resulting object gives a triangle
+$X \to Y \to C(f) \to \Sigma X$. The last arrow is induced by the
+cokernel projection and the zero map from $Y$. A square commuting
+modulo projectives induces a map between cones by extending its defect
+across the inflation. The package does not provide general rotation
+or octahedral witnesses.
 
-@Section Systems of lifting objects
-@Section Examples for systems of lifting objects
-@Section Systems of colifting objects
-@Section Examples for systems of colifting objects
+@Chapter Worked examples
 
-@Chapter Stable Categories
+@Section Projectives and injectives for a single arrow
+@InsertChunk ArrowQuotients
 
-@Section GAP categories 
-@Section Constructors
-@Section Example for a stable category
-@Section Stable categories defined by systems of lifting objects
-@Section Stable categories defined by systems of colifting objects
+@Section The simple module over the dual numbers
+@InsertChunk SimpleOverDualNumbers
 
-@Chapter Bibliography
+@Section A resolution of period two
+@InsertChunk PeriodTwo

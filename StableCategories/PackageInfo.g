@@ -57,7 +57,7 @@ ArchiveFormats := ".tar.gz .zip",
 ##
 Status := "dev",
 
-AbstractHTML   :=  "",
+AbstractHTML   := "Additive quotients, stable Hom spaces and cones in stable categories of Frobenius categories.",
 
 PackageDoc := rec(
   BookName  := "StableCategories",
@@ -72,10 +72,11 @@ Dependencies := rec(
   GAP := ">= 4.13.0",
   NeededOtherPackages := [ [ "CAP", ">= 2026.04-02" ],
                            [ "GAPDoc", ">= 1.5" ],
-                           [ "TriangulatedCategories", ">= 2021.11-01" ],
-                           [ "QuotientCategories", ">= 2026.04-01" ],
+                           [ "TriangulatedCategories", ">= 2026.12-01" ],
+                           [ "QuotientCategories", ">= 2026.12-03" ],
                           ],
-  SuggestedOtherPackages := [ [ "FreydCategoriesForCAP", ">= 2026.04-01" ] ],
+  SuggestedOtherPackages := [ [ "FpLinearCategories", ">= 2026.12-07" ],
+                              [ "FunctorCategories", ">= 2026.12-17" ] ],
   ExternalConditions := [ ],
 ),
 
@@ -85,6 +86,5 @@ AvailabilityTest := function()
 
 TestFile := "tst/testall.g",
 
-#Keywords := [ "TODO" ],
 
 ));
