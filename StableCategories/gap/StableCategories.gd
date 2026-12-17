@@ -53,3 +53,18 @@ DeclareOperation( "StableCategoryObject", [ IsStableCategory, IsCapCategoryObjec
 DeclareOperation( "StableCategoryMorphism", [ IsStableCategory, IsCapCategoryMorphism ] );
 DeclareOperation( "StableCategoryMorphism", [ IsStableCategoryObject, IsCapCategoryMorphism, IsStableCategoryObject ] );
 DeclareAttribute( "CongruencyTestFunction", IsStableCategory );
+
+DeclareAttribute( "StableHomRelationFunction", IsStableCategory );
+
+#! @Description
+#! Return the morphism in the range of the ambient Hom structure whose
+#! image represents maps factoring through the distinguished class.
+#! Both arguments must belong to the same stable category with an induced Hom structure.
+#! @Arguments X, Y
+DeclareOperation( "StableHomRelation", [ IsStableCategoryObject, IsStableCategoryObject ] );
+
+#! @Description
+#! Return the cokernel projection from the ambient Hom object to the stable
+#! Hom object. Its kernel is the image of <C>StableHomRelation( X, Y )</C>.
+#! @Arguments X, Y
+DeclareOperation( "StableHomProjection", [ IsStableCategoryObject, IsStableCategoryObject ] );

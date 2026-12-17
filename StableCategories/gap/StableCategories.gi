@@ -55,17 +55,35 @@ InstallMethod( StableCategory, [ IsCapCategory, IsFunction ],
     return S;
 end );
 
-# For a projective distinguished object, maps from it lift through
-# the cokernel projection. The factorization ideal is the image of h.
+InstallMethod( StableHomRelation, [ IsStableCategoryObject, IsStableCategoryObject ],
+  function ( X, Y )
+    local S;
+    S := CapCategory( X );
+    if not IsIdenticalObj( S, CapCategory( Y ) ) then
+        Error( "expected objects of the same stable category" );
+    fi;
+    if not HasStableHomRelationFunction( S ) then
+        Error( "no induced Hom structure is installed on this stable category" );
+    fi;
+    return StableHomRelationFunction( S )( UnderlyingCell( X ), UnderlyingCell( Y ) );
+end );
+
+InstallMethod( StableHomProjection, [ IsStableCategoryObject, IsStableCategoryObject ],
+    { X, Y } -> CokernelProjection( StableHomRelation( X, Y ) ) );
+
+# Saleh, Chapter 4. The distinguished object must be a projective
+# generator. Faithfulness of Hom(1,-) is a hypothesis on the input.
 BindGlobal( "STABLE_CATEGORIES_ADD_HOM", function ( S, relation )
-    local C, H, h;
+    local C, H, lift;
     C := AmbientCategory( S );
     if not HasRangeCategoryOfHomomorphismStructure( C ) then
         return;
     fi;
     H := RangeCategoryOfHomomorphismStructure( C );
     if not ( HasIsAbelianCategory( H ) and IsAbelianCategory( H ) and
-             CanCompute( H, "Lift" ) and CanCompute( H, "CokernelColift" ) and
+             ForAll( [ "CokernelObject", "CokernelProjection", "CokernelProjectionWithGivenCokernelObject",
+                       "CokernelColiftWithGivenCokernelObject", "PreCompose" ],
+                 op -> CanCompute( H, op ) ) and
              CanCompute( C, "DistinguishedObjectOfHomomorphismStructure" ) and
              CanCompute( C, "HomomorphismStructureOnMorphisms" ) and
              CanCompute( C, "InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure" ) and
@@ -75,26 +93,34 @@ BindGlobal( "STABLE_CATEGORIES_ADD_HOM", function ( S, relation )
     if not ( CanCompute( H, "IsProjective" ) and IsProjective( DistinguishedObjectOfHomomorphismStructure( C ) ) ) then
         return;
     fi;
-    h := { X, Y } -> relation( UnderlyingCell( X ), UnderlyingCell( Y ) );
+    if CanCompute( H, "ProjectiveLift" ) then
+        lift := ProjectiveLift;
+    elif CanCompute( H, "Lift" ) then
+        lift := Lift;
+    else
+        return;
+    fi;
+    SetStableHomRelationFunction( S, relation );
     SetRangeCategoryOfHomomorphismStructure( S, H );
     AddDistinguishedObjectOfHomomorphismStructure( S, cat -> DistinguishedObjectOfHomomorphismStructure( C ) );
-    AddHomomorphismStructureOnObjects( S, { cat, X, Y } -> CokernelObject( h( X, Y ) ) );
+    AddHomomorphismStructureOnObjects( S, { cat, X, Y } -> CokernelObject( StableHomRelation( X, Y ) ) );
     AddHomomorphismStructureOnMorphismsWithGivenObjects( S, function ( cat, U, f, g, V )
         local m, q;
         m := HomomorphismStructureOnMorphisms( UnderlyingCell( f ), UnderlyingCell( g ) );
-        q := CokernelProjection( h( Source( f ), Target( g ) ) );
-        return CokernelColift( h( Target( f ), Source( g ) ), PreCompose( m, q ) );
+        q := CokernelProjectionWithGivenCokernelObject( StableHomRelation( Source( f ), Target( g ) ), V );
+        return CokernelColiftWithGivenCokernelObject( StableHomRelation( Target( f ), Source( g ) ),
+            V, PreCompose( m, q ), U );
     end );
     AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( S,
       function ( cat, f )
         local v;
         v := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( UnderlyingCell( f ) );
-        return PreCompose( v, CokernelProjection( h( Source( f ), Target( f ) ) ) );
+        return PreCompose( v, StableHomProjection( Source( f ), Target( f ) ) );
     end );
     AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( S,
       function ( cat, X, Y, v )
         local w;
-        w := Lift( v, CokernelProjection( h( X, Y ) ) );
+        w := lift( v, StableHomProjection( X, Y ) );
         return StableCategoryMorphism( X, InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism(
             UnderlyingCell( X ), UnderlyingCell( Y ), w ), Y );
     end );

@@ -12,7 +12,7 @@ gap> eq := IsCongruentForMorphisms;;
 # Compare independently constructed representatives. Only the quotient
 # should kill the map, and only when its witness equation is imposed.
 gap> check := function ( f, native, kill, model, equivalence )
->     local side, S, F, g, l, r;
+>     local side, S, F, g, l, r, q, v;
 >     Assert( 0, IsWellDefined( f ) and not IsZeroForMorphisms( f ) );
 >     Assert( 0, IsWellDefined( native ) and IsZeroForMorphisms( native ) = kill );
 >     for side in [ "colifting", "lifting" ] do
@@ -20,6 +20,10 @@ gap> check := function ( f, native, kill, model, equivalence )
 >         F := equivalence( S );
 >         g := f / S;
 >         Assert( 0, IsWellDefined( g ) and IsZeroForMorphisms( g ) = kill );
+>         # Test the quotient in the range of the Hom structure as well.
+>         q := StableHomProjection( Source( g ), Target( g ) );
+>         v := InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure( f );
+>         Assert( 0, IsZeroForMorphisms( PreCompose( v, q ) ) = kill );
 >         Assert( 0, not IsZeroForObjects( Source( g ) ) and not IsZeroForObjects( Target( g ) ) );
 >         Assert( 0, eq( F( g ), native ) and eq( InverseForMorphisms( F )( native ), g ) );
 >     od;
