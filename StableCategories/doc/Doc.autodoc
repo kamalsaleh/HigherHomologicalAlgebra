@@ -450,49 +450,341 @@ The third example checks the dimensions of its self extensions in degrees
 one through four using both syzygies and suspensions.
 The computations appear in the worked examples below.
 
-@Section Frobenius categories
-Given an inflation $i_X:X \to I_X$ and a deflation $p_X:P_X \to X$,
-suspension is the cokernel of $i_X$ and inverse suspension is the
-kernel of $p_X$. For $f:X \to Y$, push out $i_X$ along $f$.
-The resulting object gives a triangle
-$X \to Y \to C(f) \to \Sigma X$. The last arrow is induced by the
-cokernel projection and the zero map from $Y$. A square commuting
-modulo projectives induces a map between cones by extending its defect
-across the inflation.
+@Section The triangulated structure of a stable category
+We follow the proof of Theorem 5.29 in Section 5.3 of Kamal Saleh,
+<Emph>Constructive Category Theory and Tilting Equivalences via Strong
+Exceptional Sequences</Emph> (Siegen, 2022). We write $gf$ for
+<C>PreCompose( f, g )</C>. Brackets denote stable classes. We omit
+them in diagrams of triangles, where all squares commute in the stable
+category. Equations used to construct representatives in the ambient
+Frobenius category are stated separately.
+
+@Subsection Suspension and the standard triangle (TR1)
+Choose an inflation $i_X:X\to I_X$ into an injective and write
+$\pi_X:I_X\to\Sigma X$ for its cokernel. Dually, $\Omega X$ is the
+kernel of a chosen deflation $p_X:P_X\to X$ from a projective.
+For $f:X\to Y$, extend $i_Y f$ to $F:I_X\to I_Y$ and descend
+$\pi_Y F$ along $\pi_X$. This computes a representative of $\Sigma f$.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccc}
+X & \stackrel{i_X}{\longrightarrow} & I_X & \stackrel{\pi_X}{\longrightarrow} & \Sigma X\\
+{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle F}}\big\downarrow{\scriptstyle F} && \phantom{{\scriptstyle \Sigma f}}\big\downarrow{\scriptstyle \Sigma f}\\
+Y & \stackrel{i_Y}{\longrightarrow} & I_Y & \stackrel{\pi_Y}{\longrightarrow} & \Sigma Y
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The two rows are the chosen injective conflations of X and Y. The vertical maps are f, F and the suspension of f.</Alt>
+To construct the standard triangle, push out $i_X$ along $f$.
+The left square below is the pushout in the ambient category.
+The right square determines $q_f$ together with $q_f j_f=0$.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccc}
+X & \stackrel{i_X}{\longrightarrow} & I_X & \stackrel{\pi_X}{\longrightarrow} & \Sigma X\\
+{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle m_f}}\big\downarrow{\scriptstyle m_f} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The top row is the chosen injective conflation of X. The pushout row is Y → C(f) → ΣX, with vertical maps f, m_f and the identity.</Alt>
+Thus $m_f i_X=j_f f$ and $q_f m_f=\pi_X$. Passing to the quotient
+gives the standard triangle
+$$X\stackrel{f}{\longrightarrow}Y\stackrel{j_f}{\longrightarrow}
+C(f)\stackrel{q_f}{\longrightarrow}\Sigma X.$$
+In particular $[j_f f]=0$ because the composite factors through $I_X$.
+The GAP operations <C>StandardConeObject</C>,
+<C>MorphismIntoStandardConeObject</C> and
+<C>MorphismFromStandardConeObject</C> return $C(f)$, $j_f$ and $q_f$
+in the stable category.
+
+@Subsection What the connecting morphism measures
+Let $X\stackrel{i}{\longrightarrow}Y\stackrel{p}{\longrightarrow}Z$
+be a conflation in a Frobenius category $\mathcal E$.
+Passing to the stable category can destroy the kernel and cokernel
+properties. For instance, the chosen conflation
+$X\to I_X\to\Sigma X$ becomes $X\to 0\to\Sigma X$.
+Both arrows vanish, even when the extension does not split.
+How can we still detect the extension?
+
+Consider a map $s:W\to Z$. It lifts through $p$ exactly when the
+pullback of the conflation along $s$ splits. We want a single map
+$d:Z\to\Sigma X$ that tests this for every $W$ by composition.
+For $s=1_Z$ this will say that the conflation splits exactly when
+$[d]=0$.
+
+First compute the map on cokernels. Injectivity gives $u:Y\to I_X$
+with $ui=i_X$. Since $\pi_X u$ kills $i$, it descends uniquely
+along $p$ to a map $\delta$. Both squares commute in $\mathcal E$.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccc}
+X & \stackrel{i}{\longrightarrow} & Y & \stackrel{p}{\longrightarrow} & Z\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle u}}\big\downarrow{\scriptstyle u} && \phantom{{\scriptstyle \delta}}\big\downarrow{\scriptstyle \delta}\\
+X & \stackrel{i_X}{\longrightarrow} & I_X & \stackrel{\pi_X}{\longrightarrow} & \Sigma X
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The vertical maps are the identity, u and delta. The equations are u i = i_X and delta p = pi_X u.</Alt>
+The right square is a pullback. Indeed, pulling back the lower
+conflation along $\delta$ gives a comparison from the upper conflation
+which is the identity on both ends, hence an isomorphism by the short
+five lemma. Thus $s$ lifts through $p$ exactly when $\delta s$ lifts
+through $\pi_X$. This is equivalent to $[\delta s]=0$. One direction
+uses the factorization through $I_X$. In the other direction, a
+factorization through any projective-injective lifts along $\pi_X$
+by projectivity.
+
+This describes the isomorphism
+$$\mathrm{Ext}^1_{\mathcal E}(Z,X)\cong
+\underline{\mathrm{Hom}}_{\mathcal E}(Z,\Sigma X)$$
+whose inverse pulls back the chosen injective conflation.
+If $u'-u=bp$ for $b:Z\to I_X$, then $\delta'-\delta=\pi_X b$.
+Such a $b$ exists because $u'-u$ kills $i$. Thus $[\delta]$ is
+independent of the extension $u$. The lifting test works equally
+well with $-\delta$. To determine the sign used for triangles we
+must compare with the standard triangle of $[i]$.
+
+@Subsection Why the triangle ends in the negative of the cokernel map
+Write $k=m_i:I_X\to C(i)$ and $j=j_i:Y\to C(i)$ for the two
+maps into the pushout, and put $q=q_i$. The pushout square gives
+$k i_X=j i$. The package takes $[j]$ as the second arrow of the
+standard triangle and chooses the last arrow $[q]$ by
+$$qk=\pi_X,\qquad qj=0.$$
+We want to replace $C(i)$ by $Z$ while keeping the first two
+objects fixed. The desired comparison in the stable category is
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+X & \stackrel{i}{\longrightarrow} & Y & \stackrel{p}{\longrightarrow} & Z & \stackrel{d}{\longrightarrow} & \Sigma X\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle h}}\big\downarrow{\scriptstyle h} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+X & \stackrel{i}{\longrightarrow} & Y & \stackrel{j}{\longrightarrow} & C(i) & \stackrel{q}{\longrightarrow} & \Sigma X
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The top row has arrows i, p, d and the standard row has i, j, q. The comparison is h from Z to C(i) and the identity elsewhere.</Alt>
+<Emph>Making the middle square commute.</Emph>
+The map $j$ need not kill $i$ in $\mathcal E$, so we cannot simply
+descend $j$ along $p$. But $ku$ represents zero stably and has
+exactly the same restriction to $X$ as $j$. Subtract it to get
+$$(j-ku)i=ji-k i_X=0,\qquad hp=j-ku.$$
+The second equation defines $h$ uniquely since $p$ is the cokernel
+of $i$. It gives $[h][p]=[j]$.
+
+<Emph>Reading off the last arrow.</Emph>
+Take $d=qh$. In the ambient category we obtain
+$$dp=qhp=q(j-ku)=qj-(qk)u=-\pi_X u=-\delta p.$$
+Since $p$ is epic in $\mathcal E$, we get $d=-\delta$.
+The pushout equality alone does not determine this sign. For example,
+using $-q$ as the last arrow throughout the definition of standard
+triangles would give $+\delta$ with the very same pushout square.
+
+<Emph>Why this is an exact triangle.</Emph>
+The pushout gives $v:C(i)\to Z$ and $t:C(i)\to I_X$ with
+$$vk=0,\quad vj=p,\qquad tk=1_{I_X},\quad tj=u.$$
+Then $vhp=p$, so $vh=1_Z$. Checking on $k$ and $j$ gives
+$1_{C(i)}-hv=kt$. Thus $[h]$ and $[v]$ are inverse, and the upper
+row is isomorphic to a standard triangle. In fact $C(i)$ is
+isomorphic to $I_X\oplus Z$ already in $\mathcal E$.
+The operation <C>ExactTriangleFromConflation</C> stores both comparisons.
+
+Applying stable Hom to the upper row now gives a long exact sequence.
+Writing $H(-)=\underline{\mathrm{Hom}}_{\mathcal E}(W,-)$, its segment
+$$H(Y)\stackrel{[p]_*}{\longrightarrow}H(Z)
+\stackrel{[d]_*}{\longrightarrow}H(\Sigma X)$$
+is exact at $H(Z)$. This is precisely the lifting test we started with.
+
+<Emph>Two checks.</Emph> For a split conflation with retraction
+$l$ of $i$, take $u=i_X l$. Then $\pi_X u=0$ and $d=0$.
+For $(i,p)=(i_X,\pi_X)$ take $u=1_{I_X}$. Now $\delta=1_{\Sigma X}$
+and the triangle is
+$$X\longrightarrow 0\longrightarrow\Sigma X
+\stackrel{-1_{\Sigma X}}{\longrightarrow}\Sigma X.$$
+This is the rotation of the identity triangle. The example
+<C>TriangleWitnesses.g</C> also checks the sign on the nonsplit
+self-extension of the simple over $\mathbf Q[x]/(x^3)$, where all
+three stable arrows are nonzero.
+
+@Subsection Recovering a conflation from an exact triangle
+For a triangle with first map $[f]$ use the conflation
+$$X\stackrel{(-i_X,f)^t}{\longrightarrow} I_X\oplus Y
+\stackrel{(m_f,j_f)}{\longrightarrow} C(f).$$
+The second map is the cokernel by the pushout property. Taking
+$u=-\mathrm{pr}_1$ gives $d=q_f$. Projection to $Y$ and inclusion
+of $Y$ are inverse in the stable category. Together with the given
+triangle's comparison to the standard triangle they yield the two
+isomorphisms returned below. This recovers a representative up to
+stable isomorphism, since the quotient forgets injective summands.
+
+@BeginLog
+T := ExactTriangleFromConflation( S, i, p );;
+D := ConflationFromExactTriangle( T );;
+IsConflationPair( D.inflation, D.deflation );
+IsCongruentForMorphisms( PreCompose( D.fromOriginal, D.toOriginal ),
+    IdentityMorphism( T ) );
+@EndLog
 
 @Section Rotation and the octahedral axiom
-Write $j_f:Y \to C(f)$ and $m_f:I_X \to C(f)$ for the pushout legs,
-and $q_f:C(f) \to \Sigma X$ for the connecting morphism.
-The constructions follow Theorem 5.29 in Kamal Saleh,
-<Emph>Constructive Category Theory and Tilting Equivalences via Strong
-Exceptional Sequences</Emph>.
+@Subsection Rotation (TR2)
+Read the top row as the rotation of the triangle of $f$. The bottom
+row is the standard triangle on its new first map $j_f$. The only
+comparison to construct is the third vertical arrow.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X & \stackrel{-\Sigma f}{\longrightarrow} & \Sigma Y\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle \lambda}}\big\downarrow{\scriptstyle \lambda} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{j_{j_f}}{\longrightarrow} & C(j_f) & \stackrel{q_{j_f}}{\longrightarrow} & \Sigma Y
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The rotated row ends in −Σf. The standard row ends in q of j_f. The comparison λ goes from ΣX to C(j_f), with identities elsewhere.</Alt>
+In the ambient category, the difference
+$j_{j_f}m_f-m_{j_f}F$ vanishes on $i_X$, since both restrictions
+are $j_{j_f}j_f f$. There is therefore a unique $\lambda$ satisfying
+$$\lambda\pi_X=j_{j_f}m_f-m_{j_f}F.$$
+The minus sign in the rotation now follows by composing with $q_{j_f}$.
+Indeed $q_{j_f}\lambda\pi_X=-\pi_Y F$, and $\pi_X$ is epic.
 
-For rotation, choose $F:I_X \to I_Y$ extending $i_Y f$.
-Then $j_{j_f} m_f - m_{j_f} F$ descends to a map
-$\Sigma X \to C(j_f)$. Its inverse in the stable category is induced
-by zero on $I_Y$ and $q_f$ on $C(f)$. The last arrow is $-\Sigma f$.
+To see why the middle square commutes stably, use the pushout to
+define $t:C(f)\to I_Y$ by $t m_f=F$ and $t j_f=i_Y$.
+Then $\lambda q_f-j_{j_f}=-m_{j_f}t$ factors through $I_Y$.
+For the reverse comparison $\rho:C(j_f)\to\Sigma X$, use the
+pushout defining $C(j_f)$ with $\rho m_{j_f}=0$ and
+$\rho j_{j_f}=q_f$. It follows that $\rho\lambda=1$.
+The other composite differs from the identity by a map through $I_Y$.
+Indeed the compatible pair $1_{I_Y},t$ induces a map
+$k:C(j_f)\to I_Y$ with $1-\lambda\rho=m_{j_f}k$.
 
-For inverse rotation, write the chosen deflation onto $C(f)$ as
-$m_f a + j_f b$. For $d:\Omega C(f) \to X$ obtained from the negative
-inverse shift of $q_f$ and the counit, the restriction of $b$ to
-$\Omega C(f)$ agrees with $f d$ modulo projectives. Extend the difference
-across the chosen inflation to obtain a map $C(d) \to Y$.
-For any stable isomorphism $w:U \to Y$, the first component of a section
-of $[w,p_Y]:U \oplus P_Y \to Y$ represents its inverse.
+@Subsection Inverse rotation
+Let $\eta:1\to\Sigma\Omega$ and $\varepsilon:\Omega\Sigma\to 1$
+be the unit and counit of the shift adjunction. Put
+$d=-\varepsilon_X\,\Omega(q_f)$. The rightmost object is
+$\Sigma\Omega C(f)$, so the last arrow uses the unit.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+\Omega C(f) & \stackrel{d}{\longrightarrow} & X & \stackrel{j_d}{\longrightarrow} & C(d) & \stackrel{q_d}{\longrightarrow} & \Sigma\Omega C(f)\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle \theta}}\big\downarrow{\scriptstyle \theta} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+\Omega C(f) & \stackrel{d}{\longrightarrow} & X & \stackrel{f}{\longrightarrow} & Y & \stackrel{\eta_{C(f)}j_f}{\longrightarrow} & \Sigma\Omega C(f)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The standard triangle of d maps to the inverse rotation by θ from C(d) to Y. The last map of the lower row is the unit at C(f) after j_f.</Alt>
+Write $p_{C(f)}=m_f a+j_f b$ and let $k$ be its kernel embedding.
+The representative $d$ chosen by the adjunction satisfies $[bk]=[fd]$.
+Extend $k$ across $i_{\Omega C(f)}$ to $K$ and extend the stably
+zero difference $fd-bk$ across the same inflation to $D$.
+Then $(bK+D)i_{\Omega C(f)}=fd$. The pushout defining $C(d)$ gives
+$\theta$ with $\theta m_d=bK+D$ and $\theta j_d=f$.
+The first component of a section of $[\theta,p_Y]$ represents
+the inverse of $\theta$ in the quotient.
 
-For $f:X \to Y$, $g:Y \to Z$ and $h:X \to Z$ with $[h]=[g f]$,
-choose $D:I_X \to Z$ satisfying $D i_X=g f-h$. Define
-$u:C(f) \to C(h)$ by $u j_f=j_h g$ and $u m_f=m_h+j_h D$.
-Comparing $i_Y$ with $i_{C(f)} j_f$ gives inverse stable isomorphisms
-between $C(g)$ and $C(u)$. The resulting triangle is
-$C(f) \to C(h) \to C(g) \to \Sigma C(f)$ with last map
-$(\Sigma j_f) q_g$.
+@Subsection Completing a morphism of triangles (TR3)
+Suppose $[vf]=[f'u]$. The first square below is given. The problem
+is to construct $w$ making the remaining squares commute.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+X & \stackrel{f}{\longrightarrow} & Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X\\
+{\scriptstyle u}\big\downarrow\phantom{{\scriptstyle u}} && \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v} && \phantom{{\scriptstyle w}}\big\downarrow{\scriptstyle w} && \phantom{{\scriptstyle \Sigma u}}\big\downarrow{\scriptstyle \Sigma u}\\
+X' & \stackrel{f'}{\longrightarrow} & Y' & \stackrel{j_{f'}}{\longrightarrow} & C(f') & \stackrel{q_{f'}}{\longrightarrow} & \Sigma X'
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The standard triangles of f and f′ are connected by u, v, the cone map w and Σu.</Alt>
+Choose $U:I_X\to I_{X'}$ with $Ui_X=i_{X'}u$.
+Since $vf-f'u$ factors through a projective-injective object,
+it extends to $D:I_X\to Y'$ along $i_X$. Define
+$$w j_f=j_{f'}v,\qquad w m_f=m_{f'}U+j_{f'}D.$$
+These maps agree on $X$ in the ambient category. The correction term
+disappears after composition with $q_{f'}$, giving the last square.
+Use <C>MorphismBetweenStandardConeObjects</C> for this construction.
 
-Use <C>compute_witnesses := true</C> with <C>Rotation</C>,
-<C>InverseRotation</C> or <C>ExactTriangleByOctahedralAxiom</C>.
-The two comparison morphisms are available via
-<C>WitnessIsomorphismIntoStandardExactTriangle</C> and
-<C>WitnessIsomorphismFromStandardExactTriangle</C>.
+@Subsection The octahedron (TR4)
+For $f:X\to Y$, $g:Y\to Z$ and $h:X\to Z$ with $[h]=[gf]$, arrange
+the standard triangles of $f,h,g$ in that order. The two bands below
+are morphisms of triangles. Reading down the third column gives the
+first two arrows of the fourth triangle.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+X & \stackrel{f}{\longrightarrow} & Y & \stackrel{j_f}{\longrightarrow} & C(f) & \stackrel{q_f}{\longrightarrow} & \Sigma X\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle g}}\big\downarrow{\scriptstyle g} && \phantom{{\scriptstyle u}}\big\downarrow{\scriptstyle u} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+X & \stackrel{h}{\longrightarrow} & Z & \stackrel{j_h}{\longrightarrow} & C(h) & \stackrel{q_h}{\longrightarrow} & \Sigma X\\
+{\scriptstyle f}\big\downarrow\phantom{{\scriptstyle f}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle v}}\big\downarrow{\scriptstyle v} && \phantom{{\scriptstyle \Sigma f}}\big\downarrow{\scriptstyle \Sigma f}\\
+Y & \stackrel{g}{\longrightarrow} & Z & \stackrel{j_g}{\longrightarrow} & C(g) & \stackrel{q_g}{\longrightarrow} & \Sigma Y
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The three rows are the triangles of f, h and g. The first comparison has components 1, g, u, 1. The second has components f, 1, v, Σf.</Alt>
+The proof in the thesis takes $h=gf$ after choosing representatives.
+The implementation also accepts a specified $h$ with only stable
+equality. Choose $D:I_X\to Z$ with $Di_X=gf-h$. For the first band
+use the identity on $I_X$ in TR3. This gives
+$$u j_f=j_h g,\qquad u m_f=m_h+j_h D.$$
+The first equation makes the square with $j_f,g,u,j_h$ commute
+already in the ambient category. The second ensures it is a pushout.
+Indeed, for maps $a:C(f)\to W$ and $b:Z\to W$ satisfying $a j_f=bg$,
+the unique map out of $C(h)$ is specified on its legs by
+$m_h\mapsto a m_f-bD$ and $j_h\mapsto b$.
+
+For the second band put $J=i_{C(f)}$ and extend $i_Y$ across $Jj_f$
+to $\mu:I_{C(f)}\to I_Y$. Then $\mu Jj_f=i_Y$. Set
+$$v j_h=j_g,\qquad v m_h=m_g\mu Jm_f-j_gD.$$
+The same $D$ must be used in both bands. The implementation recovers
+it from $j_hD=u m_f-m_h$ since $j_h$ is monic. Substituting gives
+$vu=m_g\mu J$, so $[vu]=0$. Also $\mu Jm_f$ extends $i_Y f$,
+which gives $[q_g v]=[(\Sigma f)q_h]$.
+
+@Subsection Why the fourth triangle is exact
+The connecting map is $w=(\Sigma j_f)q_g$. To prove exactness, compare
+the fourth triangle with the standard triangle of $u$.
+<Alt Not="HTML noMathJax">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+C(f) & \stackrel{u}{\longrightarrow} & C(h) & \stackrel{v}{\longrightarrow} & C(g) & \stackrel{w}{\longrightarrow} & \Sigma C(f)\\
+{\scriptstyle 1}\big\downarrow\phantom{{\scriptstyle 1}} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1} && \phantom{{\scriptstyle \alpha}}\big\downarrow{\scriptstyle \alpha} && \phantom{{\scriptstyle 1}}\big\downarrow{\scriptstyle 1}\\
+C(f) & \stackrel{u}{\longrightarrow} & C(h) & \stackrel{j_u}{\longrightarrow} & C(u) & \stackrel{q_u}{\longrightarrow} & \Sigma C(f)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax">The fourth triangle maps to the standard triangle of u by α from C(g) to C(u), with identities elsewhere. Its connecting map w is Σ(j_f) after q_g.</Alt>
+Choose $\lambda:I_Y\to I_{C(f)}$ with $\lambda i_Y=Jj_f$.
+The two pushouts give the following comparison maps.
+<Display><![CDATA[
+\begin{array}{lll}
+\alpha:C(g)\to C(u), & \alpha m_g=m_u\lambda, & \alpha j_g=j_u j_h,\\
+\beta:C(u)\to C(g), & \beta m_u=m_g\mu, & \beta j_u=v .
+\end{array}
+]]></Display>
+The two choices of inflation of $Y$, namely $i_Y$ and $Jj_f$,
+give stably isomorphic pushouts along $g$ by Schanuel's lemma
+(Lemma 5.26). The first pushout is $C(g)$. The second is $C(u)$
+by composing the pushout defining $C(u)$ with the pushout square
+for $u$ above. Thus $[\alpha]$ and $[\beta]$ are mutually inverse.
+The last square reads $[q_u\alpha]=[(\Sigma j_f)q_g]$.
+There is no rotation sign on this connecting map.
+
+@Subsection Inspecting the witnesses in GAP
+For composable stable morphisms <C>f</C>, <C>g</C> and a representative
+<C>h</C> of their composite, request the comparison maps as follows.
+@BeginLog
+rot := Rotation( StandardExactTriangle( f ) : compute_witnesses := true );;
+invrot := InverseRotation( StandardExactTriangle( f )
+                           : compute_witnesses := true );;
+oct := ExactTriangleByOctahedralAxiom( f, g, h
+                                       : compute_witnesses := true );;
+into := WitnessIsomorphismIntoStandardExactTriangle( oct );;
+back := WitnessIsomorphismFromStandardExactTriangle( oct );;
+Assert( 0, IsWellDefined( into ) and IsWellDefined( back ) );
+@EndLog
+The third components <C>into[2]</C> and <C>back[2]</C> are the two
+comparisons in the last diagram. The following example over
+$\mathbf Q[x]/(x^3)$ checks all squares, both inverse identities and
+the signs. It uses both an ambient composite and the zero representative
+of the same stable class.
+See <F>tst/TriangleWitnesses.tst</F> for additional checks.
 
 @Chapter Exact and Frobenius categories
 @Section What makes an exact structure computable?
@@ -795,6 +1087,10 @@ triangle. The example checks the two transported triangles explicitly.
 @Section Triangles over a truncated polynomial ring
 @InsertChunk TriangleCategory
 @InsertChunk ShiftOfInclusion
+@InsertChunk TriangleFromConflation
+@InsertChunk CheckConnectingSign
+@InsertChunk RecoverConflation
+@InsertChunk TriangleEndomorphism
 @InsertChunk OctahedralInputs
 @InsertChunk OctahedralComparisons
 @InsertChunk PeriodicDimensions

@@ -33,6 +33,55 @@ IsCongruentForMorphisms( s / S, ShiftOfMorphism( inc / S ) );
 #! @EndExample
 #! @EndChunk
 
+#! @BeginChunk TriangleFromConflation
+#! @BeginExample
+i := inc;;
+p := ExactCokernelProjection( i );;
+IsConflationPair( i, p );
+#! true
+T := ExactTriangleFromConflation( S, i, p );;
+IsCongruentForMorphisms( T^2, ConnectingMorphismOfConflation( S, i, p ) );
+#! true
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk CheckConnectingSign
+#! @BeginExample
+a := InflationIntoSomeExactInjectiveObject( Source( i ) );;
+u := ExactInjectiveColift( i, a );;
+r := ExactCokernelProjection( a );;
+delta := ColiftAlongDeflation( p, PreCompose( u, r ) ) / S;;
+[ IsCongruentForMorphisms( T^2, -delta ),
+  IsCongruentForMorphisms( T^2, delta ) ];
+#! [ true, false ]
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk RecoverConflation
+#! @BeginExample
+D := ConflationFromExactTriangle( T );;
+IsConflationPair( D.inflation, D.deflation );
+#! true
+IsCongruentForMorphisms( PreCompose( D.fromOriginal, D.toOriginal ),
+    IdentityMorphism( T ) );
+#! true
+IsCongruentForMorphisms( PreCompose( D.toOriginal, D.fromOriginal ),
+    IdentityMorphism( D.triangle ) );
+#! true
+#! @EndExample
+#! @EndChunk
+
+#! @BeginChunk TriangleEndomorphism
+#! @BeginExample
+a := -IdentityMorphism( Source( i ) );;
+b := -IdentityMorphism( Target( i ) );;
+c := -IdentityMorphism( Target( p ) );;
+m := MorphismOfExactTrianglesFromMorphismOfConflations( T, a, b, c, T );;
+IsWellDefined( m );
+#! true
+#! @EndExample
+#! @EndChunk
+
 #! @BeginChunk OctahedralInputs
 #! @BeginExample
 f := BasisOfExternalHom( OmegaM, Ms )[1];;

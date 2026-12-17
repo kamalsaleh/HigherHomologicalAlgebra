@@ -149,6 +149,15 @@ true
 gap> Assert( 0, eq( PreCompose( u, q ),
 >     PreCompose( UnderlyingCell( MorphismFromStandardConeObject( g / S ) ), sigma ) ) );;
 
+# Recover a degreewise split conflation and its triangle.
+gap> tri := ConflationFromExactTriangle( StandardExactTriangle( g / S ) );;
+gap> IsConflationPair( tri.inflation, tri.deflation );
+true
+gap> IsWellDefined( tri.toOriginal ) and IsWellDefined( tri.fromOriginal );
+true
+gap> eq( PreCompose( tri.toOriginal, tri.fromOriginal ), IdentityMorphism( tri.triangle ) );
+true
+
 # Compare CAP's transported triangles with the standard ones.
 gap> tri := ExtendFunctorToCategoryOfTriangles( F )( StandardExactTriangle( g / S ) );;
 gap> eq( tri^0, g / K );

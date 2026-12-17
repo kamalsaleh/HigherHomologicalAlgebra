@@ -68,3 +68,49 @@ DeclareOperation( "StableHomRelation", [ IsStableCategoryObject, IsStableCategor
 #! Hom object. Its kernel is the image of <C>StableHomRelation( X, Y )</C>.
 #! @Arguments X, Y
 DeclareOperation( "StableHomProjection", [ IsStableCategoryObject, IsStableCategoryObject ] );
+
+#! @Section Conflations and exact triangles
+#! @Description
+#! Let $S$ be the stable category of a Frobenius exact category and
+#! $X\stackrel{i}{\longrightarrow}Y\stackrel{p}{\longrightarrow}Z$ a conflation in its ambient category.
+#! Choose $a:X\to I_X$ with cokernel $r:I_X\to\Sigma X$ as in the
+#! suspension construction. Extend $a$ to $u:Y\to I_X$ with $ui=a$.
+#! Return $[d]$ where $dp=-ru$. For any $s:W\to Z$, $[d][s]=0$
+#! exactly when $s$ lifts through $p$. In particular $[d]=0$ exactly
+#! when the conflation splits.
+#! <P/>
+#! To see the sign, let $k:I_X\to C(i)$ and $j:Y\to C(i)$ be the
+#! pushout maps. Since $ka=ji$, the difference $j-ku$ kills $i$ and
+#! defines $h:Z\to C(i)$ with $hp=j-ku$. The standard triangle uses
+#! $j$ and the map $q$ with $qk=r$ and $qj=0$. Hence $d=qh$ satisfies
+#! $dp=q(j-ku)=-ru$. The map induced directly on cokernels is $-d$.
+#! @Arguments S, i, p
+DeclareOperation( "ConnectingMorphismOfConflation", [ IsStableCategory, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
+
+#! @Description
+#! Return the triangle with arrows given by the classes of $i,p,d$ above.
+#! The comparison to the standard triangle is $(1,1,[h])$ as above.
+#! The inverse is induced by zero on $I_X$ and $p$ on $Y$.
+#! Both witnesses are stored, so no triangle recognition solver is needed.
+#! @Arguments S, i, p
+DeclareOperation( "ExactTriangleFromConflation", [ IsStableCategory, IsCapCategoryMorphism, IsCapCategoryMorphism ] );
+
+#! @Description
+#! Given two triangles obtained from conflations and three ambient maps
+#! between their terms, check the two ambient squares and return the
+#! induced morphism of triangles in the stable category.
+#! @Arguments T, a, b, c, U
+DeclareOperation( "MorphismOfExactTrianglesFromMorphismOfConflations",
+    [ IsCategoryOfExactTrianglesObject, IsCapCategoryMorphism, IsCapCategoryMorphism, IsCapCategoryMorphism, IsCategoryOfExactTrianglesObject ] );
+
+#! @Description
+#! For an exact triangle $T$ in the stable category with first arrow
+#! represented by $f:X\to Y$, return a record with fields <C>inflation</C>,
+#! <C>deflation</C>, <C>triangle</C>, <C>toOriginal</C>, <C>fromOriginal</C>.
+#! The conflation has arrows $(-a,f)^t:X\to I_X\oplus Y$ and
+#! $(k,j):I_X\oplus Y\to C_f$. The last two fields identify its triangle
+#! with $T$ in both directions. The middle summand $I_X$ vanishes stably.
+#! Requires a comparison with the standard triangle, supplied or computable.
+#! Return <K>fail</K> for a candidate that fails the well-definedness test.
+#! @Arguments T
+DeclareOperation( "ConflationFromExactTriangle", [ IsCategoryOfExactTrianglesObject ] );
