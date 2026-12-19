@@ -290,3 +290,31 @@ AddDerivationToCAP( InverseShiftExpandingIsomorphismWithGivenObjects,
 ##
 
 
+
+##
+AddDerivationToCAP( AuslanderReitenTranslateOrFail,
+    "Take the first term of the Auslander-Reiten triangle ending in the given object",
+    [ [ AuslanderReitenTriangleEndingInOrFail, 1 ] ],
+  function ( cat, X )
+    local triangle;
+
+    triangle := AuslanderReitenTriangleEndingInOrFail( cat, X );
+    if triangle = fail then
+        return fail;
+    fi;
+    return Source( triangle[1] );
+end : CategoryFilter := IsTriangulatedCategory );
+
+##
+AddDerivationToCAP( InverseAuslanderReitenTranslateOrFail,
+    "Take the last term of the Auslander-Reiten triangle starting in the given object",
+    [ [ AuslanderReitenTriangleStartingInOrFail, 1 ] ],
+  function ( cat, X )
+    local triangle;
+
+    triangle := AuslanderReitenTriangleStartingInOrFail( cat, X );
+    if triangle = fail then
+        return fail;
+    fi;
+    return Range( triangle[3] );
+end : CategoryFilter := IsTriangulatedCategory );
