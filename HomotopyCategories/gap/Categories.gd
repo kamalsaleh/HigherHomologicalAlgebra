@@ -15,3 +15,7 @@ DeclareAttribute( "HomotopyCategoryByCochains", IsCapCategory );
 DeclareAttribute( "HomotopyCategoryByChains", IsCapCategory );
 
 DeclareAttribute( "DefiningCategory", IsHomotopyCategory );
+
+#! @Chapter Homotopy categories
+#! @Section Splitting idempotents in bounded complexes
+#! @InsertChunk HomotopyKrullSchmidt
