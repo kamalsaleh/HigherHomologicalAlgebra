@@ -28,6 +28,13 @@ gap> IsCongruentForMorphisms( S, PreCompose( split.projection, split.inclusion )
 >         IdentityMorphism( split.summand ) );
 true
 gap> d := KrullSchmidtDecomposition( Source( w ) );;
+gap> HasKrullSchmidtDecompositionFromAmbientCategory( Source( w ) );
+false
+gap> [ Length( d.summands ), VerifyPrimitiveIdempotents( Source( w ), d.idempotents ) ];
+[ 2, true ]
+
+# Request the ambient route explicitly even though stable coordinates exist.
+gap> d := KrullSchmidtDecompositionFromAmbientCategory( Source( w ) );;
 gap> [ Length( d.summands ), VerifyPrimitiveIdempotents( Source( w ), d.idempotents ) ];
 [ 2, true ]
 gap> IndecomposableSummands( P / S );
