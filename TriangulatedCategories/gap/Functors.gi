@@ -423,11 +423,61 @@ end );
 
 ##
 InstallMethod( AuslanderReitenTranslationFunctor, [ IsCapCategory ],
-  C -> PreCompose( RightSerreFunctor( C ), InverseShiftFunctor( C ) ) );
+  function ( C )
+    local T, S, O, F, c, nat;
+
+    T := ShiftFunctor( C );
+    S := RightSerreFunctor( C );
+    O := InverseShiftFunctor( C );
+    F := PreCompose( S, O );
+    if not ( CanCompute( C, "RightSerreShiftComparisonWithGivenObjects" ) and
+             CanCompute( C, "UnitOfShiftAdjunctionWithGivenObject" ) and
+             CanCompute( C, "CounitOfShiftAdjunctionWithGivenObject" ) ) then
+        return F;
+    fi;
+
+    c := RightSerreShiftComparison( C );
+    nat := NaturalTransformation( "F Sigma -> Sigma F", PreCompose( F, T ), PreCompose( T, F ) );
+    # Suspension and inverse suspension carry the negative identity comparison.
+    AddNaturalTransformationFunction( nat, function ( s, X, t )
+        local SX;
+        SX := ApplyFunctor( S, X );
+        # Omega S Sigma X -> Omega Sigma S X -> S X -> Sigma Omega S X
+        return -PreCompose( ApplyFunctor( O, c( X ) ),
+            PreCompose( CounitOfShiftAdjunction( C )( SX ), UnitOfShiftAdjunction( C )( SX ) ) );
+    end );
+    SetCommutativityNaturalTransformationWithShiftFunctor( F, nat );
+    return F;
+end );
 
 ##
 InstallMethod( InverseAuslanderReitenTranslationFunctor, [ IsCapCategory ],
-  C -> PreCompose( ShiftFunctor( C ), LeftSerreFunctor( C ) ) );
+  function ( C )
+    local T, L, F, c, nat;
+
+    T := ShiftFunctor( C );
+    L := LeftSerreFunctor( C );
+    F := PreCompose( T, L );
+    if not ( CanCompute( C, "LeftSerreInverseShiftComparisonWithGivenObjects" ) and
+             CanCompute( C, "UnitOfShiftAdjunctionWithGivenObject" ) and
+             CanCompute( C, "CounitOfShiftAdjunctionWithGivenObject" ) ) then
+        return F;
+    fi;
+
+    c := LeftSerreInverseShiftComparison( C );
+    nat := NaturalTransformation( "F Sigma -> Sigma F", PreCompose( F, T ), PreCompose( T, F ) );
+    # Suspension and inverse suspension carry the negative identity comparison.
+    AddNaturalTransformationFunction( nat, function ( s, X, t )
+        local Y;
+        Y := ApplyFunctor( T, X );
+        # L Sigma Y -> Sigma Omega L Sigma Y -> Sigma L Omega Sigma Y -> Sigma L Y
+        return -PreCompose( UnitOfShiftAdjunction( C )( ApplyFunctor( L, ApplyFunctor( T, Y ) ) ),
+            ApplyFunctor( T, PreCompose( c( ApplyFunctor( T, Y ) ),
+                ApplyFunctor( L, CounitOfShiftAdjunction( C )( Y ) ) ) ) );
+    end );
+    SetCommutativityNaturalTransformationWithShiftFunctor( F, nat );
+    return F;
+end );
 
 ##
 InstallMethod( UnitOfAuslanderReitenAdjunction, [ IsCapCategory ],
