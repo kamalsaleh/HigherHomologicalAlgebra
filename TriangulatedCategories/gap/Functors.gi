@@ -273,6 +273,16 @@ end );
 
 
 ##
+BindGlobal( "TRIANGULATED_CATEGORIES_RIGHT_SERRE_SHIFT", function ( C, F )
+    local nat;
+
+    nat := NaturalTransformation( "S Sigma -> Sigma S",
+        PreCompose( ShiftFunctor( C ), F ), PreCompose( F, ShiftFunctor( C ) ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> RightSerreShiftComparisonWithGivenObjects( C, s, X, t ) );
+    return nat;
+end );
+
+##
 InstallMethod( RightSerreFunctor, [ IsCapCategory ],
   function ( C )
     local F;
@@ -283,6 +293,10 @@ InstallMethod( RightSerreFunctor, [ IsCapCategory ],
     F := CapFunctor( "Right Serre functor", C, C );
     AddObjectFunction( F, RightSerreObject );
     AddMorphismFunction( F, RightSerreMorphismWithGivenObjects );
+    if HasIsTriangulatedCategory( C ) and IsTriangulatedCategory( C ) and CanCompute( C, "RightSerreShiftComparisonWithGivenObjects" ) then
+        SetCommutativityNaturalTransformationWithShiftFunctor( F,
+            TRIANGULATED_CATEGORIES_RIGHT_SERRE_SHIFT( C, F ) );
+    fi;
     return F;
 end );
 
@@ -359,15 +373,10 @@ end );
 ##
 InstallMethod( RightSerreShiftComparison, [ IsCapCategory ],
   function ( C )
-    local nat;
-
     if not CanCompute( C, "RightSerreShiftComparisonWithGivenObjects" ) then
         Error( "RightSerreShiftComparison is not computable" );
     fi;
-    nat := NaturalTransformation( "S Sigma -> Sigma S",
-        PreCompose( ShiftFunctor( C ), RightSerreFunctor( C ) ), PreCompose( RightSerreFunctor( C ), ShiftFunctor( C ) ) );
-    AddNaturalTransformationFunction( nat, { s, X, t } -> RightSerreShiftComparisonWithGivenObjects( C, s, X, t ) );
-    return nat;
+    return CommutativityNaturalTransformationWithShiftFunctor( RightSerreFunctor( C ) );
 end );
 
 ##
