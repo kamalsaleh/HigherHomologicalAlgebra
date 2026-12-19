@@ -82,7 +82,9 @@ Dependencies := rec(
   ExternalConditions := [ ],
 ),
 
-Extensions := [ rec( needed := [ [ "ComplexesCategories", ">= 2026.07-01" ] ],
+Extensions := [ rec( needed := [ [ "FpLinearCategories", ">= 2026.12-07" ] ],
+                     filename := "gap/KrullSchmidt.gi" ),
+                rec( needed := [ [ "ComplexesCategories", ">= 2026.07-01" ] ],
                      filename := "gap/DegreewiseSplit.gi" ),
                 rec( needed := [ [ "HomotopyCategories", ">= 2026.07-01" ] ],
                      filename := "gap/StableHomotopyEquivalence.gi" ),
