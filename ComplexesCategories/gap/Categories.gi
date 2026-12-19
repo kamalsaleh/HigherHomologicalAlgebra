@@ -50,6 +50,28 @@ BindGlobal( "INTEGERS_CAT_MORS",
   AsZFunction( i -> MorphismConstructor( INTEGERS_CAT, INTEGERS_CAT_OBJS[i+1], true, INTEGERS_CAT_OBJS[i] ) )
 );
 
+# CAP checks idempotency before invoking a splitting. A proof supplied
+# for a lazy family must not trigger enumeration of an infinite interval.
+BindGlobal( "COMPLEXES_INSTALL_IDEMPOTENCY_TEST", function ( C )
+    if CanCompute( UnderlyingCategory( C ), "IsIdempotent" ) then
+        AddIsIdempotent( C, function ( cat, e )
+            local X, lo, hi;
+            if HasIsIdempotent( e ) then
+                return IsIdempotent( e );
+            fi;
+            X := Source( e );
+            lo := LowerBound( X );
+            hi := UpperBound( X );
+            if lo > hi then
+                return true;
+            elif not IsInt( lo ) or not IsInt( hi ) then
+                Error( "idempotency on an unbounded complex requires a certificate" );
+            fi;
+            return ForAll( [ lo .. hi ], j -> IsIdempotent( UnderlyingCategory( cat ), e[j] ) );
+        end );
+    fi;
+end );
+
 ##
 InstallMethod( ComplexesCategoryByCochains,
         "for a CAP category",
@@ -177,6 +199,7 @@ InstallMethod( ComplexesCategoryByCochains,
     coch_cat!.is_computable := true;
     
     SetUnderlyingCategory( coch_cat, cat );
+    COMPLEXES_INSTALL_IDEMPOTENCY_TEST( coch_cat );
     if HasIsIdempotentCompleteCategory( cat ) and IsIdempotentCompleteCategory( cat ) then
         SetIsIdempotentCompleteCategory( coch_cat, true );
     fi;
@@ -535,6 +558,7 @@ InstallMethod( ComplexesCategoryByChains,
                    only_primitive_operations := true ) : FinalizeCategory := false, overhead := CAP_NAMED_ARGUMENTS.overhead );
     
     SetUnderlyingCategory( ch_cat, cat );
+    COMPLEXES_INSTALL_IDEMPOTENCY_TEST( ch_cat );
     if HasIsIdempotentCompleteCategory( cat ) and IsIdempotentCompleteCategory( cat ) then
         SetIsIdempotentCompleteCategory( ch_cat, true );
     fi;

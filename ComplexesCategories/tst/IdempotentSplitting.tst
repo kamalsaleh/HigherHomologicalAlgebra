@@ -25,4 +25,20 @@ gap> check := function( C )
 gap> check( ComplexesCategoryByCochains( D ) );
 gap> check( ComplexesCategoryByChains( D ) );
 
+# A degreewise splitting needs no finite support interval.
+gap> C := ComplexesCategoryByCochains( D );;
+gap> a := AsAdditiveClosureObject( A.u );;
+gap> b := DirectSum( D, [ a, a ] );;
+gap> q := PreCompose( ProjectionInFactorOfDirectSum( D, [ a, a ], 1 ),
+>     InjectionOfCofactorOfDirectSum( D, [ a, a ], 1 ) );;
+gap> X := CreateComplex( C, j -> b, j -> ZeroMorphism( D, b, b ), -infinity, infinity );;
+gap> e := CreateComplexMorphism( C, X, j -> q, X );;
+
+# The constant map is idempotent in every degree. Equality of arbitrary
+# unbounded maps is not decidable by enumerating their components.
+gap> SetIsIdempotent( e, IsIdempotent( q ) );
+gap> s := IdempotentSplitting( C, e );;
+gap> ForAll( [ -100, 0, 100 ], j -> IsOne( PreCompose( s[1][j], s[2][j] ) ) and
+>     PreCompose( s[2][j], s[1][j] ) = q );
+true
 gap> STOP_TEST( "IdempotentSplitting.tst", 1 );
