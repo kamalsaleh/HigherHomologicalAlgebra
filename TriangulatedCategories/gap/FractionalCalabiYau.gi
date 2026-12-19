@@ -98,3 +98,33 @@ end );
 InstallMethod( NaturalIsomorphismOnAdditiveGeneratorOrFail,
     [ IsCapFunctor, IsCapFunctor, IsCapCategoryObject ],
     { F, G, A } -> TRIANGULATED_CATEGORIES_NATURAL_ISO( F, G, A, h -> [ ] ) );
+
+BindGlobal( "TRIANGULATED_CATEGORIES_SERRE_POWERS", function ( A, p, q )
+    local C, power, T;
+    C := CapCategory( A );
+    power := function ( F, n )
+        local H, i;
+        if n = 0 then
+            return IdentityFunctor( C );
+        fi;
+        H := F;
+        for i in [ 2 .. n ] do
+            H := PreCompose( H, F );
+        od;
+        return H;
+    end;
+    if q < 0 then
+        T := InverseShiftFunctor( C );
+    else
+        T := ShiftFunctor( C );
+    fi;
+    return [ power( RightSerreFunctor( C ), p ), power( T, AbsInt( q ) ) ];
+end );
+
+##
+InstallMethod( SerrePowerIsomorphismOrFail, [ IsCapCategoryObject, IsPosInt, IsInt ],
+  function ( A, p, q )
+    local powers;
+    powers := TRIANGULATED_CATEGORIES_SERRE_POWERS( A, p, q );
+    return NaturalIsomorphismOnAdditiveGeneratorOrFail( powers[1], powers[2], A );
+end );

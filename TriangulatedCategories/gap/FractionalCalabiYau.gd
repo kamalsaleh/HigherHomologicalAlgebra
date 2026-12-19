@@ -13,3 +13,13 @@
 #! @Returns a pair of natural transformations or fail
 DeclareOperation( "NaturalIsomorphismOnAdditiveGeneratorOrFail",
     [ IsCapFunctor, IsCapFunctor, IsCapCategoryObject ] );
+
+#! @Description
+#! For positive p and integer q, compare the p-th power of the right Serre
+#! functor with the q-th power of suspension on add(A). Supply an additive
+#! generator A of the Hom-finite triangulated category. This checks linear
+#! naturality only. The first transformation goes from the Serre power
+#! to the shift power and the second is its inverse.
+#! @Arguments A, p, q
+#! @Returns a pair of natural transformations or fail
+DeclareOperation( "SerrePowerIsomorphismOrFail", [ IsCapCategoryObject, IsPosInt, IsInt ] );
