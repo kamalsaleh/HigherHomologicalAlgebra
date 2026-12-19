@@ -1,6 +1,25 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # Work in HomotopyCategories, which already depends on both packages.
+if IsBoundGlobal( "CanSplitIdempotents" ) then
+
+# The degreewise algorithm below needs a finite interval and splittings
+# on every term. Do not promise this for arbitrary unbounded complexes.
+InstallMethod( CanSplitIdempotents, [ IsComplexesCategory, IsChainOrCochainComplex ],
+  function ( C, X )
+    local lo, hi;
+
+    if CanSplitIdempotents( C ) then
+        return true;
+    fi;
+    lo := LowerBound( X );
+    hi := UpperBound( X );
+    return IsInt( lo ) and IsInt( hi ) and lo <= hi and
+        ForAll( [ lo .. hi ], j -> CanSplitIdempotents( CapCategory( X[j] ), X[j] ) );
+end );
+
+fi;
+
 # Restrict each differential to the two consecutive retracts.
 InstallMethod( SplittingOfIdempotent, [ IsComplexesCategory, IsChainOrCochainMorphism ],
   function ( C, e )
