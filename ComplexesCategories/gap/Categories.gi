@@ -177,6 +177,9 @@ InstallMethod( ComplexesCategoryByCochains,
     coch_cat!.is_computable := true;
     
     SetUnderlyingCategory( coch_cat, cat );
+    if HasIsIdempotentCompleteCategory( cat ) and IsIdempotentCompleteCategory( cat ) then
+        SetIsIdempotentCompleteCategory( coch_cat, true );
+    fi;
     
     ADD_FUNCTIONS_OF_EQUALITIES_TO_COCHAIN_COMPLEX_CATEGORY( coch_cat );
     ADD_FUNCTIONS_OF_LINEARITY_TO_COCHAIN_COMPLEX_CATEGORY( coch_cat );
@@ -532,6 +535,9 @@ InstallMethod( ComplexesCategoryByChains,
                    only_primitive_operations := true ) : FinalizeCategory := false, overhead := CAP_NAMED_ARGUMENTS.overhead );
     
     SetUnderlyingCategory( ch_cat, cat );
+    if HasIsIdempotentCompleteCategory( cat ) and IsIdempotentCompleteCategory( cat ) then
+        SetIsIdempotentCompleteCategory( ch_cat, true );
+    fi;
      
     ## random methods by lists
     ##
@@ -568,3 +574,28 @@ InstallMethod( ComplexesCategoryByChains,
     
 end ) );
 
+
+# A strict projector commutes with the differential. Restrict it to the
+# retract in each degree, sharing the same splittings across all three maps.
+AddDerivationToCAP( IdempotentSplitting,
+    "Split a strict projector degreewise and restrict the differential",
+    [ [ IdempotentSplitting, 2, UnderlyingCategory ], [ PreCompose, 4, UnderlyingCategory ] ],
+  function ( cat, e )
+    local base, X, step, parts, Y;
+
+    base := UnderlyingCategory( cat );
+    X := Source( e );
+    if IsComplexesCategoryByCochains( cat ) then
+        step := 1;
+    else
+        step := -1;
+    fi;
+
+    parts := AsZFunction( j -> IdempotentSplitting( base, e[j] ) );
+    Y := CreateComplex( cat, j -> Source( parts[j][1] ),
+        j -> PreCompose( base, parts[j][1], PreCompose( base, X^j, parts[j+step][2] ) ),
+        LowerBound( X ), UpperBound( X ) );
+    return [ CreateComplexMorphism( cat, Y, j -> parts[j][1], X ),
+             CreateComplexMorphism( cat, X, j -> parts[j][2], Y ) ];
+end : CategoryFilter := IsComplexesCategory,
+      CategoryGetters := rec( base := UnderlyingCategory ) );
