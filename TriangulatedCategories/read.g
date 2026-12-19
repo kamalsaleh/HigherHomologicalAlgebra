@@ -8,3 +8,4 @@ ReadPackage( "TriangulatedCategories", "gap/MethodRecordInstallations.autogen.gi
 ReadPackage( "TriangulatedCategories", "gap/DerivedMethods.gi");
 ReadPackage( "TriangulatedCategories", "gap/CategoryOfTriangles.gi");
 ReadPackage( "TriangulatedCategories", "gap/Functors.gi");
+ReadPackage( "TriangulatedCategories", "gap/FractionalCalabiYau.gi" );

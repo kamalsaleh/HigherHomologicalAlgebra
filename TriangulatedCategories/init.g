@@ -8,3 +8,4 @@ ReadPackage( "TriangulatedCategories", "gap/MethodRecord.gd");
 ReadPackage( "TriangulatedCategories", "gap/MethodRecordDeclarations.autogen.gd");
 ReadPackage( "TriangulatedCategories", "gap/CategoryOfTriangles.gd");
 ReadPackage( "TriangulatedCategories", "gap/Functors.gd");
+ReadPackage( "TriangulatedCategories", "gap/FractionalCalabiYau.gd" );
