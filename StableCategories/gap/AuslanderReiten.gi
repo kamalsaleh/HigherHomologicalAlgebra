@@ -32,6 +32,7 @@ BindGlobal( "STABLE_CATEGORIES_ADD_AR_TRIANGLES", function ( S, C, i, p, E )
     if CanCompute( C, "AlmostSplitSequenceEndingInOrFail" ) then
         if HasIsHomFiniteLinearCategory( C ) and IsHomFiniteLinearCategory( C ) and
            HasIsCategoryWithRightAlmostSplitMorphisms( C ) and IsCategoryWithRightAlmostSplitMorphisms( C ) then
+            SetIsCategoryWithRightAlmostSplitMorphisms( S, true );
             SetIsCategoryWithRightSerreDuality( S, true );
         fi;
         AddAuslanderReitenTriangleEndingInOrFail( S, function ( cat, X )
@@ -57,6 +58,7 @@ BindGlobal( "STABLE_CATEGORIES_ADD_AR_TRIANGLES", function ( S, C, i, p, E )
     if CanCompute( C, "AlmostSplitSequenceStartingInOrFail" ) then
         if HasIsHomFiniteLinearCategory( C ) and IsHomFiniteLinearCategory( C ) and
            HasIsCategoryWithLeftAlmostSplitMorphisms( C ) and IsCategoryWithLeftAlmostSplitMorphisms( C ) then
+            SetIsCategoryWithLeftAlmostSplitMorphisms( S, true );
             SetIsCategoryWithLeftSerreDuality( S, true );
         fi;
         AddAuslanderReitenTriangleStartingInOrFail( S, function ( cat, X )

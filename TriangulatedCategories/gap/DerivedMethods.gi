@@ -482,3 +482,31 @@ AddDerivationToCAP( LeftSerreMorphismWithGivenObjects,
         LeftSerrePairing( cat, Y, X ), LeftSerrePairing( cat, X, SY ), coefficients );
     return LinearCombinationOfMorphisms( cat, SX, solution, BasisOfExternalHom( cat, SX, SY ), SY );
 end : CategoryFilter := IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( MinimalRightAlmostSplitMorphism,
+    "Take the second arrow of the Auslander-Reiten triangle ending in the given object",
+    [ [ AuslanderReitenTriangleEndingInOrFail, 1 ] ],
+  function ( cat, X )
+    local triangle;
+
+    triangle := AuslanderReitenTriangleEndingInOrFail( cat, X );
+    if triangle = fail then
+        Error( "expected an indecomposable object with an Auslander-Reiten triangle" );
+    fi;
+    return triangle[2];
+end : CategoryFilter := IsTriangulatedCategory and IsCategoryWithRightAlmostSplitMorphisms );
+
+##
+AddDerivationToCAP( MinimalLeftAlmostSplitMorphism,
+    "Take the second arrow of the backward rotation of the starting triangle",
+    [ [ AuslanderReitenTriangleStartingInOrFail, 1 ] ],
+  function ( cat, X )
+    local triangle;
+
+    triangle := AuslanderReitenTriangleStartingInOrFail( cat, X );
+    if triangle = fail then
+        Error( "expected an indecomposable object with an Auslander-Reiten triangle" );
+    fi;
+    return triangle[2];
+end : CategoryFilter := IsTriangulatedCategory and IsCategoryWithLeftAlmostSplitMorphisms );
