@@ -38,3 +38,25 @@ InstallMethod( SplittingOfIdempotent, [ IsComplexesCategory, IsChainOrCochainMor
     p := CreateComplexMorphism( C, X, List( parts, s -> s.projection ), lo, Y );
     return rec( summand := Y, inclusion := i, projection := p );
 end );
+
+# A representative need only be idempotent up to homotopy. First lift
+# its class to a strict projector, then descend the splitting maps.
+if IsBoundGlobal( "StrictifyIdempotent" ) then
+InstallMethod( SplittingOfIdempotent, [ IsHomotopyCategory, IsHomotopyCategoryMorphism ],
+  function ( K, w )
+    local X, s, Y;
+
+    if not IsIdenticalObj( K, CapCategory( w ) ) then
+        Error( "the idempotent must belong to the supplied homotopy category" );
+    fi;
+    X := UnderlyingCell( Source( w ) );
+    if not IsInt( LowerBound( X ) ) or not IsInt( UpperBound( X ) ) then
+        TryNextMethod( );
+    fi;
+    s := SplittingOfIdempotent( StrictifyIdempotent( w ) );
+    Y := ObjectConstructor( K, s.summand );
+    return rec( summand := Y,
+        inclusion := MorphismConstructor( K, Y, s.inclusion, Source( w ) ),
+        projection := MorphismConstructor( K, Source( w ), s.projection, Y ) );
+end );
+fi;
