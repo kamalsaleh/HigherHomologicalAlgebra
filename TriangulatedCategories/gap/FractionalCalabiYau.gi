@@ -128,3 +128,53 @@ InstallMethod( SerrePowerIsomorphismOrFail, [ IsCapCategoryObject, IsPosInt, IsI
     powers := TRIANGULATED_CATEGORIES_SERRE_POWERS( A, p, q );
     return NaturalIsomorphismOnAdditiveGeneratorOrFail( powers[1], powers[2], A );
 end );
+
+# For H^n the commutation is obtained by composing H(c_{n-1}) with
+# c_{H^{n-1} X}. Start at the identity comparison of the zeroth power.
+BindGlobal( "TRIANGULATED_CATEGORIES_POWER_COMPARISON", function ( H, n, c, X )
+    local a, Y, i;
+    a := IdentityMorphism( ShiftOfObject( X ) );
+    Y := X;
+    for i in [ 1 .. n ] do
+        a := PreCompose( ApplyFunctor( H, a ), c( Y ) );
+        Y := ApplyFunctor( H, Y );
+    od;
+    return a;
+end );
+
+##
+InstallMethod( ExactSerrePowerIsomorphismOrFail, [ IsCapCategoryObject, IsPosInt, IsInt ],
+  function ( A, p, q )
+    local C, powers, F, G, T, cF, cG, shifted, extra, pair;
+    C := CapCategory( A );
+    powers := TRIANGULATED_CATEGORIES_SERRE_POWERS( A, p, q );
+    F := powers[1];
+    G := powers[2];
+    T := ShiftFunctor( C );
+    shifted := ApplyFunctor( T, A );
+    if IdentityFactorizationThroughObjectOrFail( shifted, A ) = fail then
+        Error( "the suspension of A must belong to add(A)" );
+    fi;
+    cF := TRIANGULATED_CATEGORIES_POWER_COMPARISON( RightSerreFunctor( C ), p,
+        RightSerreShiftComparison( C ), A );
+    if q < 0 then
+        cG := TRIANGULATED_CATEGORIES_POWER_COMPARISON( InverseShiftFunctor( C ), -q,
+            X -> -PreCompose( CounitOfShiftAdjunction( C )( X ), UnitOfShiftAdjunction( C )( X ) ), A );
+    else
+        cG := IdentityMorphism( ShiftOfObject( ApplyFunctor( G, A ) ) );
+        if q mod 2 = 1 then
+            cG := -cG;
+        fi;
+    fi;
+
+    # Both sides of the square are natural, so equality on A suffices.
+    # Impose this equation during the solve, before choosing a unit.
+    extra := a -> CoefficientsOfMorphism(
+        PreCompose( cF, ApplyFunctor( T, a ) ) -
+        PreCompose( TRIANGULATED_CATEGORIES_EXTEND_COMPONENT( F, G, A, a, shifted ), cG ) );
+    pair := TRIANGULATED_CATEGORIES_NATURAL_ISO( F, G, A, extra );
+    if pair <> fail and not ForAll( extra( pair[1]( A ) ), IsZero ) then
+        Error( "invalid suspension comparison" );
+    fi;
+    return pair;
+end );

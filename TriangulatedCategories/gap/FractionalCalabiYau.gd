@@ -23,3 +23,14 @@ DeclareOperation( "NaturalIsomorphismOnAdditiveGeneratorOrFail",
 #! @Arguments A, p, q
 #! @Returns a pair of natural transformations or fail
 DeclareOperation( "SerrePowerIsomorphismOrFail", [ IsCapCategoryObject, IsPosInt, IsInt ] );
+
+#! @Description
+#! As for SerrePowerIsomorphismOrFail, with the additional equation for
+#! compatibility with suspension. The generator must contain its suspension
+#! in its additive closure. For suspension use the negative identity
+#! comparison, and for the right Serre functor use the signed trace comparison.
+#! Only when add(A) is the entire category does this certify the relation
+#! on the entire category. Existence for (p,q) does not imply minimality.
+#! @Arguments A, p, q
+#! @Returns a pair of natural transformations or fail
+DeclareOperation( "ExactSerrePowerIsomorphismOrFail", [ IsCapCategoryObject, IsPosInt, IsInt ] );
