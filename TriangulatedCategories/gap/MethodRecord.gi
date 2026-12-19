@@ -12,6 +12,22 @@
 
 BindGlobal( "TRIANGULATED_CATEGORIES_METHOD_NAME_RECORD", rec(
 
+AuslanderReitenTriangleEndingInOrFail := rec(
+  filter_list := [ "category", "object" ],
+  return_type := "list_of_morphisms",
+  may_return_fail := true,
+  dual_postprocessor_func_string := "triple -> List( Reversed( triple ), f -> MorphismConstructor( cat, ObjectConstructor( cat, Range( f ) ), f, ObjectConstructor( cat, Source( f ) ) ) )",
+  dual_operation := "AuslanderReitenTriangleStartingInOrFail"
+),
+
+AuslanderReitenTriangleStartingInOrFail := rec(
+  filter_list := [ "category", "object" ],
+  return_type := "list_of_morphisms",
+  may_return_fail := true,
+  dual_postprocessor_func_string := "triple -> List( Reversed( triple ), f -> MorphismConstructor( cat, ObjectConstructor( cat, Range( f ) ), f, ObjectConstructor( cat, Source( f ) ) ) )",
+  dual_operation := "AuslanderReitenTriangleEndingInOrFail"
+),
+
 StandardConeObject := rec(
   filter_list := [ "category", "morphism" ],
   return_type := "object"

@@ -13,6 +13,44 @@
 #! @Description
 #! The arguments are a category $C$ and a function $F$.
 #! This operation adds the given function $F$
+#! to the category for the basic operation `AuslanderReitenTriangleEndingInOrFail`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( arg2 ) \mapsto \mathtt{AuslanderReitenTriangleEndingInOrFail}(arg2)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddAuslanderReitenTriangleEndingInOrFail",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddAuslanderReitenTriangleEndingInOrFail",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `AuslanderReitenTriangleStartingInOrFail`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( arg2 ) \mapsto \mathtt{AuslanderReitenTriangleStartingInOrFail}(arg2)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddAuslanderReitenTriangleStartingInOrFail",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddAuslanderReitenTriangleStartingInOrFail",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
 #! to the category for the basic operation `CounitOfShiftAdjunctionWithGivenObject`.
 #! Optionally, a weight (default: 100) can be specified which should roughly correspond
 #! to the computational complexity of the function (lower weight = less complex = faster execution).

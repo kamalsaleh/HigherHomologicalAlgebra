@@ -276,6 +276,7 @@ BindGlobal( "STABLE_CATEGORIES_FROM_FROBENIUS_DATA", function ( C, i, p, E )
         return StableCategoryMorphism( Z, E.UniversalMorphismFromPushout( d, [ m, PreCompose( v, l ) ] ), W );
     end );
     STABLE_CATEGORIES_ADD_TRIANGLE_WITNESSES( S, i, p, span, E );
+    STABLE_CATEGORIES_ADD_AR_TRIANGLES( S, C, i, p, E );
     Finalize( S );
     return S;
 end );
@@ -311,6 +312,7 @@ InstallMethod( StableCategoryOfFrobeniusCategory, [ IsCapCategory ],
         Error( "missing operations for the stable category: ", missing );
     fi;
     E := rec(
+        isConflation := IsConflationPair,
         isZero := IsLiftableAlongDeflationFromSomeExactProjectiveObject,
         extendZero := ColiftAlongInflationIntoSomeExactInjectiveObject,
         ExactKernelEmbedding := ExactKernelEmbedding,

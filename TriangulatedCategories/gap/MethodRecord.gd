@@ -33,6 +33,25 @@ DeclareProperty( "IsTriangulatedCategory", IsCapCategory );
 #! @Section Categorical operations
 
 #! @Description
+#! Return the three arrows of the Auslander-Reiten triangle
+#! $A \to E \to X \to \Sigma A$ ending in <A>X</A>.
+#! Return <K>fail</K> if no triangle is available, including for zero
+#! and decomposable objects in the stable category.
+#! @Arguments X
+#! @Returns a list of three morphisms or fail
+DeclareAttribute( "AuslanderReitenTriangleEndingInOrFail", IsCapCategoryObject );
+
+#! @Description
+#! Return the three arrows of the Auslander-Reiten triangle
+#! $\Sigma^{-1} Z \to X \to E \to Z$ starting in <A>X</A>.
+#! The backward rotation makes the two operations dual by reversal.
+#! Return <K>fail</K> if no triangle is available, including for zero
+#! and decomposable objects in the stable category.
+#! @Arguments X
+#! @Returns a list of three morphisms or fail
+DeclareAttribute( "AuslanderReitenTriangleStartingInOrFail", IsCapCategoryObject );
+
+#! @Description
 #! The argument is a morphism $\alpha:A\to B$ in a triangulated category.
 #! The output is the standard cone object $C(\alpha)$ of $\alpha$.
 #! @Arguments alpha

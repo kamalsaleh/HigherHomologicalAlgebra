@@ -10,5 +10,6 @@ ReadPackage( "StableCategories", "gap/Lifting.gi" );
 ReadPackage( "StableCategories", "gap/LiftingInstallations.autogen.gi" );
 ReadPackage( "StableCategories", "gap/LiftingSystems.gi" );
 ReadPackage( "StableCategories", "gap/TriangleWitnesses.gi" );
+ReadPackage( "StableCategories", "gap/AuslanderReiten.gi" );
 ReadPackage( "StableCategories", "gap/StableCategories.gi" );
 ReadPackage( "StableCategories", "gap/Conflations.gi" );
