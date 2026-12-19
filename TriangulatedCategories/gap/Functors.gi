@@ -420,3 +420,11 @@ InstallMethod( InverseOfLeftSerreInverseShiftComparison, [ IsCapCategory ],
     AddNaturalTransformationFunction( nat, { s, X, t } -> InverseOfLeftSerreInverseShiftComparisonWithGivenObjects( C, s, X, t ) );
     return nat;
 end );
+
+##
+InstallMethod( AuslanderReitenTranslationFunctor, [ IsCapCategory ],
+  C -> PreCompose( RightSerreFunctor( C ), InverseShiftFunctor( C ) ) );
+
+##
+InstallMethod( InverseAuslanderReitenTranslationFunctor, [ IsCapCategory ],
+  C -> PreCompose( ShiftFunctor( C ), LeftSerreFunctor( C ) ) );

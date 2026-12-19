@@ -162,3 +162,16 @@ DeclareAttribute( "LeftSerreInverseShiftComparison", IsCapCategory );
 #! @Arguments C
 #! @Returns a natural isomorphism
 DeclareAttribute( "InverseOfLeftSerreInverseShiftComparison", IsCapCategory );
+
+#! @Description
+#! Return the Auslander-Reiten translation $\tau = \Sigma^{-1} S$ on all objects
+#! and morphisms of a triangulated category with right Serre functor $S$.
+#! @Arguments C
+#! @Returns a functor
+DeclareAttribute( "AuslanderReitenTranslationFunctor", IsCapCategory );
+
+#! @Description
+#! Return the inverse translation $L \Sigma$ for the left Serre functor $L$.
+#! @Arguments C
+#! @Returns a functor
+DeclareAttribute( "InverseAuslanderReitenTranslationFunctor", IsCapCategory );
