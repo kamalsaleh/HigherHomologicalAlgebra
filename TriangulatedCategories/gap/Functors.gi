@@ -428,3 +428,67 @@ InstallMethod( AuslanderReitenTranslationFunctor, [ IsCapCategory ],
 ##
 InstallMethod( InverseAuslanderReitenTranslationFunctor, [ IsCapCategory ],
   C -> PreCompose( ShiftFunctor( C ), LeftSerreFunctor( C ) ) );
+
+##
+InstallMethod( UnitOfAuslanderReitenAdjunction, [ IsCapCategory ],
+  function ( C )
+    local F, G, S, L, nat;
+
+    F := AuslanderReitenTranslationFunctor( C );
+    G := InverseAuslanderReitenTranslationFunctor( C );
+    S := RightSerreFunctor( C );
+    L := LeftSerreFunctor( C );
+    nat := NaturalTransformation( "Id -> G F", IdentityFunctor( C ), PreCompose( F, G ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> PreCompose(
+        InverseOfCounitOfSerreAdjunction( C )( X ),
+        ApplyFunctor( L, UnitOfShiftAdjunction( C )( ApplyFunctor( S, X ) ) ) ) );
+    return nat;
+end );
+
+##
+InstallMethod( InverseOfUnitOfAuslanderReitenAdjunction, [ IsCapCategory ],
+  function ( C )
+    local F, G, S, L, nat;
+
+    F := AuslanderReitenTranslationFunctor( C );
+    G := InverseAuslanderReitenTranslationFunctor( C );
+    S := RightSerreFunctor( C );
+    L := LeftSerreFunctor( C );
+    nat := NaturalTransformation( "G F -> Id", PreCompose( F, G ), IdentityFunctor( C ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> PreCompose(
+        ApplyFunctor( L, InverseOfUnitOfShiftAdjunction( C )( ApplyFunctor( S, X ) ) ),
+        CounitOfSerreAdjunction( C )( X ) ) );
+    return nat;
+end );
+
+##
+InstallMethod( CounitOfAuslanderReitenAdjunction, [ IsCapCategory ],
+  function ( C )
+    local F, G, T, O, nat;
+
+    F := AuslanderReitenTranslationFunctor( C );
+    G := InverseAuslanderReitenTranslationFunctor( C );
+    T := ShiftFunctor( C );
+    O := InverseShiftFunctor( C );
+    nat := NaturalTransformation( "F G -> Id", PreCompose( G, F ), IdentityFunctor( C ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> PreCompose(
+        ApplyFunctor( O, InverseOfUnitOfSerreAdjunction( C )( ApplyFunctor( T, X ) ) ),
+        CounitOfShiftAdjunction( C )( X ) ) );
+    return nat;
+end );
+
+##
+InstallMethod( InverseOfCounitOfAuslanderReitenAdjunction, [ IsCapCategory ],
+  function ( C )
+    local F, G, T, O, nat;
+
+    F := AuslanderReitenTranslationFunctor( C );
+    G := InverseAuslanderReitenTranslationFunctor( C );
+    T := ShiftFunctor( C );
+    O := InverseShiftFunctor( C );
+    nat := NaturalTransformation( "Id -> F G", IdentityFunctor( C ), PreCompose( G, F ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> PreCompose(
+        InverseOfCounitOfShiftAdjunction( C )( X ),
+        ApplyFunctor( O, UnitOfSerreAdjunction( C )( ApplyFunctor( T, X ) ) ) ) );
+    return nat;
+end );

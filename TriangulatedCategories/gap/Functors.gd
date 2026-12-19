@@ -175,3 +175,31 @@ DeclareAttribute( "AuslanderReitenTranslationFunctor", IsCapCategory );
 #! @Arguments C
 #! @Returns a functor
 DeclareAttribute( "InverseAuslanderReitenTranslationFunctor", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism Id to G F for the adjunction
+#! of the Auslander-Reiten translation F with its inverse G.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "UnitOfAuslanderReitenAdjunction", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism G F to Id for the adjunction
+#! of the Auslander-Reiten translation F with its inverse G.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "InverseOfUnitOfAuslanderReitenAdjunction", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism F G to Id for the adjunction
+#! of the Auslander-Reiten translation F with its inverse G.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "CounitOfAuslanderReitenAdjunction", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism Id to F G for the adjunction
+#! of the Auslander-Reiten translation F with its inverse G.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "InverseOfCounitOfAuslanderReitenAdjunction", IsCapCategory );
