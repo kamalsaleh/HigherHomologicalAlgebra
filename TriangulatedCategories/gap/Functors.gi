@@ -271,3 +271,31 @@ InstallMethod( InverseRotationFunctorOp,
     
 end );
 
+
+##
+InstallMethod( RightSerreFunctor, [ IsCapCategory ],
+  function ( C )
+    local F;
+
+    if not CanCompute( C, "RightSerreObject" ) or not CanCompute( C, "RightSerreMorphismWithGivenObjects" ) then
+        Error( "the right Serre functor is not computable" );
+    fi;
+    F := CapFunctor( "Right Serre functor", C, C );
+    AddObjectFunction( F, RightSerreObject );
+    AddMorphismFunction( F, RightSerreMorphismWithGivenObjects );
+    return F;
+end );
+
+##
+InstallMethod( LeftSerreFunctor, [ IsCapCategory ],
+  function ( C )
+    local F;
+
+    if not CanCompute( C, "LeftSerreObject" ) or not CanCompute( C, "LeftSerreMorphismWithGivenObjects" ) then
+        Error( "the left Serre functor is not computable" );
+    fi;
+    F := CapFunctor( "Left Serre functor", C, C );
+    AddObjectFunction( F, LeftSerreObject );
+    AddMorphismFunction( F, LeftSerreMorphismWithGivenObjects );
+    return F;
+end );

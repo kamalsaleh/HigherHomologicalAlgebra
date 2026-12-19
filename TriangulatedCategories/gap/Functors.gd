@@ -94,3 +94,15 @@ KeyDependentOperation( "RotationFunctor", IsCategoryOfExactTriangles, IsBool, Re
 #! @Returns an endofunctor $T\to T$
 KeyDependentOperation( "InverseRotationFunctor", IsCategoryOfExactTriangles, IsBool, ReturnTrue );
 
+
+#! @Description
+#! Return the right Serre functor of <A>C</A> with the chosen Serre pairings.
+#! @Arguments C
+#! @Returns a CAP functor
+DeclareAttribute( "RightSerreFunctor", IsCapCategory );
+
+#! @Description
+#! Return the left Serre functor of <A>C</A> with the chosen Serre pairings.
+#! @Arguments C
+#! @Returns a CAP functor
+DeclareAttribute( "LeftSerreFunctor", IsCapCategory );

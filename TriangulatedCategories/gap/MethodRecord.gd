@@ -92,6 +92,32 @@ DeclareOperation( "RightSerrePairing", [ IsCapCategoryObject, IsCapCategoryObjec
 DeclareOperation( "LeftSerrePairing", [ IsCapCategoryObject, IsCapCategoryObject ] );
 
 #! @Description
+#! Apply the right Serre functor to <A>alpha</A> by naturality of the pairing.
+#! @Arguments alpha
+#! @Returns a morphism
+DeclareAttribute( "RightSerreMorphism", IsCapCategoryMorphism );
+
+#! @Description
+#! Apply the right Serre functor with the images of both endpoints given.
+#! @Arguments SX, alpha, SY
+#! @Returns a morphism
+DeclareOperation( "RightSerreMorphismWithGivenObjects",
+                  [ IsCapCategoryObject, IsCapCategoryMorphism, IsCapCategoryObject ] );
+
+#! @Description
+#! Apply the left Serre functor to <A>alpha</A> by naturality of the pairing.
+#! @Arguments alpha
+#! @Returns a morphism
+DeclareAttribute( "LeftSerreMorphism", IsCapCategoryMorphism );
+
+#! @Description
+#! Apply the left Serre functor with the images of both endpoints given.
+#! @Arguments SX, alpha, SY
+#! @Returns a morphism
+DeclareOperation( "LeftSerreMorphismWithGivenObjects",
+                  [ IsCapCategoryObject, IsCapCategoryMorphism, IsCapCategoryObject ] );
+
+#! @Description
 #! The argument is a morphism $\alpha:A\to B$ in a triangulated category.
 #! The output is the standard cone object $C(\alpha)$ of $\alpha$.
 #! @Arguments alpha

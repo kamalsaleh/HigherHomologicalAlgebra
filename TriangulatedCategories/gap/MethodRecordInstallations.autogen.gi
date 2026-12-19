@@ -280,6 +280,79 @@ InstallMethod( AddIsExactTriangle,
     )
 );
 
+## LeftSerreMorphism
+InstallMethod( AddLeftSerreMorphism,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "LeftSerreMorphism", category, func, -1 );
+    
+end );
+
+InstallMethod( AddLeftSerreMorphism,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "LeftSerreMorphism", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## LeftSerreMorphismWithGivenObjects
+InstallMethod( AddLeftSerreMorphismWithGivenObjects,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "LeftSerreMorphismWithGivenObjects", category, func, -1 );
+    
+end );
+
+InstallMethod( AddLeftSerreMorphismWithGivenObjects,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "LeftSerreMorphismWithGivenObjects", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+AddDerivationToCAP( LeftSerreMorphismWithGivenObjects,
+                    "LeftSerreMorphismWithGivenObjects by calling LeftSerreMorphism with the WithGiven argument(s) dropped",
+                    [
+                        [ LeftSerreMorphism, 1 ],
+                    ],
+  function( cat, SX, alpha, SY )
+    
+    return LeftSerreMorphism( cat, alpha );
+        
+end : is_with_given_derivation := true );
+
+AddDerivationToCAP( LeftSerreMorphism,
+                    "LeftSerreMorphism by calling LeftSerreMorphismWithGivenObjects with the WithGiven object(s)",
+                    [
+                        [ LeftSerreMorphismWithGivenObjects, 1 ],
+                        [ LeftSerreObject, 2 ],
+                    ],
+  function( cat, alpha )
+    
+    return LeftSerreMorphismWithGivenObjects( cat, LeftSerreObject( cat, Source( alpha ) ), alpha, LeftSerreObject( cat, Range( alpha ) ) );
+    
+end : is_with_given_derivation := true );
+
 ## LeftSerreObject
 InstallMethod( AddLeftSerreObject,
                [ IsCapCategory, IsFunction ],
@@ -549,6 +622,79 @@ AddDerivationToCAP( MorphismIntoStandardConeObject,
   function( cat, alpha )
     
     return MorphismIntoStandardConeObjectWithGivenStandardConeObject( cat, alpha, StandardConeObject( cat, alpha ) );
+    
+end : is_with_given_derivation := true );
+
+## RightSerreMorphism
+InstallMethod( AddRightSerreMorphism,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "RightSerreMorphism", category, func, -1 );
+    
+end );
+
+InstallMethod( AddRightSerreMorphism,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "RightSerreMorphism", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## RightSerreMorphismWithGivenObjects
+InstallMethod( AddRightSerreMorphismWithGivenObjects,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "RightSerreMorphismWithGivenObjects", category, func, -1 );
+    
+end );
+
+InstallMethod( AddRightSerreMorphismWithGivenObjects,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "RightSerreMorphismWithGivenObjects", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+AddDerivationToCAP( RightSerreMorphismWithGivenObjects,
+                    "RightSerreMorphismWithGivenObjects by calling RightSerreMorphism with the WithGiven argument(s) dropped",
+                    [
+                        [ RightSerreMorphism, 1 ],
+                    ],
+  function( cat, SX, alpha, SY )
+    
+    return RightSerreMorphism( cat, alpha );
+        
+end : is_with_given_derivation := true );
+
+AddDerivationToCAP( RightSerreMorphism,
+                    "RightSerreMorphism by calling RightSerreMorphismWithGivenObjects with the WithGiven object(s)",
+                    [
+                        [ RightSerreMorphismWithGivenObjects, 1 ],
+                        [ RightSerreObject, 2 ],
+                    ],
+  function( cat, alpha )
+    
+    return RightSerreMorphismWithGivenObjects( cat, RightSerreObject( cat, Source( alpha ) ), alpha, RightSerreObject( cat, Range( alpha ) ) );
     
 end : is_with_given_derivation := true );
 

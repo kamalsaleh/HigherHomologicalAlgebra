@@ -427,3 +427,58 @@ AddDerivationToCAP( LeftSerrePairing,
             PreComposeList( cat, [ components[j], g, f, d[2][j] ] ) ) ) );
     return Concatenation( List( first, f -> List( second, g -> entry( f, g ) ) ) );
 end : CategoryFilter := IsCategoryWithLeftSerreDuality );
+
+# The pairing entries are stored in row-major order. Solve
+# B(Y,SX) * S(f) = B(X,Y)^t * f (and the dual equation on the left).
+BindGlobal( "TRIANGULATED_CATEGORIES_SERRE_ACTION", function ( first, second, coefficients )
+    local n, matrix, solution;
+
+    n := Length( coefficients );
+    if Length( first ) <> n^2 or Length( second ) <> n^2 then
+        Error( "incompatible dimensions in Serre duality" );
+    fi;
+    matrix := entries -> List( [ 0 .. n - 1 ], i -> entries{ i * n + [ 1 .. n ] } );
+    solution := SolutionMat( TransposedMat( matrix( second ) ), coefficients * matrix( first ) );
+    if solution = fail then
+        Error( "inconsistent Serre pairings" );
+    fi;
+    return solution;
+end );
+
+##
+AddDerivationToCAP( RightSerreMorphismWithGivenObjects,
+    "Solve the naturality equation of the right Serre pairing",
+    [ [ RightSerrePairing, 2 ], [ CoefficientsOfMorphism, 1 ], [ BasisOfExternalHom, 1 ],
+      [ LinearCombinationOfMorphisms, 1 ], [ ZeroMorphism, 1 ] ],
+  function ( cat, SX, alpha, SY )
+    local X, Y, coefficients, solution;
+
+    X := Source( alpha );
+    Y := Range( alpha );
+    coefficients := CoefficientsOfMorphism( cat, alpha );
+    if IsEmpty( coefficients ) then
+        return ZeroMorphism( cat, SX, SY );
+    fi;
+    solution := TRIANGULATED_CATEGORIES_SERRE_ACTION(
+        RightSerrePairing( cat, X, Y ), RightSerrePairing( cat, Y, SX ), coefficients );
+    return LinearCombinationOfMorphisms( cat, SX, solution, BasisOfExternalHom( cat, SX, SY ), SY );
+end : CategoryFilter := IsCategoryWithRightSerreDuality );
+
+##
+AddDerivationToCAP( LeftSerreMorphismWithGivenObjects,
+    "Solve the naturality equation of the left Serre pairing",
+    [ [ LeftSerrePairing, 2 ], [ CoefficientsOfMorphism, 1 ], [ BasisOfExternalHom, 1 ],
+      [ LinearCombinationOfMorphisms, 1 ], [ ZeroMorphism, 1 ] ],
+  function ( cat, SX, alpha, SY )
+    local X, Y, coefficients, solution;
+
+    X := Source( alpha );
+    Y := Range( alpha );
+    coefficients := CoefficientsOfMorphism( cat, alpha );
+    if IsEmpty( coefficients ) then
+        return ZeroMorphism( cat, SX, SY );
+    fi;
+    solution := TRIANGULATED_CATEGORIES_SERRE_ACTION(
+        LeftSerrePairing( cat, Y, X ), LeftSerrePairing( cat, X, SY ), coefficients );
+    return LinearCombinationOfMorphisms( cat, SX, solution, BasisOfExternalHom( cat, SX, SY ), SY );
+end : CategoryFilter := IsCategoryWithLeftSerreDuality );

@@ -54,6 +54,54 @@ LeftSerrePairing := rec(
   dual_operation := "RightSerrePairing"
 ),
 
+RightSerreMorphism := rec(
+  filter_list := [ "category", "morphism" ],
+  input_arguments_names := [ "cat", "alpha" ],
+  output_source_getter_string := "RightSerreObject( cat, Source( alpha ) )",
+  output_source_getter_preconditions := [ [ "RightSerreObject", 1 ] ],
+  output_range_getter_string := "RightSerreObject( cat, Range( alpha ) )",
+  output_range_getter_preconditions := [ [ "RightSerreObject", 1 ] ],
+  with_given_object_position := "both",
+  dual_operation := "LeftSerreMorphism",
+  return_type := "morphism"
+),
+
+RightSerreMorphismWithGivenObjects := rec(
+  filter_list := [ "category", "object", "morphism", "object" ],
+  input_arguments_names := [ "cat", "SX", "alpha", "SY" ],
+  output_source_getter_string := "SX",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "SY",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "LeftSerreMorphismWithGivenObjects",
+  dual_arguments_reversed := true,
+  return_type := "morphism"
+),
+
+LeftSerreMorphism := rec(
+  filter_list := [ "category", "morphism" ],
+  input_arguments_names := [ "cat", "alpha" ],
+  output_source_getter_string := "LeftSerreObject( cat, Source( alpha ) )",
+  output_source_getter_preconditions := [ [ "LeftSerreObject", 1 ] ],
+  output_range_getter_string := "LeftSerreObject( cat, Range( alpha ) )",
+  output_range_getter_preconditions := [ [ "LeftSerreObject", 1 ] ],
+  with_given_object_position := "both",
+  dual_operation := "RightSerreMorphism",
+  return_type := "morphism"
+),
+
+LeftSerreMorphismWithGivenObjects := rec(
+  filter_list := [ "category", "object", "morphism", "object" ],
+  input_arguments_names := [ "cat", "SX", "alpha", "SY" ],
+  output_source_getter_string := "SX",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "SY",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "RightSerreMorphismWithGivenObjects",
+  dual_arguments_reversed := true,
+  return_type := "morphism"
+),
+
 StandardConeObject := rec(
   filter_list := [ "category", "morphism" ],
   return_type := "object"

@@ -222,6 +222,44 @@ DeclareOperation( "AddIsExactTriangle",
 #! @Description
 #! The arguments are a category $C$ and a function $F$.
 #! This operation adds the given function $F$
+#! to the category for the basic operation `LeftSerreMorphism`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( alpha ) \mapsto \mathtt{LeftSerreMorphism}(alpha)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddLeftSerreMorphism",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddLeftSerreMorphism",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `LeftSerreMorphismWithGivenObjects`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( SX, alpha, SY ) \mapsto \mathtt{LeftSerreMorphismWithGivenObjects}(SX, alpha, SY)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddLeftSerreMorphismWithGivenObjects",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddLeftSerreMorphismWithGivenObjects",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
 #! to the category for the basic operation `LeftSerreObject`.
 #! Optionally, a weight (default: 100) can be specified which should roughly correspond
 #! to the computational complexity of the function (lower weight = less complex = faster execution).
@@ -385,6 +423,44 @@ DeclareOperation( "AddMorphismIntoStandardConeObjectWithGivenStandardConeObject"
 
 #! @Arguments C, F, weight
 DeclareOperation( "AddMorphismIntoStandardConeObjectWithGivenStandardConeObject",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `RightSerreMorphism`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( alpha ) \mapsto \mathtt{RightSerreMorphism}(alpha)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddRightSerreMorphism",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddRightSerreMorphism",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `RightSerreMorphismWithGivenObjects`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( SX, alpha, SY ) \mapsto \mathtt{RightSerreMorphismWithGivenObjects}(SX, alpha, SY)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddRightSerreMorphismWithGivenObjects",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddRightSerreMorphismWithGivenObjects",
                   [ IsCapCategory, IsFunction, IsInt ] );
 #! @EndGroup
 
