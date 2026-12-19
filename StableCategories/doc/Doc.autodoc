@@ -1604,6 +1604,15 @@ counit and cone of the identity.
 @Subsection The simple module over the dual numbers
 @InsertChunk SimpleOverDualNumbers
 
+@Subsection Krull-Schmidt decomposition modulo projectives
+With <Package>FpLinearCategories</Package> providing <C>StrictifyIdempotent</C>,
+a stable projector can be lifted, split in the ambient category and
+projected back. For a quotient given only by an ideal predicate, the
+decomposition can instead be computed upstairs. Each nonzero summand
+that survives has a local endomorphism ring since it is a quotient
+of a local ring.
+@InsertChunk StableKrullSchmidt
+
 @Chapter Bounded cochain complexes
 @Section The degreewise split exact structure
 We illustrate Theorem 3.29 of the thesis and then compare the
