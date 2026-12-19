@@ -318,3 +318,112 @@ AddDerivationToCAP( InverseAuslanderReitenTranslateOrFail,
     fi;
     return Range( triangle[3] );
 end : CategoryFilter := IsTriangulatedCategory );
+
+# A linear form on Hom(X,SX) that does not vanish on the almost
+# vanishing map induces a perfect pairing. Normalize a nonzero coordinate
+# to one. For a direct sum take the sum of these diagonal traces.
+BindGlobal( "TRIANGULATED_CATEGORIES_SERRE_COORDINATE", function ( coordinates )
+    local j;
+
+    j := PositionProperty( coordinates, c -> not IsZero( c ) );
+    if j = fail then
+        Error( "the connecting map vanishes" );
+    fi;
+    return row -> row[j] * coordinates[j]^-1;
+end );
+
+##
+AddDerivationToCAP( RightSerreObject,
+    "Sum the right Serre images of the indecomposable summands",
+    [ [ KrullSchmidtDecompositionOfObject, 1 ], [ AuslanderReitenTriangleEndingInOrFail, 2 ], [ DirectSum, 1 ] ],
+  function ( cat, X )
+    local summands, images;
+
+    summands := KrullSchmidtDecompositionOfObject( cat, X )[1];
+    images := List( summands, function ( inclusion )
+        local triangle;
+
+        triangle := AuslanderReitenTriangleEndingInOrFail( cat, Source( inclusion ) );
+        if triangle = fail then
+            Error( "missing Auslander-Reiten triangle" );
+        fi;
+        return Range( triangle[3] );
+    end );
+    return DirectSum( cat, images );
+end : CategoryFilter := IsCategoryWithRightSerreDuality );
+
+##
+AddDerivationToCAP( RightSerrePairing,
+    "Evaluate the diagonal Serre trace on composites of basis morphisms",
+    [ [ KrullSchmidtDecompositionOfObject, 1 ], [ AuslanderReitenTriangleEndingInOrFail, 2 ],
+      [ RightSerreObject, 1 ], [ BasisOfExternalHom, 2 ],
+      [ ProjectionInFactorOfDirectSumWithGivenDirectSum, 2 ],
+      [ CoefficientsOfMorphism, 6 ], [ PreComposeList, 4 ] ],
+  function ( cat, X, Y )
+    local d, SX, first, second, maps, images, traces, components, entry;
+
+    d := KrullSchmidtDecompositionOfObject( cat, X );
+    SX := RightSerreObject( cat, X );
+    first := BasisOfExternalHom( cat, X, Y );
+    second := BasisOfExternalHom( cat, Y, SX );
+    if IsEmpty( first ) then
+        return [ ];
+    fi;
+    maps := List( d[1], f -> AuslanderReitenTriangleEndingInOrFail( cat, Source( f ) )[3] );
+    images := List( maps, Range );
+    traces := List( maps, f -> TRIANGULATED_CATEGORIES_SERRE_COORDINATE( CoefficientsOfMorphism( cat, f ) ) );
+    components := List( [ 1 .. Length( maps ) ], j ->
+        ProjectionInFactorOfDirectSumWithGivenDirectSum( cat, images, j, SX ) );
+    entry := { f, g } -> Sum( [ 1 .. Length( maps ) ], j ->
+        traces[j]( CoefficientsOfMorphism( cat,
+            PreComposeList( cat, [ d[1][j], f, g, components[j] ] ) ) ) );
+    return Concatenation( List( first, f -> List( second, g -> entry( f, g ) ) ) );
+end : CategoryFilter := IsCategoryWithRightSerreDuality );
+
+##
+AddDerivationToCAP( LeftSerreObject,
+    "Sum the left Serre images of the indecomposable summands",
+    [ [ KrullSchmidtDecompositionOfObject, 1 ], [ AuslanderReitenTriangleStartingInOrFail, 2 ], [ DirectSum, 1 ] ],
+  function ( cat, X )
+    local summands, images;
+
+    summands := KrullSchmidtDecompositionOfObject( cat, X )[1];
+    images := List( summands, function ( inclusion )
+        local triangle;
+
+        triangle := AuslanderReitenTriangleStartingInOrFail( cat, Source( inclusion ) );
+        if triangle = fail then
+            Error( "missing Auslander-Reiten triangle" );
+        fi;
+        return Source( triangle[1] );
+    end );
+    return DirectSum( cat, images );
+end : CategoryFilter := IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( LeftSerrePairing,
+    "Evaluate the diagonal Serre trace on composites of basis morphisms",
+    [ [ KrullSchmidtDecompositionOfObject, 1 ], [ AuslanderReitenTriangleStartingInOrFail, 2 ],
+      [ LeftSerreObject, 1 ], [ BasisOfExternalHom, 2 ],
+      [ InjectionOfCofactorOfDirectSumWithGivenDirectSum, 2 ],
+      [ CoefficientsOfMorphism, 6 ], [ PreComposeList, 4 ] ],
+  function ( cat, X, Y )
+    local d, SX, first, second, maps, images, traces, components, entry;
+
+    d := KrullSchmidtDecompositionOfObject( cat, X );
+    SX := LeftSerreObject( cat, X );
+    first := BasisOfExternalHom( cat, Y, X );
+    second := BasisOfExternalHom( cat, SX, Y );
+    if IsEmpty( first ) then
+        return [ ];
+    fi;
+    maps := List( d[1], f -> AuslanderReitenTriangleStartingInOrFail( cat, Source( f ) )[1] );
+    images := List( maps, Source );
+    traces := List( maps, f -> TRIANGULATED_CATEGORIES_SERRE_COORDINATE( CoefficientsOfMorphism( cat, f ) ) );
+    components := List( [ 1 .. Length( maps ) ], j ->
+        InjectionOfCofactorOfDirectSumWithGivenDirectSum( cat, images, j, SX ) );
+    entry := { f, g } -> Sum( [ 1 .. Length( maps ) ], j ->
+        traces[j]( CoefficientsOfMorphism( cat,
+            PreComposeList( cat, [ components[j], g, f, d[2][j] ] ) ) ) );
+    return Concatenation( List( first, f -> List( second, g -> entry( f, g ) ) ) );
+end : CategoryFilter := IsCategoryWithLeftSerreDuality );

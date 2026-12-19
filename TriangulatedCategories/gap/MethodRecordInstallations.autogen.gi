@@ -280,6 +280,56 @@ InstallMethod( AddIsExactTriangle,
     )
 );
 
+## LeftSerreObject
+InstallMethod( AddLeftSerreObject,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "LeftSerreObject", category, func, -1 );
+    
+end );
+
+InstallMethod( AddLeftSerreObject,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "LeftSerreObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## LeftSerrePairing
+InstallMethod( AddLeftSerrePairing,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "LeftSerrePairing", category, func, -1 );
+    
+end );
+
+InstallMethod( AddLeftSerrePairing,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "LeftSerrePairing", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
 ## MorphismBetweenStandardConeObjectsWithGivenObjects
 InstallMethod( AddMorphismBetweenStandardConeObjectsWithGivenObjects,
                [ IsCapCategory, IsFunction ],
@@ -501,6 +551,56 @@ AddDerivationToCAP( MorphismIntoStandardConeObject,
     return MorphismIntoStandardConeObjectWithGivenStandardConeObject( cat, alpha, StandardConeObject( cat, alpha ) );
     
 end : is_with_given_derivation := true );
+
+## RightSerreObject
+InstallMethod( AddRightSerreObject,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "RightSerreObject", category, func, -1 );
+    
+end );
+
+InstallMethod( AddRightSerreObject,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "RightSerreObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## RightSerrePairing
+InstallMethod( AddRightSerrePairing,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "RightSerrePairing", category, func, -1 );
+    
+end );
+
+InstallMethod( AddRightSerrePairing,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "RightSerrePairing", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
 
 ## ShiftExpandingIsomorphismWithGivenObjects
 InstallMethod( AddShiftExpandingIsomorphismWithGivenObjects,

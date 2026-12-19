@@ -30,6 +30,10 @@ BindGlobal( "STABLE_CATEGORIES_ADD_AR_TRIANGLES", function ( S, C, i, p, E )
         E.isConflation( pair[1], pair[2] ) );
 
     if CanCompute( C, "AlmostSplitSequenceEndingInOrFail" ) then
+        if HasIsHomFiniteLinearCategory( C ) and IsHomFiniteLinearCategory( C ) and
+           HasIsCategoryWithRightAlmostSplitMorphisms( C ) and IsCategoryWithRightAlmostSplitMorphisms( C ) then
+            SetIsCategoryWithRightSerreDuality( S, true );
+        fi;
         AddAuslanderReitenTriangleEndingInOrFail( S, function ( cat, X )
             local summand, pair, a, u, d;
 
@@ -51,6 +55,10 @@ BindGlobal( "STABLE_CATEGORIES_ADD_AR_TRIANGLES", function ( S, C, i, p, E )
     fi;
 
     if CanCompute( C, "AlmostSplitSequenceStartingInOrFail" ) then
+        if HasIsHomFiniteLinearCategory( C ) and IsHomFiniteLinearCategory( C ) and
+           HasIsCategoryWithLeftAlmostSplitMorphisms( C ) and IsCategoryWithLeftAlmostSplitMorphisms( C ) then
+            SetIsCategoryWithLeftSerreDuality( S, true );
+        fi;
         AddAuslanderReitenTriangleStartingInOrFail( S, function ( cat, X )
             local summand, pair, b, v, e;
 

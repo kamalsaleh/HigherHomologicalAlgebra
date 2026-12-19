@@ -28,6 +28,32 @@ AuslanderReitenTriangleStartingInOrFail := rec(
   dual_operation := "AuslanderReitenTriangleEndingInOrFail"
 ),
 
+RightSerreObject := rec(
+  filter_list := [ "category", "object" ],
+  return_type := "object",
+  dual_operation := "LeftSerreObject"
+),
+
+LeftSerreObject := rec(
+  filter_list := [ "category", "object" ],
+  return_type := "object",
+  dual_operation := "RightSerreObject"
+),
+
+RightSerrePairing := rec(
+  filter_list := [ "category", "object", "object" ],
+  return_type := "list_of_elements_of_commutative_semiring_of_linear_structure",
+  dual_postprocessor_func := IdFunc,
+  dual_operation := "LeftSerrePairing"
+),
+
+LeftSerrePairing := rec(
+  filter_list := [ "category", "object", "object" ],
+  return_type := "list_of_elements_of_commutative_semiring_of_linear_structure",
+  dual_postprocessor_func := IdFunc,
+  dual_operation := "RightSerrePairing"
+),
+
 StandardConeObject := rec(
   filter_list := [ "category", "morphism" ],
   return_type := "object"

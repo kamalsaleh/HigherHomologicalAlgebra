@@ -30,6 +30,20 @@ KeyDependentOperation( "Shift", IsCapCategoryCell, IsInt, ReturnTrue );
 
 DeclareProperty( "IsTriangulatedCategory", IsCapCategory );
 
+#! @Description
+#! Every functor $D\mathrm{Hom}(X,-)$ is representable, where $D$ is
+#! the vector space dual over the ground field.
+#! @Arguments C
+DeclareProperty( "IsCategoryWithRightSerreDuality", IsCapCategory );
+
+#! @Description
+#! Every functor $D\mathrm{Hom}(-,X)$ is corepresentable.
+#! @Arguments C
+DeclareProperty( "IsCategoryWithLeftSerreDuality", IsCapCategory );
+
+AddCategoricalProperty( [ "IsCategoryWithRightSerreDuality", "IsCategoryWithLeftSerreDuality" ] );
+AddCategoricalProperty( [ "IsCategoryWithLeftSerreDuality", "IsCategoryWithRightSerreDuality" ] );
+
 #! @Section Categorical operations
 
 #! @Description
@@ -50,6 +64,32 @@ DeclareAttribute( "AuslanderReitenTriangleEndingInOrFail", IsCapCategoryObject )
 #! @Arguments X
 #! @Returns a list of three morphisms or fail
 DeclareAttribute( "AuslanderReitenTriangleStartingInOrFail", IsCapCategoryObject );
+
+#! @Description
+#! Return the right Serre image $S X$ of <A>X</A>.
+#! @Arguments X
+#! @Returns an object
+DeclareAttribute( "RightSerreObject", IsCapCategoryObject );
+
+#! @Description
+#! Return the left Serre image $S^{-1} X$ of <A>X</A>.
+#! @Arguments X
+#! @Returns an object
+DeclareAttribute( "LeftSerreObject", IsCapCategoryObject );
+
+#! @Description
+#! Pair the ordered bases of $\mathrm{Hom}(X,Y)$ and $\mathrm{Hom}(Y,S X)$.
+#! Return the matrix entries in row-major order.
+#! @Arguments X, Y
+#! @Returns a list of scalars
+DeclareOperation( "RightSerrePairing", [ IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
+#! Pair the ordered bases of $\mathrm{Hom}(Y,X)$ and $\mathrm{Hom}(S^{-1} X,Y)$.
+#! Return the matrix entries in row-major order.
+#! @Arguments X, Y
+#! @Returns a list of scalars
+DeclareOperation( "LeftSerrePairing", [ IsCapCategoryObject, IsCapCategoryObject ] );
 
 #! @Description
 #! The argument is a morphism $\alpha:A\to B$ in a triangulated category.
