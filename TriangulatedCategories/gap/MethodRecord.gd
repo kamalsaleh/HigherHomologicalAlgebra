@@ -146,6 +146,34 @@ DeclareOperation( "CounitOfSerreAdjunctionWithGivenObject", [ IsCapCategoryObjec
 DeclareOperation( "InverseOfCounitOfSerreAdjunctionWithGivenObject", [ IsCapCategoryObject, IsCapCategoryObject ] );
 
 #! @Description
+#! Component of the natural isomorphism S Sigma to Sigma S at <A>X</A> with
+#! <A>A</A> = S Sigma X and <A>B</A> = Sigma S X.
+#! @Arguments A, X, B
+#! @Returns a morphism
+DeclareOperation( "RightSerreShiftComparisonWithGivenObjects", [ IsCapCategoryObject, IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
+#! Component of the natural isomorphism Sigma S to S Sigma at <A>X</A> with
+#! <A>A</A> = S Sigma X and <A>B</A> = Sigma S X.
+#! @Arguments A, X, B
+#! @Returns a morphism
+DeclareOperation( "InverseOfRightSerreShiftComparisonWithGivenObjects", [ IsCapCategoryObject, IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
+#! Component of the natural isomorphism Omega L to L Omega at <A>X</A> with
+#! <A>A</A> = L Omega X and <A>B</A> = Omega L X.
+#! @Arguments A, X, B
+#! @Returns a morphism
+DeclareOperation( "LeftSerreInverseShiftComparisonWithGivenObjects", [ IsCapCategoryObject, IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
+#! Component of the natural isomorphism L Omega to Omega L at <A>X</A> with
+#! <A>A</A> = L Omega X and <A>B</A> = Omega L X.
+#! @Arguments A, X, B
+#! @Returns a morphism
+DeclareOperation( "InverseOfLeftSerreInverseShiftComparisonWithGivenObjects", [ IsCapCategoryObject, IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
 #! The argument is a morphism $\alpha:A\to B$ in a triangulated category.
 #! The output is the standard cone object $C(\alpha)$ of $\alpha$.
 #! @Arguments alpha

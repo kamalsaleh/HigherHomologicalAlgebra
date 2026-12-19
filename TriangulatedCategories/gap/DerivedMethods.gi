@@ -587,3 +587,65 @@ AddDerivationToCAP( InverseOfCounitOfSerreAdjunctionWithGivenObject,
     [ [ CounitOfSerreAdjunctionWithGivenObject, 1 ], [ InverseForMorphisms, 1 ] ],
     { cat, X, Y } -> InverseForMorphisms( cat, CounitOfSerreAdjunctionWithGivenObject( cat, X, Y ) )
     : CategoryFilter := IsCategoryWithRightSerreDuality and IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( RightSerreShiftComparisonWithGivenObjects,
+    "Invert the component of RightSerreShiftComparison",
+    [ [ InverseOfRightSerreShiftComparisonWithGivenObjects, 1 ], [ InverseForMorphisms, 1 ] ],
+    { cat, A, X, B } -> InverseForMorphisms( cat, InverseOfRightSerreShiftComparisonWithGivenObjects( cat, A, X, B ) )
+    : CategoryFilter := IsCategoryWithRightSerreDuality );
+
+##
+AddDerivationToCAP( InverseOfRightSerreShiftComparisonWithGivenObjects,
+    "Represent the negative transported right Serre trace after shifting",
+    [ [ RightSerreObject, 1 ], [ RightSerrePairing, 2 ],
+      [ ShiftOfObject, 1 ], [ ShiftOfMorphismWithGivenObjects, 2 ],
+      [ CoefficientsOfMorphism, 3 ], [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 2 ],
+      [ LinearCombinationOfMorphisms, 1 ], [ ZeroMorphism, 1 ] ],
+  function ( cat, A, X, B )
+    local id, SX, T, transport, coordinates;
+
+    id := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
+    if IsEmpty( id ) then
+        return ZeroMorphism( cat, B, A );
+    fi;
+    SX := RightSerreObject( cat, X );
+    T := ShiftOfObject( cat, X );
+    transport := List( BasisOfExternalHom( cat, X, SX ), f ->
+        CoefficientsOfMorphism( cat, ShiftOfMorphismWithGivenObjects( cat, T, f, B ) ) );
+    coordinates := TRIANGULATED_CATEGORIES_SERRE_COMPARISON(
+        RightSerrePairing( cat, X, X ), RightSerrePairing( cat, T, B ), id, transport );
+    return LinearCombinationOfMorphisms( cat, B, coordinates,
+        BasisOfExternalHom( cat, B, A ), A );
+end : CategoryFilter := IsCategoryWithRightSerreDuality );
+
+##
+AddDerivationToCAP( LeftSerreInverseShiftComparisonWithGivenObjects,
+    "Invert the component of LeftSerreInverseShiftComparison",
+    [ [ InverseOfLeftSerreInverseShiftComparisonWithGivenObjects, 1 ], [ InverseForMorphisms, 1 ] ],
+    { cat, A, X, B } -> InverseForMorphisms( cat, InverseOfLeftSerreInverseShiftComparisonWithGivenObjects( cat, A, X, B ) )
+    : CategoryFilter := IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( InverseOfLeftSerreInverseShiftComparisonWithGivenObjects,
+    "Represent the negative transported left Serre trace after shifting",
+    [ [ LeftSerreObject, 1 ], [ LeftSerrePairing, 2 ],
+      [ InverseShiftOfObject, 1 ], [ InverseShiftOfMorphismWithGivenObjects, 2 ],
+      [ CoefficientsOfMorphism, 3 ], [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 2 ],
+      [ LinearCombinationOfMorphisms, 1 ], [ ZeroMorphism, 1 ] ],
+  function ( cat, A, X, B )
+    local id, SX, T, transport, coordinates;
+
+    id := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
+    if IsEmpty( id ) then
+        return ZeroMorphism( cat, A, B );
+    fi;
+    SX := LeftSerreObject( cat, X );
+    T := InverseShiftOfObject( cat, X );
+    transport := List( BasisOfExternalHom( cat, SX, X ), f ->
+        CoefficientsOfMorphism( cat, InverseShiftOfMorphismWithGivenObjects( cat, B, f, T ) ) );
+    coordinates := TRIANGULATED_CATEGORIES_SERRE_COMPARISON(
+        LeftSerrePairing( cat, X, X ), LeftSerrePairing( cat, T, B ), id, transport );
+    return LinearCombinationOfMorphisms( cat, A, coordinates,
+        BasisOfExternalHom( cat, A, B ), B );
+end : CategoryFilter := IsCategoryWithLeftSerreDuality );

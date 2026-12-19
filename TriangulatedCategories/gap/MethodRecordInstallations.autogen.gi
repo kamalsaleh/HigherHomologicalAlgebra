@@ -180,6 +180,56 @@ InstallMethod( AddInverseOfCounitOfShiftAdjunctionWithGivenObject,
     )
 );
 
+## InverseOfLeftSerreInverseShiftComparisonWithGivenObjects
+InstallMethod( AddInverseOfLeftSerreInverseShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "InverseOfLeftSerreInverseShiftComparisonWithGivenObjects", category, func, -1 );
+    
+end );
+
+InstallMethod( AddInverseOfLeftSerreInverseShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "InverseOfLeftSerreInverseShiftComparisonWithGivenObjects", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## InverseOfRightSerreShiftComparisonWithGivenObjects
+InstallMethod( AddInverseOfRightSerreShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "InverseOfRightSerreShiftComparisonWithGivenObjects", category, func, -1 );
+    
+end );
+
+InstallMethod( AddInverseOfRightSerreShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "InverseOfRightSerreShiftComparisonWithGivenObjects", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
 ## InverseOfUnitOfSerreAdjunctionWithGivenObject
 InstallMethod( AddInverseOfUnitOfSerreAdjunctionWithGivenObject,
                [ IsCapCategory, IsFunction ],
@@ -350,6 +400,31 @@ InstallMethod( AddIsExactTriangle,
         function( CAP_NAMED_ARGUMENTS, category, func, weight )
             
             AddCapOperation( "IsExactTriangle", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## LeftSerreInverseShiftComparisonWithGivenObjects
+InstallMethod( AddLeftSerreInverseShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "LeftSerreInverseShiftComparisonWithGivenObjects", category, func, -1 );
+    
+end );
+
+InstallMethod( AddLeftSerreInverseShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "LeftSerreInverseShiftComparisonWithGivenObjects", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
             
         end
     )
@@ -818,6 +893,31 @@ InstallMethod( AddRightSerrePairing,
         function( CAP_NAMED_ARGUMENTS, category, func, weight )
             
             AddCapOperation( "RightSerrePairing", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## RightSerreShiftComparisonWithGivenObjects
+InstallMethod( AddRightSerreShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "RightSerreShiftComparisonWithGivenObjects", category, func, -1 );
+    
+end );
+
+InstallMethod( AddRightSerreShiftComparisonWithGivenObjects,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "RightSerreShiftComparisonWithGivenObjects", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
             
         end
     )

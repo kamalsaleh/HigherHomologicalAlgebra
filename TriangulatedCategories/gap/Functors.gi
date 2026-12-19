@@ -355,3 +355,59 @@ InstallMethod( InverseOfCounitOfSerreAdjunction, [ IsCapCategory ],
     AddNaturalTransformationFunction( nat, { s, X, t } -> InverseOfCounitOfSerreAdjunctionWithGivenObject( C, X, t ) );
     return nat;
 end );
+
+##
+InstallMethod( RightSerreShiftComparison, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "RightSerreShiftComparisonWithGivenObjects" ) then
+        Error( "RightSerreShiftComparison is not computable" );
+    fi;
+    nat := NaturalTransformation( "S Sigma -> Sigma S",
+        PreCompose( ShiftFunctor( C ), RightSerreFunctor( C ) ), PreCompose( RightSerreFunctor( C ), ShiftFunctor( C ) ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> RightSerreShiftComparisonWithGivenObjects( C, s, X, t ) );
+    return nat;
+end );
+
+##
+InstallMethod( InverseOfRightSerreShiftComparison, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "InverseOfRightSerreShiftComparisonWithGivenObjects" ) then
+        Error( "InverseOfRightSerreShiftComparison is not computable" );
+    fi;
+    nat := NaturalTransformation( "Sigma S -> S Sigma",
+        PreCompose( RightSerreFunctor( C ), ShiftFunctor( C ) ), PreCompose( ShiftFunctor( C ), RightSerreFunctor( C ) ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> InverseOfRightSerreShiftComparisonWithGivenObjects( C, t, X, s ) );
+    return nat;
+end );
+
+##
+InstallMethod( LeftSerreInverseShiftComparison, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "LeftSerreInverseShiftComparisonWithGivenObjects" ) then
+        Error( "LeftSerreInverseShiftComparison is not computable" );
+    fi;
+    nat := NaturalTransformation( "Omega L -> L Omega",
+        PreCompose( LeftSerreFunctor( C ), InverseShiftFunctor( C ) ), PreCompose( InverseShiftFunctor( C ), LeftSerreFunctor( C ) ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> LeftSerreInverseShiftComparisonWithGivenObjects( C, t, X, s ) );
+    return nat;
+end );
+
+##
+InstallMethod( InverseOfLeftSerreInverseShiftComparison, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "InverseOfLeftSerreInverseShiftComparisonWithGivenObjects" ) then
+        Error( "InverseOfLeftSerreInverseShiftComparison is not computable" );
+    fi;
+    nat := NaturalTransformation( "L Omega -> Omega L",
+        PreCompose( InverseShiftFunctor( C ), LeftSerreFunctor( C ) ), PreCompose( LeftSerreFunctor( C ), InverseShiftFunctor( C ) ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> InverseOfLeftSerreInverseShiftComparisonWithGivenObjects( C, s, X, t ) );
+    return nat;
+end );

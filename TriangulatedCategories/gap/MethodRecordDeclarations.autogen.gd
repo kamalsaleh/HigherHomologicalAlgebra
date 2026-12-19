@@ -146,6 +146,44 @@ DeclareOperation( "AddInverseOfCounitOfShiftAdjunctionWithGivenObject",
 #! @Description
 #! The arguments are a category $C$ and a function $F$.
 #! This operation adds the given function $F$
+#! to the category for the basic operation `InverseOfLeftSerreInverseShiftComparisonWithGivenObjects`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( A, X, B ) \mapsto \mathtt{InverseOfLeftSerreInverseShiftComparisonWithGivenObjects}(A, X, B)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddInverseOfLeftSerreInverseShiftComparisonWithGivenObjects",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddInverseOfLeftSerreInverseShiftComparisonWithGivenObjects",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `InverseOfRightSerreShiftComparisonWithGivenObjects`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( A, X, B ) \mapsto \mathtt{InverseOfRightSerreShiftComparisonWithGivenObjects}(A, X, B)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddInverseOfRightSerreShiftComparisonWithGivenObjects",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddInverseOfRightSerreShiftComparisonWithGivenObjects",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
 #! to the category for the basic operation `InverseOfUnitOfSerreAdjunctionWithGivenObject`.
 #! Optionally, a weight (default: 100) can be specified which should roughly correspond
 #! to the computational complexity of the function (lower weight = less complex = faster execution).
@@ -271,6 +309,25 @@ DeclareOperation( "AddIsExactTriangle",
 
 #! @Arguments C, F, weight
 DeclareOperation( "AddIsExactTriangle",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `LeftSerreInverseShiftComparisonWithGivenObjects`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( A, X, B ) \mapsto \mathtt{LeftSerreInverseShiftComparisonWithGivenObjects}(A, X, B)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddLeftSerreInverseShiftComparisonWithGivenObjects",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddLeftSerreInverseShiftComparisonWithGivenObjects",
                   [ IsCapCategory, IsFunction, IsInt ] );
 #! @EndGroup
 
@@ -556,6 +613,25 @@ DeclareOperation( "AddRightSerrePairing",
 
 #! @Arguments C, F, weight
 DeclareOperation( "AddRightSerrePairing",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `RightSerreShiftComparisonWithGivenObjects`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( A, X, B ) \mapsto \mathtt{RightSerreShiftComparisonWithGivenObjects}(A, X, B)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddRightSerreShiftComparisonWithGivenObjects",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddRightSerreShiftComparisonWithGivenObjects",
                   [ IsCapCategory, IsFunction, IsInt ] );
 #! @EndGroup
 

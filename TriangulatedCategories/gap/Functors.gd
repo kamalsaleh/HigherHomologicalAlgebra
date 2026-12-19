@@ -134,3 +134,31 @@ DeclareAttribute( "CounitOfSerreAdjunction", IsCapCategory );
 #! @Arguments C
 #! @Returns a natural isomorphism
 DeclareAttribute( "InverseOfCounitOfSerreAdjunction", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism S Sigma to Sigma S. Here S is the right Serre functor
+#! and L is the left Serre functor, Sigma is suspension and Omega is inverse suspension.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "RightSerreShiftComparison", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism Sigma S to S Sigma. Here S is the right Serre functor
+#! and L is the left Serre functor, Sigma is suspension and Omega is inverse suspension.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "InverseOfRightSerreShiftComparison", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism Omega L to L Omega. Here S is the right Serre functor
+#! and L is the left Serre functor, Sigma is suspension and Omega is inverse suspension.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "LeftSerreInverseShiftComparison", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism L Omega to Omega L. Here S is the right Serre functor
+#! and L is the left Serre functor, Sigma is suspension and Omega is inverse suspension.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "InverseOfLeftSerreInverseShiftComparison", IsCapCategory );

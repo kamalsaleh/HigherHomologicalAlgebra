@@ -146,6 +146,50 @@ InverseOfCounitOfSerreAdjunctionWithGivenObject := rec(
   return_type := "morphism"
 ),
 
+RightSerreShiftComparisonWithGivenObjects := rec(
+  filter_list := [ "category", "object", "object", "object" ],
+  input_arguments_names := [ "cat", "A", "X", "B" ],
+  output_source_getter_string := "A",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "B",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "LeftSerreInverseShiftComparisonWithGivenObjects",
+  return_type := "morphism"
+),
+
+InverseOfRightSerreShiftComparisonWithGivenObjects := rec(
+  filter_list := [ "category", "object", "object", "object" ],
+  input_arguments_names := [ "cat", "A", "X", "B" ],
+  output_source_getter_string := "B",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "A",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "InverseOfLeftSerreInverseShiftComparisonWithGivenObjects",
+  return_type := "morphism"
+),
+
+LeftSerreInverseShiftComparisonWithGivenObjects := rec(
+  filter_list := [ "category", "object", "object", "object" ],
+  input_arguments_names := [ "cat", "A", "X", "B" ],
+  output_source_getter_string := "B",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "A",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "RightSerreShiftComparisonWithGivenObjects",
+  return_type := "morphism"
+),
+
+InverseOfLeftSerreInverseShiftComparisonWithGivenObjects := rec(
+  filter_list := [ "category", "object", "object", "object" ],
+  input_arguments_names := [ "cat", "A", "X", "B" ],
+  output_source_getter_string := "A",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "B",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "InverseOfRightSerreShiftComparisonWithGivenObjects",
+  return_type := "morphism"
+),
+
 StandardConeObject := rec(
   filter_list := [ "category", "morphism" ],
   return_type := "object"
@@ -192,21 +236,27 @@ MorphismFromStandardConeObjectWithGivenObjects := rec(
 ),
 
 ShiftOfObject := rec(
+  dual_operation := "InverseShiftOfObject",
   filter_list := [ "category", "object" ],
   return_type := "object"
 ),
 
 ShiftOfMorphismWithGivenObjects := rec(
+  dual_operation := "InverseShiftOfMorphismWithGivenObjects",
+  dual_arguments_reversed := true,
   filter_list := [ "category", "object", "morphism", "object" ],
   return_type := "morphism"
 ),
 
 InverseShiftOfObject := rec(
+  dual_operation := "ShiftOfObject",
   filter_list := [ "category", "object" ],
   return_type := "object"
 ),
 
 InverseShiftOfMorphismWithGivenObjects := rec(
+  dual_operation := "ShiftOfMorphismWithGivenObjects",
+  dual_arguments_reversed := true,
   input_arguments_names := [ "cat", "s", "alpha", "r" ],
   output_source_getter_string := "s",
   output_source_getter_preconditions := [ ],
