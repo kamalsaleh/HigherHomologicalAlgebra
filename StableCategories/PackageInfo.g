@@ -70,7 +70,7 @@ PackageDoc := rec(
 
 Dependencies := rec(
   GAP := ">= 4.13.0",
-  NeededOtherPackages := [ [ "CAP", ">= 2026.04-02" ],
+  NeededOtherPackages := [ [ "CAP", ">= 2026.12-22" ],
                            [ "GAPDoc", ">= 1.5" ],
                            [ "TriangulatedCategories", ">= 2026.12-01" ],
                            [ "QuotientCategories", ">= 2026.12-03" ],

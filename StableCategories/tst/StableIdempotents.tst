@@ -20,23 +20,23 @@ gap> block := j -> PreCompose( ProjectionInFactorOfDirectSum( C, l, j ),
 gap> w := ( block( 1 ) + 2 * block( 2 ) ) / S;;
 gap> defect := PreCompose( w, w ) - w;;
 gap> [ IsZeroForMorphisms( UnderlyingCell( defect ) ), IsZeroForMorphisms( defect ),
->       IsPrimitiveIdempotent( w ) ];
+>       IsPrimitiveIdempotentMorphism( w ) ];
 [ false, true, true ]
-gap> split := SplittingOfIdempotent( w );;
-gap> IsCongruentForMorphisms( S, PreCompose( split.projection, split.inclusion ), w )
->     and IsCongruentForMorphisms( S, PreCompose( split.inclusion, split.projection ),
->         IdentityMorphism( split.summand ) );
+gap> split := IdempotentSplitting( w );;
+gap> IsCongruentForMorphisms( S, PreCompose( split[2], split[1] ), w )
+>     and IsCongruentForMorphisms( S, PreCompose( split[1], split[2] ),
+>         IdentityMorphism( Source( split[1] ) ) );
 true
-gap> d := KrullSchmidtDecomposition( Source( w ) );;
+gap> d := KrullSchmidtDecompositionOfObject( S, Source( w ) );;
 gap> HasKrullSchmidtDecompositionFromAmbientCategory( Source( w ) );
 false
-gap> [ Length( d.summands ), VerifyPrimitiveIdempotents( Source( w ), d.idempotents ) ];
+gap> [ Length( d[1] ), VerifyPrimitiveIdempotents( Source( w ), ListN( d[2], d[1], { p, i } -> PreCompose( S, p, i ) ) ) ];
 [ 2, true ]
 
 # Request the ambient route explicitly even though stable coordinates exist.
 gap> d := KrullSchmidtDecompositionFromAmbientCategory( Source( w ) );;
 gap> [ Length( d.summands ), VerifyPrimitiveIdempotents( Source( w ), d.idempotents ) ];
 [ 2, true ]
-gap> IndecomposableSummands( P / S );
+gap> IndecomposableSummandsOfObject( P / S );
 [ ]
 gap> STOP_TEST( "StableIdempotents.tst", 1 );

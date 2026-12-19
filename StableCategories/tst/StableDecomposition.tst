@@ -17,23 +17,23 @@ gap> S := StableCategoryOfFrobeniusCategory( C,
 # factoring through projectives. No basis of stable Hom is provided.
 gap> Q := StableCategory( C, f -> IsZeroForMorphisms( S, f / S ) );;
 gap> T := DirectSum( C, [ M, P, M ] ) / Q;;
-gap> d := KrullSchmidtDecomposition( T );;
+gap> d := KrullSchmidtDecompositionOfObject( Q, T );;
 gap> HasKrullSchmidtDecompositionFromAmbientCategory( T );
 true
-gap> [ Length( d.summands ), Length( PrimitiveIdempotentsOfObject( T ) ) ];
+gap> [ Length( d[1] ), Length( PrimitiveIdempotentsOfIdentity( T ) ) ];
 [ 2, 2 ]
-gap> IndecomposableSummands( P / Q );
+gap> IndecomposableSummandsOfObject( P / Q );
 [ ]
-gap> IsIndecomposable( M / Q ) and not IsIndecomposable( P / Q );
+gap> IsIndecomposableObject( M / Q ) and not IsIndecomposableObject( P / Q );
 true
 gap> ids := [ 1 .. 2 ];;
-gap> entry := { i, j } -> PreCompose( Q, d.embeddings[i], d.projections[j] );;
+gap> entry := { i, j } -> PreCompose( Q, d[1][i], d[2][j] );;
 gap> ForAll( ids, i -> ForAll( ids, j ->
->     ( i = j and IsCongruentForMorphisms( Q, entry( i, j ), IdentityMorphism( d.summands[i] ) ) )
+>     ( i = j and IsCongruentForMorphisms( Q, entry( i, j ), IdentityMorphism( Source( d[1][i] ) ) ) )
 >     or ( i <> j and IsZeroForMorphisms( Q, entry( i, j ) ) ) ) );
 true
-gap> IsCongruentForMorphisms( Q, Sum( d.idempotents ), IdentityMorphism( T ) )
->     and ForAll( ids, i -> IsCongruentForMorphisms( Q, d.idempotents[i],
->         PreCompose( Q, d.projections[i], d.embeddings[i] ) ) );
+gap> IsCongruentForMorphisms( Q, Sum( PrimitiveIdempotentsOfIdentity( T ) ), IdentityMorphism( T ) )
+>     and ForAll( ids, i -> IsCongruentForMorphisms( Q, PrimitiveIdempotentsOfIdentity( T )[i],
+>         PreCompose( Q, d[2][i], d[1][i] ) ) );
 true
 gap> STOP_TEST( "StableDecomposition.tst", 1 );

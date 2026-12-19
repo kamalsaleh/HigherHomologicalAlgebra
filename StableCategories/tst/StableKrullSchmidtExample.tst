@@ -3,9 +3,14 @@ gap> LoadPackage( "StableCategories", false );;
 gap> START_TEST( "StableKrullSchmidtExample.tst" );
 gap> ReadPackage( "StableCategories", "examples/StableKrullSchmidt.g" );
 true
-gap> ForAll( Concatenation( dec.embeddings, dec.projections ), IsWellDefined );
+gap> IsList( dec ) and List( dec, Length ) = [ 3, 3 ];
 true
-gap> ForAll( ids, i -> IsCongruentForMorphisms( S, dec.idempotents[i],
->     PreCompose( S, dec.projections[i], dec.embeddings[i] ) ) );
+gap> ForAll( Concatenation( dec ), IsWellDefined );
+true
+gap> ForAll( projectors, IsPrimitiveIdempotentMorphism );
+true
+gap> IsCongruentForMorphisms( S, Sum( projectors ), IdentityMorphism( S, V ) );
+true
+gap> ForAll( summands, IsIndecomposableObject );
 true
 gap> STOP_TEST( "StableKrullSchmidtExample.tst", 1 );

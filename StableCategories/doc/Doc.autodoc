@@ -1605,9 +1605,11 @@ counit and cone of the identity.
 @InsertChunk SimpleOverDualNumbers
 
 @Subsection Krull-Schmidt decomposition modulo projectives
-With <Package>FpLinearCategories</Package> providing <C>StrictifyIdempotent</C>,
-a stable projector can be lifted, split in the ambient category and
-projected back. When Hom coordinates are unavailable,
+With <Package>FpLinearCategories</Package> loaded, the quotient derivation of
+<C>IdempotentSplitting</C> lifts a stable projector, splits it in the ambient
+category and projects both maps back. The two lists returned by
+<C>KrullSchmidtDecompositionOfObject</C> contain the embeddings and
+projections in the same order. When Hom coordinates are unavailable,
 <Package>FpLinearCategories</Package> automatically descends the ambient
 decomposition. Use <C>KrullSchmidtDecompositionFromAmbientCategory</C>
 to request this strategy even when stable Hom coordinates are available.

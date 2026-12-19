@@ -19,33 +19,35 @@ S := StableCategoryOfFrobeniusCategory( C,
     MonomorphismIntoInjectiveEnvelopeObject, EpimorphismFromProjectiveCoverObject );;
 T := DirectSum( C, [ M, N, P, M ] );;
 V := T / S;;
-[ Length( BasisOfExternalHom( C, T, T ) ), Length( BasisOfExternalHom( S, V, V ) ) ];
+[ DimensionOfExternalHom( C, T, T ), DimensionOfExternalHom( S, V, V ) ];
 #! [ 21, 9 ]
-dec := KrullSchmidtDecomposition( V );;
-[ Length( dec.summands ), VerifyPrimitiveIdempotents( V, dec.idempotents ) ];
+dec := KrullSchmidtDecompositionOfObject( S, V );;
+summands := IndecomposableSummandsOfObject( S, V );;
+projectors := ListN( dec[2], dec[1], { p, i } -> PreCompose( S, p, i ) );;
+[ Length( summands ), VerifyPrimitiveIdempotents( V, projectors ) ];
 #! [ 3, true ]
 # Both models have scalar stable endomorphisms. A nonzero composite
 # through an indecomposable therefore identifies the corresponding model.
 models := [ M / S, N / S ];;
-List( models, x -> Length( BasisOfExternalHom( S, x, x ) ) );
+List( models, x -> DimensionOfExternalHom( S, x, x ) );
 #! [ 1, 1 ]
 retract := { x, y } -> ForAny( BasisOfExternalHom( S, x, y ), f ->
     ForAny( BasisOfExternalHom( S, y, x ), g ->
         not IsZeroForMorphisms( S, PreCompose( S, f, g ) ) ) );;
-List( models, x -> Number( dec.summands, y -> retract( x, y ) ) );
+List( models, x -> Number( summands, y -> retract( x, y ) ) );
 #! [ 2, 1 ]
-IndecomposableSummands( P / S );
+IndecomposableSummandsOfObject( P / S );
 #! [ ]
 # Verify the biproduct identities modulo projectives.
 ids := [ 1 .. 3 ];;
-entry := { i, j } -> PreCompose( S, dec.embeddings[i], dec.projections[j] );;
+entry := { i, j } -> PreCompose( S, dec[1][i], dec[2][j] );;
 ForAll( ids, i -> ForAll( ids, j ->
     ( i = j and IsCongruentForMorphisms( S, entry( i, j ),
-        IdentityMorphism( S, dec.summands[i] ) ) ) or
+        IdentityMorphism( S, summands[i] ) ) ) or
     ( i <> j and IsZeroForMorphisms( S, entry( i, j ) ) ) ) );
 #! true
 IsCongruentForMorphisms( S,
-    Sum( ids, i -> PreCompose( S, dec.projections[i], dec.embeddings[i] ) ),
+    Sum( ids, i -> PreCompose( S, dec[2][i], dec[1][i] ) ),
     IdentityMorphism( S, V ) );
 #! true
 #! @EndExample
