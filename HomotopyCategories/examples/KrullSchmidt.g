@@ -21,7 +21,7 @@ DimensionOfExternalHom( K, M, M );
 dec := KrullSchmidtDecompositionOfObject( K, M );;
 summands := IndecomposableSummandsOfObject( K, M );;
 projectors := ListN( dec[2], dec[1], { p, i } -> PreCompose( K, p, i ) );;
-[ Length( summands ), VerifyPrimitiveIdempotents( M, projectors ) ];
+[ Length( summands ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( M, projectors ) ];
 #! [ 3, true ]
 ids := [ 1 .. 3 ];;
 entry := { i, j } -> PreCompose( K, dec[1][i], dec[2][j] );;

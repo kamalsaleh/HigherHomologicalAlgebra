@@ -30,7 +30,7 @@ true
 gap> d := KrullSchmidtDecompositionOfObject( S, Source( w ) );;
 gap> HasKrullSchmidtDecompositionOfObject( UnderlyingCell( Source( w ) ) );
 false
-gap> [ Length( d[1] ), VerifyPrimitiveIdempotents( Source( w ), ListN( d[2], d[1], { p, i } -> PreCompose( S, p, i ) ) ) ];
+gap> [ Length( d[1] ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( Source( w ), ListN( d[2], d[1], { p, i } -> PreCompose( S, p, i ) ) ) ];
 [ 2, true ]
 
 # Request the ambient route explicitly even though stable coordinates exist.
@@ -38,7 +38,7 @@ gap> T := DirectSum( C, [ P, M, M ] ) / S;;
 gap> d := KrullSchmidtDecompositionOfObject( T : UseAmbientDecomposition := true );;
 gap> HasKrullSchmidtDecompositionOfObject( UnderlyingCell( T ) );
 true
-gap> [ Length( d[1] ), VerifyPrimitiveIdempotents( T, ListN( d[2], d[1], { p, i } -> PreCompose( S, p, i ) ) ) ];
+gap> [ Length( d[1] ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( T, ListN( d[2], d[1], { p, i } -> PreCompose( S, p, i ) ) ) ];
 [ 2, true ]
 gap> IndecomposableSummandsOfObject( P / S );
 [ ]

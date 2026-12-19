@@ -24,7 +24,7 @@ V := T / S;;
 dec := KrullSchmidtDecompositionOfObject( S, V );;
 summands := IndecomposableSummandsOfObject( S, V );;
 projectors := ListN( dec[2], dec[1], { p, i } -> PreCompose( S, p, i ) );;
-[ Length( summands ), VerifyPrimitiveIdempotents( V, projectors ) ];
+[ Length( summands ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( V, projectors ) ];
 #! [ 3, true ]
 # Both models have scalar stable endomorphisms. A nonzero composite
 # through an indecomposable therefore identifies the corresponding model.
