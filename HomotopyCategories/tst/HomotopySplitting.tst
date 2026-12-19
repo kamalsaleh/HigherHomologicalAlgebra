@@ -14,11 +14,11 @@ gap> check := function( K )
 >     Assert( 0, not IsZeroForMorphisms( UnderlyingCell( defect ) ) );
 >     Assert( 0, IsZeroForMorphisms( K, defect ) );
 >     Assert( 0, not IsOne( w ) and not IsZeroForMorphisms( K, w ) );
->     s := SplittingOfIdempotent( w );
->     Assert( 0, IsWellDefined( s.inclusion ) and IsWellDefined( s.projection ) );
->     Assert( 0, IsCongruentForMorphisms( K, PreCompose( s.inclusion, s.projection ),
->         IdentityMorphism( s.summand ) ) );
->     Assert( 0, IsCongruentForMorphisms( K, PreCompose( s.projection, s.inclusion ), w ) );
+>     s := IdempotentSplitting( w );
+>     Assert( 0, IsWellDefined( s[1] ) and IsWellDefined( s[2] ) );
+>     Assert( 0, IsCongruentForMorphisms( K, PreCompose( s[1], s[2] ),
+>         IdentityMorphism( Source( s[1] ) ) ) );
+>     Assert( 0, IsCongruentForMorphisms( K, PreCompose( s[2], s[1] ), w ) );
 > end;;
 gap> check( HomotopyCategoryByCochains( D ) );
 gap> check( HomotopyCategoryByChains( D ) );

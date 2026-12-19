@@ -8,12 +8,12 @@ gap> D := AdditiveClosure( A );;
 gap> K := HomotopyCategoryByCochains( D );;
 gap> u := CreateComplex( K, AsAdditiveClosureObject( A.u ), 1 );;
 gap> X := DirectSum( K, [ u, u ] );; T := UnderlyingCell( X );;
-gap> CanSplitIdempotents( CapCategory( T ), T );
+gap> CanCompute( CapCategory( T ), "IdempotentSplitting" );
 true
-gap> d := KrullSchmidtDecomposition( X );;
-gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d.summands ) ];
+gap> d := KrullSchmidtDecompositionOfObject( K, X );;
+gap> [ HasKrullSchmidtDecompositionFromAmbientCategory( X ), Length( d[1] ) ];
 [ true, 2 ]
-gap> IsCongruentForMorphisms( K, Sum( d.idempotents ), IdentityMorphism( X ) );
+gap> IsCongruentForMorphisms( K, Sum( ListN( d[2], d[1], { p, i } -> PreCompose( K, p, i ) ) ), IdentityMorphism( X ) );
 true
 
 # A single uncertified term rules out the degreewise certificate.

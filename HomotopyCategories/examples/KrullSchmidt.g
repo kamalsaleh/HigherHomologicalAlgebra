@@ -16,20 +16,22 @@ v := Range( a );;
 r := UniversalMorphismIntoDirectSum( D, [ u, v, v ], u,
     [ ZeroMorphism( D, u, u ), a, 2*a ] );;
 M := CreateComplex( K, [ r ], 0 );;
-Length( BasisOfExternalHom( K, M, M ) );
+DimensionOfExternalHom( K, M, M );
 #! 5
-dec := KrullSchmidtDecomposition( M );;
-[ Length( dec.summands ), VerifyPrimitiveIdempotents( M, dec.idempotents ) ];
+dec := KrullSchmidtDecompositionOfObject( K, M );;
+summands := IndecomposableSummandsOfObject( K, M );;
+projectors := ListN( dec[2], dec[1], { p, i } -> PreCompose( K, p, i ) );;
+[ Length( summands ), VerifyPrimitiveIdempotents( M, projectors ) ];
 #! [ 3, true ]
 ids := [ 1 .. 3 ];;
-entry := { i, j } -> PreCompose( K, dec.embeddings[i], dec.projections[j] );;
+entry := { i, j } -> PreCompose( K, dec[1][i], dec[2][j] );;
 ForAll( ids, i -> ForAll( ids, j ->
     ( i = j and IsCongruentForMorphisms( K, entry( i, j ),
-        IdentityMorphism( K, dec.summands[i] ) ) ) or
+        IdentityMorphism( K, summands[i] ) ) ) or
     ( i <> j and IsZeroForMorphisms( K, entry( i, j ) ) ) ) );
 #! true
 IsCongruentForMorphisms( K,
-    Sum( ids, i -> PreCompose( K, dec.projections[i], dec.embeddings[i] ) ),
+    Sum( ids, i -> PreCompose( K, dec[2][i], dec[1][i] ) ),
     IdentityMorphism( K, M ) );
 #! true
 models := [ CreateComplex( K, u, 1 ), CreateComplex( K, v, 1 ),
@@ -38,13 +40,13 @@ models := [ CreateComplex( K, u, 1 ), CreateComplex( K, v, 1 ),
 retract := { x, y } -> ForAny( BasisOfExternalHom( K, x, y ), f ->
     ForAny( BasisOfExternalHom( K, y, x ), g ->
         not IsZeroForMorphisms( K, PreCompose( K, f, g ) ) ) );;
-SortedList( List( models, x -> PositionProperty( dec.summands, y -> retract( x, y ) ) ) );
+SortedList( List( models, x -> PositionProperty( summands, y -> retract( x, y ) ) ) );
 #! [ 1, 2, 3 ]
 # A contractible disk contributes no indecomposable summand.
 disk := CreateComplex( K, [ IdentityMorphism( D, u ) ], 0 );;
-IndecomposableSummands( disk );
+IndecomposableSummandsOfObject( disk );
 #! [ ]
-Length( IndecomposableSummands( DirectSum( K, [ models[3], disk, models[3] ] ) ) );
+Length( IndecomposableSummandsOfObject( DirectSum( K, [ models[3], disk, models[3] ] ) ) );
 #! 2
 #! @EndExample
 #! @EndChunk

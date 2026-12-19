@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-# Work in HomotopyCategories, which already depends on both packages.
+# Compatibility for objects whose terms split individually even when
+# the base category has no uniform splitting operation.
 if IsBoundGlobal( "CanSplitIdempotents" ) then
 
 # The degreewise algorithm below needs a finite interval and splittings
@@ -24,6 +25,9 @@ fi;
 InstallMethod( SplittingOfIdempotent, [ IsComplexesCategory, IsChainOrCochainMorphism ],
   function ( C, e )
     local X, lo, hi, parts, step, start, diffs, Y, i, p;
+    if CanCompute( C, "IdempotentSplitting" ) then
+        TryNextMethod( );
+    fi;
 
     X := Source( e );
     if not IsIdenticalObj( C, CapCategory( e ) ) or not IsEqualForObjects( C, X, Range( e ) ) then
@@ -64,6 +68,9 @@ if IsBoundGlobal( "StrictifyIdempotent" ) then
 InstallMethod( SplittingOfIdempotent, [ IsHomotopyCategory, IsHomotopyCategoryMorphism ],
   function ( K, w )
     local X, s, Y;
+    if CanCompute( K, "IdempotentSplitting" ) then
+        TryNextMethod( );
+    fi;
 
     if not IsIdenticalObj( K, CapCategory( w ) ) then
         Error( "the idempotent must belong to the supplied homotopy category" );
