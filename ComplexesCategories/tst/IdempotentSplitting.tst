@@ -38,6 +38,8 @@ gap> e := CreateComplexMorphism( C, X, j -> q, X );;
 # unbounded maps is not decidable by enumerating their components.
 gap> SetIsIdempotent( e, IsIdempotent( q ) );
 gap> s := IdempotentSplitting( C, e );;
+gap> IdempotentSplittingOrFail( C, e ) <> fail;
+true
 gap> ForAll( [ -100, 0, 100 ], j -> IsOne( PreCompose( s[1][j], s[2][j] ) ) and
 >     PreCompose( s[2][j], s[1][j] ) = q );
 true

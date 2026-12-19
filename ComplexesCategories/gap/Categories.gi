@@ -623,3 +623,50 @@ AddDerivationToCAP( IdempotentSplitting,
              CreateComplexMorphism( cat, X, j -> parts[j][2], Y ) ];
 end : CategoryFilter := IsComplexesCategory,
       CategoryGetters := rec( base := UnderlyingCategory ) );
+
+# A partial splitter must succeed in every degree before returning a pair.
+# Only a total splitter can safely defer these computations indefinitely.
+AddDerivationToCAP( IdempotentSplittingOrFail,
+    "Try to split a bounded projector degreewise",
+    [ [ IdempotentSplittingOrFail, 2, UnderlyingCategory ], [ PreCompose, 4, UnderlyingCategory ] ],
+  function ( cat, e )
+    local base, X, lo, hi, parts, j, s, step, start, diffs, Y;
+
+    base := UnderlyingCategory( cat );
+    X := Source( e );
+    lo := LowerBound( X );
+    hi := UpperBound( X );
+    if hi < lo then
+        return [ e, e ];
+    elif not IsInt( lo ) or not IsInt( hi ) then
+        return fail;
+    fi;
+
+    parts := [ ];
+    for j in [ lo .. hi ] do
+        s := IdempotentSplittingOrFail( base, e[j] );
+        if s = fail then
+            return fail;
+        fi;
+        Add( parts, s );
+    od;
+
+    if lo = hi then
+        Y := CreateComplex( cat, Source( parts[1][1] ), lo );
+    else
+        if IsComplexesCategoryByCochains( cat ) then
+            step := 1;
+            start := lo;
+        else
+            step := -1;
+            start := lo + 1;
+        fi;
+        diffs := List( [ start .. start + hi - lo - 1 ], j ->
+            PreCompose( base, parts[j-lo+1][1],
+                PreCompose( base, X^j, parts[j+step-lo+1][2] ) ) );
+        Y := CreateComplex( cat, diffs, start );
+    fi;
+    return [ CreateComplexMorphism( cat, Y, List( parts, s -> s[1] ), lo, X ),
+             CreateComplexMorphism( cat, X, List( parts, s -> s[2] ), lo, Y ) ];
+end : CategoryFilter := IsComplexesCategory,
+      CategoryGetters := rec( base := UnderlyingCategory ) );
