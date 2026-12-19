@@ -130,6 +130,31 @@ InstallMethod( AddDomainMorphismByOctahedralAxiomWithGivenObjects,
     )
 );
 
+## IdentityFactorizationThroughObjectOrFail
+InstallMethod( AddIdentityFactorizationThroughObjectOrFail,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "IdentityFactorizationThroughObjectOrFail", category, func, -1 );
+    
+end );
+
+InstallMethod( AddIdentityFactorizationThroughObjectOrFail,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "IdentityFactorizationThroughObjectOrFail", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
 ## InverseOfCounitOfSerreAdjunctionWithGivenObject
 InstallMethod( AddInverseOfCounitOfSerreAdjunctionWithGivenObject,
                [ IsCapCategory, IsFunction ],

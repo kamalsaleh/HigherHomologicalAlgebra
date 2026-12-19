@@ -174,6 +174,13 @@ DeclareOperation( "LeftSerreInverseShiftComparisonWithGivenObjects", [ IsCapCate
 DeclareOperation( "InverseOfLeftSerreInverseShiftComparisonWithGivenObjects", [ IsCapCategoryObject, IsCapCategoryObject, IsCapCategoryObject ] );
 
 #! @Description
+#! Return pairs $[u_i:X \to A,v_i:A \to X]$ with $\sum_i v_i u_i=1_X$.
+#! Return fail if X is outside the additive closure of A.
+#! @Arguments X, A
+#! @Returns a list of pairs of morphisms or fail
+DeclareOperation( "IdentityFactorizationThroughObjectOrFail", [ IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
 #! The argument is a morphism $\alpha:A\to B$ in a triangulated category.
 #! The output is the standard cone object $C(\alpha)$ of $\alpha$.
 #! @Arguments alpha

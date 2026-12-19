@@ -649,3 +649,32 @@ AddDerivationToCAP( InverseOfLeftSerreInverseShiftComparisonWithGivenObjects,
     return LinearCombinationOfMorphisms( cat, A, coordinates,
         BasisOfExternalHom( cat, A, B ), B );
 end : CategoryFilter := IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( IdentityFactorizationThroughObjectOrFail,
+    "Express the identity in the span of composites through the given object",
+    [ [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 2 ], [ PreCompose, 4 ],
+      [ CoefficientsOfMorphism, 5 ], [ LinearCombinationOfMorphisms, 2 ] ],
+  function ( cat, X, A )
+    local id, U, V, rows, sol, n, block;
+
+    id := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
+    if ForAll( id, IsZero ) then
+        return [ ];
+    fi;
+    U := BasisOfExternalHom( cat, X, A );
+    V := BasisOfExternalHom( cat, A, X );
+    if IsEmpty( U ) or IsEmpty( V ) then
+        return fail;
+    fi;
+    rows := Concatenation( List( U, u -> List( V, v ->
+        CoefficientsOfMorphism( cat, PreCompose( cat, u, v ) ) ) ) );
+    sol := SolutionMat( rows, id );
+    if sol = fail then
+        return fail;
+    fi;
+    n := Length( V );
+    block := i -> sol{ ( i - 1 ) * n + [ 1 .. n ] };
+    return List( Filtered( [ 1 .. Length( U ) ], i -> not ForAll( block( i ), IsZero ) ),
+        i -> [ U[i], LinearCombinationOfMorphisms( cat, A, block( i ), V, X ) ] );
+end : CategoryFilter := IsHomFiniteLinearCategory );
