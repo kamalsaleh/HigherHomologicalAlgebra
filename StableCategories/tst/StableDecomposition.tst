@@ -18,6 +18,8 @@ gap> S := StableCategoryOfFrobeniusCategory( C,
 gap> Q := StableCategory( C, f -> IsZeroForMorphisms( S, f / S ) );;
 gap> T := DirectSum( C, [ M, P, M ] ) / Q;;
 gap> d := KrullSchmidtDecomposition( T );;
+gap> HasKrullSchmidtDecompositionFromAmbientCategory( T );
+true
 gap> [ Length( d.summands ), Length( PrimitiveIdempotentsOfObject( T ) ) ];
 [ 2, 2 ]
 gap> IndecomposableSummands( P / Q );
