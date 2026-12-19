@@ -102,6 +102,50 @@ LeftSerreMorphismWithGivenObjects := rec(
   return_type := "morphism"
 ),
 
+UnitOfSerreAdjunctionWithGivenObject := rec(
+  filter_list := [ "category", "object", "object" ],
+  input_arguments_names := [ "cat", "X", "Y" ],
+  output_source_getter_string := "X",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "Y",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "CounitOfSerreAdjunctionWithGivenObject",
+  return_type := "morphism"
+),
+
+InverseOfUnitOfSerreAdjunctionWithGivenObject := rec(
+  filter_list := [ "category", "object", "object" ],
+  input_arguments_names := [ "cat", "X", "Y" ],
+  output_source_getter_string := "Y",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "X",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "InverseOfCounitOfSerreAdjunctionWithGivenObject",
+  return_type := "morphism"
+),
+
+CounitOfSerreAdjunctionWithGivenObject := rec(
+  filter_list := [ "category", "object", "object" ],
+  input_arguments_names := [ "cat", "X", "Y" ],
+  output_source_getter_string := "Y",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "X",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "UnitOfSerreAdjunctionWithGivenObject",
+  return_type := "morphism"
+),
+
+InverseOfCounitOfSerreAdjunctionWithGivenObject := rec(
+  filter_list := [ "category", "object", "object" ],
+  input_arguments_names := [ "cat", "X", "Y" ],
+  output_source_getter_string := "X",
+  output_source_getter_preconditions := [ ],
+  output_range_getter_string := "Y",
+  output_range_getter_preconditions := [ ],
+  dual_operation := "InverseOfUnitOfSerreAdjunctionWithGivenObject",
+  return_type := "morphism"
+),
+
 StandardConeObject := rec(
   filter_list := [ "category", "morphism" ],
   return_type := "object"

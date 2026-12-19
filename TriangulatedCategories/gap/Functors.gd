@@ -106,3 +106,31 @@ DeclareAttribute( "RightSerreFunctor", IsCapCategory );
 #! @Arguments C
 #! @Returns a CAP functor
 DeclareAttribute( "LeftSerreFunctor", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism Id to S L. Here S is the right Serre functor
+#! and L is the left Serre functor with L left adjoint to S.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "UnitOfSerreAdjunction", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism S L to Id. Here S is the right Serre functor
+#! and L is the left Serre functor with L left adjoint to S.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "InverseOfUnitOfSerreAdjunction", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism L S to Id. Here S is the right Serre functor
+#! and L is the left Serre functor with L left adjoint to S.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "CounitOfSerreAdjunction", IsCapCategory );
+
+#! @Description
+#! Return the natural isomorphism Id to L S. Here S is the right Serre functor
+#! and L is the left Serre functor with L left adjoint to S.
+#! @Arguments C
+#! @Returns a natural isomorphism
+DeclareAttribute( "InverseOfCounitOfSerreAdjunction", IsCapCategory );

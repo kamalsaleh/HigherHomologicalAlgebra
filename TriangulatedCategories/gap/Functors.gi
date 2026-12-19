@@ -299,3 +299,59 @@ InstallMethod( LeftSerreFunctor, [ IsCapCategory ],
     AddMorphismFunction( F, LeftSerreMorphismWithGivenObjects );
     return F;
 end );
+
+##
+InstallMethod( UnitOfSerreAdjunction, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "UnitOfSerreAdjunctionWithGivenObject" ) then
+        Error( "UnitOfSerreAdjunction is not computable" );
+    fi;
+    nat := NaturalTransformation( "Id -> S L",
+        IdentityFunctor( C ), PreCompose( LeftSerreFunctor( C ), RightSerreFunctor( C ) ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> UnitOfSerreAdjunctionWithGivenObject( C, X, t ) );
+    return nat;
+end );
+
+##
+InstallMethod( InverseOfUnitOfSerreAdjunction, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "InverseOfUnitOfSerreAdjunctionWithGivenObject" ) then
+        Error( "InverseOfUnitOfSerreAdjunction is not computable" );
+    fi;
+    nat := NaturalTransformation( "S L -> Id",
+        PreCompose( LeftSerreFunctor( C ), RightSerreFunctor( C ) ), IdentityFunctor( C ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> InverseOfUnitOfSerreAdjunctionWithGivenObject( C, X, s ) );
+    return nat;
+end );
+
+##
+InstallMethod( CounitOfSerreAdjunction, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "CounitOfSerreAdjunctionWithGivenObject" ) then
+        Error( "CounitOfSerreAdjunction is not computable" );
+    fi;
+    nat := NaturalTransformation( "L S -> Id",
+        PreCompose( RightSerreFunctor( C ), LeftSerreFunctor( C ) ), IdentityFunctor( C ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> CounitOfSerreAdjunctionWithGivenObject( C, X, s ) );
+    return nat;
+end );
+
+##
+InstallMethod( InverseOfCounitOfSerreAdjunction, [ IsCapCategory ],
+  function ( C )
+    local nat;
+
+    if not CanCompute( C, "InverseOfCounitOfSerreAdjunctionWithGivenObject" ) then
+        Error( "InverseOfCounitOfSerreAdjunction is not computable" );
+    fi;
+    nat := NaturalTransformation( "Id -> L S",
+        IdentityFunctor( C ), PreCompose( RightSerreFunctor( C ), LeftSerreFunctor( C ) ) );
+    AddNaturalTransformationFunction( nat, { s, X, t } -> InverseOfCounitOfSerreAdjunctionWithGivenObject( C, X, t ) );
+    return nat;
+end );

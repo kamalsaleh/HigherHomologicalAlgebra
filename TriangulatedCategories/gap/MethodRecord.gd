@@ -118,6 +118,34 @@ DeclareOperation( "LeftSerreMorphismWithGivenObjects",
                   [ IsCapCategoryObject, IsCapCategoryMorphism, IsCapCategoryObject ] );
 
 #! @Description
+#! Component of the natural isomorphism Id to S L at <A>X</A> with
+#! the composite image <A>Y</A> given.
+#! @Arguments X, Y
+#! @Returns a morphism
+DeclareOperation( "UnitOfSerreAdjunctionWithGivenObject", [ IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
+#! Component of the natural isomorphism S L to Id at <A>X</A> with
+#! the composite image <A>Y</A> given.
+#! @Arguments X, Y
+#! @Returns a morphism
+DeclareOperation( "InverseOfUnitOfSerreAdjunctionWithGivenObject", [ IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
+#! Component of the natural isomorphism L S to Id at <A>X</A> with
+#! the composite image <A>Y</A> given.
+#! @Arguments X, Y
+#! @Returns a morphism
+DeclareOperation( "CounitOfSerreAdjunctionWithGivenObject", [ IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
+#! Component of the natural isomorphism Id to L S at <A>X</A> with
+#! the composite image <A>Y</A> given.
+#! @Arguments X, Y
+#! @Returns a morphism
+DeclareOperation( "InverseOfCounitOfSerreAdjunctionWithGivenObject", [ IsCapCategoryObject, IsCapCategoryObject ] );
+
+#! @Description
 #! The argument is a morphism $\alpha:A\to B$ in a triangulated category.
 #! The output is the standard cone object $C(\alpha)$ of $\alpha$.
 #! @Arguments alpha

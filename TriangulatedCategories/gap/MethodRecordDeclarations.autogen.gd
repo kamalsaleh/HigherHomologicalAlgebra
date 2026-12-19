@@ -51,6 +51,25 @@ DeclareOperation( "AddAuslanderReitenTriangleStartingInOrFail",
 #! @Description
 #! The arguments are a category $C$ and a function $F$.
 #! This operation adds the given function $F$
+#! to the category for the basic operation `CounitOfSerreAdjunctionWithGivenObject`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( X, Y ) \mapsto \mathtt{CounitOfSerreAdjunctionWithGivenObject}(X, Y)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddCounitOfSerreAdjunctionWithGivenObject",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddCounitOfSerreAdjunctionWithGivenObject",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
 #! to the category for the basic operation `CounitOfShiftAdjunctionWithGivenObject`.
 #! Optionally, a weight (default: 100) can be specified which should roughly correspond
 #! to the computational complexity of the function (lower weight = less complex = faster execution).
@@ -89,6 +108,25 @@ DeclareOperation( "AddDomainMorphismByOctahedralAxiomWithGivenObjects",
 #! @Description
 #! The arguments are a category $C$ and a function $F$.
 #! This operation adds the given function $F$
+#! to the category for the basic operation `InverseOfCounitOfSerreAdjunctionWithGivenObject`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( X, Y ) \mapsto \mathtt{InverseOfCounitOfSerreAdjunctionWithGivenObject}(X, Y)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddInverseOfCounitOfSerreAdjunctionWithGivenObject",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddInverseOfCounitOfSerreAdjunctionWithGivenObject",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
 #! to the category for the basic operation `InverseOfCounitOfShiftAdjunctionWithGivenObject`.
 #! Optionally, a weight (default: 100) can be specified which should roughly correspond
 #! to the computational complexity of the function (lower weight = less complex = faster execution).
@@ -100,6 +138,25 @@ DeclareOperation( "AddInverseOfCounitOfShiftAdjunctionWithGivenObject",
 
 #! @Arguments C, F, weight
 DeclareOperation( "AddInverseOfCounitOfShiftAdjunctionWithGivenObject",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `InverseOfUnitOfSerreAdjunctionWithGivenObject`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( X, Y ) \mapsto \mathtt{InverseOfUnitOfSerreAdjunctionWithGivenObject}(X, Y)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddInverseOfUnitOfSerreAdjunctionWithGivenObject",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddInverseOfUnitOfSerreAdjunctionWithGivenObject",
                   [ IsCapCategory, IsFunction, IsInt ] );
 #! @EndGroup
 
@@ -651,6 +708,25 @@ DeclareOperation( "AddStandardConeObject",
 
 #! @Arguments C, F, weight
 DeclareOperation( "AddStandardConeObject",
+                  [ IsCapCategory, IsFunction, IsInt ] );
+#! @EndGroup
+
+
+#! @BeginGroup
+#! @Description
+#! The arguments are a category $C$ and a function $F$.
+#! This operation adds the given function $F$
+#! to the category for the basic operation `UnitOfSerreAdjunctionWithGivenObject`.
+#! Optionally, a weight (default: 100) can be specified which should roughly correspond
+#! to the computational complexity of the function (lower weight = less complex = faster execution).
+#! $F: ( X, Y ) \mapsto \mathtt{UnitOfSerreAdjunctionWithGivenObject}(X, Y)$.
+#! @Returns nothing
+#! @Arguments C, F
+DeclareOperation( "AddUnitOfSerreAdjunctionWithGivenObject",
+                  [ IsCapCategory, IsFunction ] );
+
+#! @Arguments C, F, weight
+DeclareOperation( "AddUnitOfSerreAdjunctionWithGivenObject",
                   [ IsCapCategory, IsFunction, IsInt ] );
 #! @EndGroup
 

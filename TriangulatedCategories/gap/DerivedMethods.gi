@@ -510,3 +510,80 @@ AddDerivationToCAP( MinimalLeftAlmostSplitMorphism,
     fi;
     return triangle[2];
 end : CategoryFilter := IsTriangulatedCategory and IsCategoryWithLeftAlmostSplitMorphisms );
+
+# For row-major pairings B and D solve D v = B^t id. For the shift
+# comparison the rows of D are first transported by suspension.
+BindGlobal( "TRIANGULATED_CATEGORIES_SERRE_COMPARISON", function ( B, D, id, transport )
+    local n, matrix, rhs, rows, solution;
+
+    n := Length( id );
+    if Length( B ) <> n^2 or Length( D ) <> n^2 then
+        Error( "incompatible dimensions in the Serre comparison" );
+    fi;
+    matrix := entries -> List( [ 0 .. n - 1 ], i -> entries{ i * n + [ 1 .. n ] } );
+    rhs := id * matrix( B );
+    rows := matrix( D );
+    if transport <> fail then
+        rows := transport * rows;
+        rhs := -rhs;
+    fi;
+    solution := SolutionMat( TransposedMat( rows ), rhs );
+    if solution = fail then
+        Error( "inconsistent Serre comparison" );
+    fi;
+    return solution;
+end );
+
+##
+AddDerivationToCAP( UnitOfSerreAdjunctionWithGivenObject,
+    "Represent the left Serre trace by the right Serre pairing",
+    [ [ LeftSerreObject, 1 ], [ LeftSerrePairing, 1 ], [ RightSerrePairing, 1 ],
+      [ CoefficientsOfMorphism, 1 ], [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 1 ],
+      [ ZeroMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
+  function ( cat, X, Y )
+    local id, coordinates;
+
+    id := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
+    if IsEmpty( id ) then
+        return ZeroMorphism( cat, X, Y );
+    fi;
+    coordinates := TRIANGULATED_CATEGORIES_SERRE_COMPARISON(
+        LeftSerrePairing( cat, X, X ),
+        RightSerrePairing( cat, LeftSerreObject( cat, X ), X ), id, fail );
+    return LinearCombinationOfMorphisms( cat, X, coordinates,
+        BasisOfExternalHom( cat, X, Y ), Y );
+end : CategoryFilter := IsCategoryWithRightSerreDuality and IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( InverseOfUnitOfSerreAdjunctionWithGivenObject,
+    "Invert the component of UnitOfSerreAdjunction",
+    [ [ UnitOfSerreAdjunctionWithGivenObject, 1 ], [ InverseForMorphisms, 1 ] ],
+    { cat, X, Y } -> InverseForMorphisms( cat, UnitOfSerreAdjunctionWithGivenObject( cat, X, Y ) )
+    : CategoryFilter := IsCategoryWithRightSerreDuality and IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( CounitOfSerreAdjunctionWithGivenObject,
+    "Represent the right Serre trace by the left Serre pairing",
+    [ [ RightSerreObject, 1 ], [ RightSerrePairing, 1 ], [ LeftSerrePairing, 1 ],
+      [ CoefficientsOfMorphism, 1 ], [ IdentityMorphism, 1 ], [ BasisOfExternalHom, 1 ],
+      [ ZeroMorphism, 1 ], [ LinearCombinationOfMorphisms, 1 ] ],
+  function ( cat, X, Y )
+    local id, coordinates;
+
+    id := CoefficientsOfMorphism( cat, IdentityMorphism( cat, X ) );
+    if IsEmpty( id ) then
+        return ZeroMorphism( cat, Y, X );
+    fi;
+    coordinates := TRIANGULATED_CATEGORIES_SERRE_COMPARISON(
+        RightSerrePairing( cat, X, X ),
+        LeftSerrePairing( cat, RightSerreObject( cat, X ), X ), id, fail );
+    return LinearCombinationOfMorphisms( cat, Y, coordinates,
+        BasisOfExternalHom( cat, Y, X ), X );
+end : CategoryFilter := IsCategoryWithRightSerreDuality and IsCategoryWithLeftSerreDuality );
+
+##
+AddDerivationToCAP( InverseOfCounitOfSerreAdjunctionWithGivenObject,
+    "Invert the component of CounitOfSerreAdjunction",
+    [ [ CounitOfSerreAdjunctionWithGivenObject, 1 ], [ InverseForMorphisms, 1 ] ],
+    { cat, X, Y } -> InverseForMorphisms( cat, CounitOfSerreAdjunctionWithGivenObject( cat, X, Y ) )
+    : CategoryFilter := IsCategoryWithRightSerreDuality and IsCategoryWithLeftSerreDuality );

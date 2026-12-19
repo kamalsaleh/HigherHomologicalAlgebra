@@ -55,6 +55,31 @@ InstallMethod( AddAuslanderReitenTriangleStartingInOrFail,
     )
 );
 
+## CounitOfSerreAdjunctionWithGivenObject
+InstallMethod( AddCounitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "CounitOfSerreAdjunctionWithGivenObject", category, func, -1 );
+    
+end );
+
+InstallMethod( AddCounitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "CounitOfSerreAdjunctionWithGivenObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
 ## CounitOfShiftAdjunctionWithGivenObject
 InstallMethod( AddCounitOfShiftAdjunctionWithGivenObject,
                [ IsCapCategory, IsFunction ],
@@ -105,6 +130,31 @@ InstallMethod( AddDomainMorphismByOctahedralAxiomWithGivenObjects,
     )
 );
 
+## InverseOfCounitOfSerreAdjunctionWithGivenObject
+InstallMethod( AddInverseOfCounitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "InverseOfCounitOfSerreAdjunctionWithGivenObject", category, func, -1 );
+    
+end );
+
+InstallMethod( AddInverseOfCounitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "InverseOfCounitOfSerreAdjunctionWithGivenObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
 ## InverseOfCounitOfShiftAdjunctionWithGivenObject
 InstallMethod( AddInverseOfCounitOfShiftAdjunctionWithGivenObject,
                [ IsCapCategory, IsFunction ],
@@ -125,6 +175,31 @@ InstallMethod( AddInverseOfCounitOfShiftAdjunctionWithGivenObject,
         function( CAP_NAMED_ARGUMENTS, category, func, weight )
             
             AddCapOperation( "InverseOfCounitOfShiftAdjunctionWithGivenObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## InverseOfUnitOfSerreAdjunctionWithGivenObject
+InstallMethod( AddInverseOfUnitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "InverseOfUnitOfSerreAdjunctionWithGivenObject", category, func, -1 );
+    
+end );
+
+InstallMethod( AddInverseOfUnitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "InverseOfUnitOfSerreAdjunctionWithGivenObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
             
         end
     )
@@ -943,6 +1018,31 @@ InstallMethod( AddStandardConeObject,
         function( CAP_NAMED_ARGUMENTS, category, func, weight )
             
             AddCapOperation( "StandardConeObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
+            
+        end
+    )
+);
+
+## UnitOfSerreAdjunctionWithGivenObject
+InstallMethod( AddUnitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction ],
+               
+  function( category, func )
+    
+    AddCapOperation( "UnitOfSerreAdjunctionWithGivenObject", category, func, -1 );
+    
+end );
+
+InstallMethod( AddUnitOfSerreAdjunctionWithGivenObject,
+               [ IsCapCategory, IsFunction, IsInt ],
+               
+    FunctionWithNamedArguments(
+        [
+            [ "IsPrecompiledDerivation", false ],
+        ],
+        function( CAP_NAMED_ARGUMENTS, category, func, weight )
+            
+            AddCapOperation( "UnitOfSerreAdjunctionWithGivenObject", category, func, weight : IsPrecompiledDerivation := CAP_NAMED_ARGUMENTS.IsPrecompiledDerivation );
             
         end
     )
