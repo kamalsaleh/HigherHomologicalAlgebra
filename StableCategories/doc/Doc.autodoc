@@ -1611,7 +1611,7 @@ category and projects both maps back. The two lists returned by
 <C>KrullSchmidtDecompositionOfObject</C> contain the embeddings and
 projections in the same order. When Hom coordinates are unavailable,
 <Package>FpLinearCategories</Package> automatically descends the ambient
-decomposition. Use <C>KrullSchmidtDecompositionFromAmbientCategory</C>
+decomposition. Set <C>UseAmbientDecomposition := true</C> on a fresh object
 to request this strategy even when stable Hom coordinates are available.
 The endomorphism ring of each surviving summand is a nonzero quotient
 of a local ring and hence local.
