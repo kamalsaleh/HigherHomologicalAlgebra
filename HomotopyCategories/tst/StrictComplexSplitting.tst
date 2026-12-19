@@ -13,11 +13,11 @@ gap> check := function( C )
 >     T := DirectSum( C, l );
 >     e := PreCompose( ProjectionInFactorOfDirectSum( C, l, 1 ),
 >         InjectionOfCofactorOfDirectSum( C, l, 1 ) );
->     s := SplittingOfIdempotent( e );
->     Assert( 0, IsWellDefined( s.summand ) and IsWellDefined( s.inclusion )
->         and IsWellDefined( s.projection ) );
->     Assert( 0, IsOne( PreCompose( s.inclusion, s.projection ) ) );
->     Assert( 0, IsCongruentForMorphisms( C, PreCompose( s.projection, s.inclusion ), e ) );
+>     s := IdempotentSplittingOrFail( C, e );
+>     Assert( 0, IsWellDefined( Source( s[1] ) ) and IsWellDefined( s[1] )
+>         and IsWellDefined( s[2] ) );
+>     Assert( 0, IsOne( PreCompose( s[1], s[2] ) ) );
+>     Assert( 0, IsCongruentForMorphisms( C, PreCompose( s[2], s[1] ), e ) );
 > end;;
 gap> check( ComplexesCategoryByCochains( D ) );
 gap> check( ComplexesCategoryByChains( D ) );

@@ -7,9 +7,6 @@
 ReadPackage( "HomotopyCategories", "gap/Categories.gi" );
 ReadPackage( "HomotopyCategories", "gap/Objects.gi" );
 ReadPackage( "HomotopyCategories", "gap/Morphisms.gi" );
-if IsBoundGlobal( "SplittingOfIdempotent" ) then
-    ReadPackage( "HomotopyCategories", "gap/Idempotents.gi" );
-fi;
 ReadPackage( "HomotopyCategories", "gap/HomStructure.gi" );
 ReadPackage( "HomotopyCategories", "gap/TriangulatedStructure.gi" );
 ReadPackage( "HomotopyCategories", "gap/Convolution.gi" );
