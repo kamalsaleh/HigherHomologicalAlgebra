@@ -15,15 +15,20 @@ QUIT;
 GAP
 ```
 
-Both runs start at the middle simple in degree zero. The matrix run lifts it through the inverse perfect Yoneda equivalence before timing. Each expansion still constructs an AR triangle in the perfect derived category. It then transports the almost vanishing map, completes it in the homotopy category and simplifies the middle term. The baseline uses roofs in the bounded derived category directly.
+Both runs start at the middle simple in degree zero. The matrix run lifts it through the inverse perfect Yoneda equivalence before timing. Once in the matrix model, it computes Nakayama images using projective or injective resolutions of presheaves, then computes radical annihilators and completes triangles in the homotopy category. The baseline uses roofs in the bounded derived category.
 
-GAP 4.14 CPU seconds without Hecke, excluding setup and seed conversion.
+## Direct computation versus transport
 
-| Measurement | Matrices | Roofs |
+For the previous transport algorithm run the first command on commit `b3ff84e`. It constructs a derived triangle at each expansion and transports its almost vanishing map. These measurements used the same benchmark script in separate GAP 4.14 processes without Hecke. Times are CPU seconds excluding setup and seed conversion.
+
+| Computation | Previous transport | Direct |
 | --- | ---: | ---: |
-| Traversal | 84.381 | 458.814 |
-| Six mesh checks | 1.064 | 111.662 |
-| Combined | 85.445 | 570.476 |
-| Independent run, combined only | 81.678 | 651.890 |
+| Traversal | 70.299 | 30.804 |
+| Six mesh checks | 1.018 | 0.764 |
+| Combined | 71.317 | 31.568 |
 
-The two models gave eight vertices at depths 0, 1, 1, 2, 2, 2, 2, 2 and eight arrows of valuation (1,1). All six mesh equations held. The directed edge sets, partial translations and partial suspensions agreed in the instrumented run. Neither run left an unresolved interior direction. Missing image indices describe the finite window only. Timing ratios depend on this seed and radius.
+Both runs produced eight vertices and the same eight directed arrows of valuation (1,1). The partial translations and suspensions agreed. Both verified all six mesh equations with no unresolved interior directions. The combined speedup was 2.26 times for this window. These are individual runs, not estimates of asymptotic performance.
+
+## Earlier roof comparison
+
+The original baseline on the same input took 458.814 CPU seconds for traversal and 570.476 including mesh checks. These historical measurements come from a separate session.
