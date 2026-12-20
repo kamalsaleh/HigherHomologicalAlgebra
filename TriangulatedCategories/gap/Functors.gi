@@ -554,3 +554,46 @@ InstallMethod( InverseOfCounitOfAuslanderReitenAdjunction, [ IsCapCategory ],
         ApplyFunctor( O, UnitOfSerreAdjunction( C )( ApplyFunctor( T, X ) ) ) ) );
     return nat;
 end );
+
+InstallMethodWithCache( ShiftPowerComparison, [ IsCapFunctor, IsInt ],
+  function( F, n )
+    local A, B, c, P, Q, step, power, eta;
+    A := SourceOfFunctor( F );
+    B := RangeOfFunctor( F );
+    c := CommutativityNaturalTransformationWithShiftFunctor( F );
+    if n = 1 then
+        return c;
+    elif n >= 0 then
+        P := ShiftFunctor( A );
+        Q := ShiftFunctor( B );
+        step := X -> c( X );
+    else
+        P := InverseShiftFunctor( A );
+        Q := InverseShiftFunctor( B );
+        # Transport the inverse comparison across the two shift adjunctions.
+        step := X -> PreComposeList( B, [
+            InverseOfCounitOfShiftAdjunction( B )( ApplyFunctor( F, ApplyFunctor( P, X ) ) ),
+            ApplyFunctor( Q, InverseForMorphisms( B, c( ApplyFunctor( P, X ) ) ) ),
+            ApplyFunctor( Q, ApplyFunctor( F, InverseOfUnitOfShiftAdjunction( A )( X ) ) ) ] );
+    fi;
+    power := function( C, H )
+        if n = 0 then
+            return IdentityFunctor( C );
+        fi;
+        return Iterated( ListWithIdenticalEntries( AbsInt( n ), H ), PreCompose );
+    end;
+    eta := NaturalTransformation( "Comparison with powers of suspension",
+        PreCompose( power( A, P ), F ), PreCompose( F, power( B, Q ) ) );
+    AddNaturalTransformationFunction( eta, function( s, X, t )
+        local a, i, Y;
+        a := IdentityMorphism( B, ApplyFunctor( F, X ) );
+        Y := X;
+        for i in [ 1 .. AbsInt( n ) ] do
+            a := PreCompose( B, step( Y ), ApplyFunctor( Q, a ) );
+            Y := ApplyFunctor( P, Y );
+        od;
+        return a;
+    end );
+    SetIsIsomorphism( eta, true );
+    return eta;
+end );

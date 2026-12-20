@@ -211,3 +211,9 @@ DeclareAttribute( "CounitOfAuslanderReitenAdjunction", IsCapCategory );
 #! @Arguments C
 #! @Returns a natural isomorphism
 DeclareAttribute( "InverseOfCounitOfAuslanderReitenAdjunction", IsCapCategory );
+
+#! @Description
+#! For an exact functor equipped with a suspension comparison, compute
+#! the natural isomorphism $F\Sigma^n \to \Sigma^n F$ for any integer n.
+#! @Arguments F, n
+DeclareOperationWithCache( "ShiftPowerComparison", [ IsCapFunctor, IsInt ] );
