@@ -44,7 +44,6 @@ DeclareOperation( "IsTiltingComplexOrFail", [ IsHomotopyCategoryByCochainsObject
 DeclareOperation( "IsTiltingComplexOrFail", [ IsList ] );
 
 KeyDependentOperation( "IrreducibleMorphisms", IsCapFullSubcategory, IsList, ReturnTrue );
-KeyDependentOperation( "CompositeMorphisms", IsCapFullSubcategory, IsList, ReturnTrue );
 
 DeclareOperation( "DataOfYonedaEmbeddingOnObjectRelativeToStrongExceptionalSequence", [ IsCapFullSubcategory, IsCapCategoryObject ] );
 DeclareOperation( "DataOfYonedaEmbeddingOnMorphismRelativeToStrongExceptionalSequence", [ IsCapFullSubcategory, IsCapCategoryMorphism ] );

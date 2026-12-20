@@ -95,57 +95,14 @@ InstallGlobalFunction( CreateStrongExceptionalSequence,
 end );
 
 ##
-InstallMethod( IrreducibleMorphismsOp,
-          [ IsCapFullSubcategory, IsList ],
-    
+InstallMethod( IrreducibleMorphismsOp, [ IsCapFullSubcategory, IsList ],
   function( seq, indices )
-    local i, j, Ei, Ej, range_cat, Hom_EiEj, distinguished_object, composite_morphisms, u, cokernel_projection;
-    
-    Ei := seq[indices[1]];
-    Ej := seq[indices[2]];
-    
-    if indices[1] >= indices[2] then
-        return [];
-    fi;
-    
-    range_cat := RangeCategoryOfHomomorphismStructure( seq );
-    
-    Hom_EiEj := HomomorphismStructureOnObjects( seq, Ei, Ej );
-    
-    distinguished_object := DistinguishedObjectOfHomomorphismStructure( seq );
-    
-    composite_morphisms := CompositeMorphisms( seq, indices );
-    
-    u := UniversalMorphismFromDirectSum(
-                  range_cat,
-                  ListWithIdenticalEntries( Length( composite_morphisms ), distinguished_object ),
-                  Hom_EiEj,
-                  List( composite_morphisms, alpha -> InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructureWithGivenObjects( seq, distinguished_object, alpha, Hom_EiEj ) ) );
-    
-    cokernel_projection := CokernelProjection( u );
-    
-    return List( BasisOfExternalHom( range_cat, distinguished_object, Range( cokernel_projection ) ),
-                      eta -> InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( seq, Ei, Ej, Lift( eta, cokernel_projection ) ) );
-    
-end );
-
-##
-InstallMethod( CompositeMorphismsOp,
-          [ IsCapFullSubcategory, IsList ],
-   
-  function( seq, indices )
-    local index_1, index_2;
-    
-    index_1 := indices[1] + 1;
-    index_2 := indices[2] - 1;
-    
-    return Concatenation(
-              List( [ index_1 .. index_2 ],
-                  ell -> ListX(
-                        IrreducibleMorphisms( seq, [ indices[1], ell ] ),
-                        Concatenation( IrreducibleMorphisms( seq, [ ell, indices[2] ] ), CompositeMorphisms( seq, [ ell, indices[2] ] ) ),
-                        PreCompose ) ) );
-    
+    local A, F;
+    A := AbstractionAlgebroid( seq );
+    F := IsomorphismFromAbstractionAlgebroid( seq );
+    return List( Filtered( SetOfGeneratingMorphisms( A ), f ->
+        ObjectIndex( Source( f ) ) = indices[1] and ObjectIndex( Range( f ) ) = indices[2] ),
+        f -> ApplyFunctor( F, f ) );
 end );
 
 ##
