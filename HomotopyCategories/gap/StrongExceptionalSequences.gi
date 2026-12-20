@@ -397,6 +397,20 @@ InstallMethodWithCache( ExceptionalReplacement,
 end );
 
 ##
+# Express a map between sums of exceptional objects in their additive closure.
+BindGlobal( "HC_REPLACEMENT_MATRIX", function( seq, S, f, T, source_data, target_data )
+    local X, Y, injs, projs;
+    X := List( source_data[3], Source );
+    Y := List( target_data[3], Source );
+    injs := List( [ 1 .. Length( X ) ], i ->
+        InjectionOfCofactorOfDirectSumWithGivenDirectSum( X, i, Source( f ) ) );
+    projs := List( [ 1 .. Length( Y ) ], j ->
+        ProjectionInFactorOfDirectSumWithGivenDirectSum( Y, j, Range( f ) ) );
+    return AdditiveClosureMorphism( S, List( injs, a -> List( projs, b ->
+        AsSubcategoryCell( seq, PreComposeList( AmbientCategory( seq ), [ a, f, b ] ) ) ) ), T );
+end );
+
+##
 InstallMethod( InterpretExceptionalReplacementAsObjectInHomotopyCategoryOfAdditiveClosure,
           [ IsCapFullSubcategory, IsHomotopyCategoryObject ],
   
@@ -411,23 +425,8 @@ InstallMethod( InterpretExceptionalReplacementAsObjectInHomotopyCategoryOfAdditi
     
     objs := ApplyMap( data, triple -> AdditiveClosureObject( additive_closure, List( triple[3], m -> AsSubcategoryCell( seq, Source( m ) ) ) ) );
     
-    diffs :=
-      AsZFunction(
-        function( i )
-          local S, injs, R, projs, matrix;
-          
-          S := List( data[i][3], Source );
-          injs := List( [ 1 .. Length( S ) ], k -> InjectionOfCofactorOfDirectSumWithGivenDirectSum( S, k, GA[i] ) );
-          
-          R := List( data[i+1][3], Source );
-          projs := List( [ 1 .. Length( R ) ], k -> ProjectionInFactorOfDirectSumWithGivenDirectSum( R, k, GA[i+1] ) );
-          
-          matrix := List( injs, iota -> List( projs, pi -> AsSubcategoryCell( seq, PreComposeList( AmbientCategory( seq ), [ iota, GA^i, pi ] ) ) ) );
-          
-          return AdditiveClosureMorphism( objs[i], matrix, objs[i+1] );
-          
-        end );
-        
+    diffs := AsZFunction( i -> HC_REPLACEMENT_MATRIX( seq, objs[i], GA^i, objs[i+1], data[i], data[i+1] ) );
+
     return CallFuncListAtRuntime( CreateComplex, [ homotopy_category, [ objs, diffs, LowerBound( GA ), UpperBound( GA ) ] ] );
     
 end );
@@ -592,6 +591,39 @@ BindGlobal( "HC_TRANSPOSE_ALONG_CONVOLUTION", function( seq, S, R, f )
 end );
 
 ##
+# Descend through the approximation triangles. Standard cone maps keep
+# the homotopy witnessing each square, including across zero terms.
+BindGlobal( "HC_REPLACEMENT_ON_MORPHISMS", function( seq, H, S, alpha, T )
+    local K, lower, upper, source_data, target_data, v, maps, i, r, t, h;
+    K := AmbientCategory( seq );
+    lower := Maximum( LowerBound( S ), LowerBound( T ) );
+    upper := Maximum( UpperBound( S ), UpperBound( T ) );
+    if lower > Minimum( UpperBound( S ), UpperBound( T ) ) or IsZeroForMorphisms( K, alpha ) then
+        return ZeroMorphism( H, S, T );
+    fi;
+
+    source_data := BaseZFunctions( Objects( ExceptionalReplacement( seq, Source( alpha ), true ) ) )[1];
+    target_data := BaseZFunctions( Objects( ExceptionalReplacement( seq, Range( alpha ), true ) ) )[1];
+    v := Shift( alpha, upper );
+    maps := [];
+    for i in Reversed( [ lower .. upper ] ) do
+        r := source_data[i][2];
+        t := target_data[i][2];
+        h := Lift( PreCompose( K, r, v ), t );
+        Add( maps, HC_REPLACEMENT_MATRIX( seq, S[i], h, T[i], source_data[i], target_data[i] ) );
+        if i > lower then
+            v := InverseShiftOfMorphism( MorphismBetweenStandardConeObjects( r, h, v, t ) );
+        fi;
+    od;
+    return CreateComplexMorphism( H, S, function( j )
+        if j < lower or j > upper then
+            return ZeroMorphism( S[j], T[j] );
+        fi;
+        return maps[upper-j+1];
+    end, T );
+end );
+
+##
 InstallMethod( ReplacementFunctor,
           [ IsCapFullSubcategory ],
   
@@ -611,9 +643,8 @@ InstallMethod( ReplacementFunctor,
     AddObjectFunction( G, A -> InterpretExceptionalReplacementAsObjectInHomotopyCategoryOfAdditiveClosure( seq, ExceptionalReplacement( seq, A, true ) ) );
     
     AddMorphismFunction( G, { S, alpha, R } ->
-        HC_TRANSPOSE_ALONG_CONVOLUTION( seq, S, R, PreCompose( ambient_cat,
-            IsomorphismFromConvolutionOfExceptionalReplacement( seq, Source( alpha ) ), alpha ) ) );
-    
+        HC_REPLACEMENT_ON_MORPHISMS( seq, homotopy_cat, S, alpha, R ) );
+
     # The mate of F Sigma -> Sigma F goes from Sigma G to G Sigma.
     # Invert the mate, never the counit: the sequence need not be full.
     SetShiftComparisonByComponents( G, function( s, Y, t )

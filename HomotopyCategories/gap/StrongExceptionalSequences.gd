@@ -66,9 +66,9 @@ DeclareAttribute( "ConvolutionFunctor", IsCapFullSubcategory );
 DeclareAttribute( "ConvolutionFunctorFromHomotopyCategoryOfAdditiveClosureOfAbstractionAlgebroid", IsCapFullSubcategory );
 
 #! @Description
-#! Right adjoint of convolution on bounded complexes. For a morphism
-#! $f:X \to Y$, solve $\epsilon_Y\circ F(G(f))=f\circ\epsilon_X$
-#! in the Hom basis.
+#! Right adjoint of convolution on bounded complexes. Morphisms are lifted
+#! recursively through the exceptional approximations using standard cocone
+#! morphisms. The resulting homotopy class is independent of the lifts.
 #! The counit is invertible on the generated triangulated subcategory.
 #! @Arguments seq
 DeclareAttribute( "ReplacementFunctor", IsCapFullSubcategory );
