@@ -100,6 +100,10 @@ InstallMethod( ConvolutionFunctorFromHomotopyCategoryOfAdditiveClosureOfAbstract
     F := PreCompose( I, ConvolutionFunctor( seq ) );
     
     F!.Name := "Convolution functor";
+    # The degreewise change of presentation commutes strictly with shift.
+    SetShiftComparisonByComponents( F, { s, X, t } -> ApplyNaturalTransformation(
+        CommutativityNaturalTransformationWithShiftFunctor( ConvolutionFunctor( seq ) ),
+        ApplyFunctor( I, X ) ) );
     
     return F;
     
@@ -117,6 +121,8 @@ InstallMethod( ReplacementFunctorIntoHomotopyCategoryOfAdditiveClosureOfAbstract
     G := PreCompose( ReplacementFunctor( seq ), I );
     
     G!.Name := "Replacement functor";
+    SetShiftComparisonByComponents( G, { s, Y, t } -> ApplyFunctor( I, ApplyNaturalTransformation(
+        CommutativityNaturalTransformationWithShiftFunctor( ReplacementFunctor( seq ) ), Y ) ) );
     
     return G;
     

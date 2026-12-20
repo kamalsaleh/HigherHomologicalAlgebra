@@ -34,4 +34,15 @@ u := ApplyNaturalTransformation( eta, replacement );;
 IsIsomorphism( e ) and IsCongruentForMorphisms( PreCompose( u, ApplyFunctor( G, e ) ), IdentityMorphism( replacement ) );
 #! true
 #! @EndExample
+#! Both functors carry a suspension comparison. The extension to triangles
+#! composes the image of the connecting map with this comparison.
+#! @Example
+sigmaG := CommutativityNaturalTransformationWithShiftFunctor( G );;
+IsIsomorphism( ApplyNaturalTransformation( sigmaG, P[1] ) );
+#! true
+triangle := StandardExactTriangle( BasisOfExternalHom( P[1], P[2] )[1] );;
+imageTriangle := ApplyFunctor( ExtendFunctorToCategoryOfTriangles( G ), triangle );;
+IsExactTriangle( imageTriangle^0, imageTriangle^1, imageTriangle^2 );
+#! true
+#! @EndExample
 #! @EndChunk

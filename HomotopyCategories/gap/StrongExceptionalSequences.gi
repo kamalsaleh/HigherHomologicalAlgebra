@@ -525,6 +525,19 @@ InstallMethod( ConvolutionFunctor,
     
     AddMorphismFunction( F, { S, alpha, R } -> Convolution( ApplyFunctor( I, alpha ) ) );
     
+    # Unsigned reindexing leaves the Postnikov system unchanged except
+    # for its indices. The final shift of its convolution thus increases
+    # by one. Remove the sign on the outer differential first, with
+    # component +id on X^0 (degree -1 in the shifted complex).
+    SetShiftComparisonByComponents( F, function( s, X, t )
+        local shifted, unsigned, change;
+        shifted := ShiftOfObject( homotopy_cat, X );
+        unsigned := ApplyUnsignedShift( X, 1 );
+        change := CreateComplexMorphism( homotopy_cat, shifted,
+            i -> (-1)^(i+1) * IdentityMorphism( shifted[i] ), unsigned );
+        return ApplyFunctor( F, change );
+    end );
+
     return F;
     
 end );
@@ -575,6 +588,19 @@ InstallMethod( ReplacementFunctor,
         HC_TRANSPOSE_ALONG_CONVOLUTION( seq, S, R, PreCompose( ambient_cat,
             IsomorphismFromConvolutionOfExceptionalReplacement( seq, Source( alpha ) ), alpha ) ) );
     
+    # The mate of F Sigma -> Sigma F goes from Sigma G to G Sigma.
+    # Invert the mate, never the counit: the sequence need not be full.
+    SetShiftComparisonByComponents( G, function( s, Y, t )
+        local F, c, epsilon, mate;
+        F := ConvolutionFunctor( seq );
+        c := CommutativityNaturalTransformationWithShiftFunctor( F );
+        epsilon := IsomorphismFromConvolutionOfExceptionalReplacement( seq, Y );
+        mate := HC_TRANSPOSE_ALONG_CONVOLUTION( seq, t, s, PreCompose( ambient_cat,
+            ApplyNaturalTransformation( c, ApplyFunctor( G, Y ) ),
+            ShiftOfMorphism( epsilon ) ) );
+        return InverseForMorphisms( homotopy_cat, mate );
+    end );
+
     return G;
     
 end );
