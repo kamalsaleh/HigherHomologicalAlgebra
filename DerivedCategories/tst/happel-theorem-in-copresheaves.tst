@@ -59,6 +59,14 @@ gap> Assert( 0, IsCongruentForMorphisms( triangle, IdentityMorphism( L( H( X4 ) 
 gap> Q := D( L( H( X4 ) ) );;
 gap> Assert( 0, IsWellDefined( Q ) );
 gap> Assert( 0, RankOfObject( HomStructure( Q, Q ) ) = 1 );
+gap> # Resolve U and cancel the contractible terms left by derived Hom.
+gap> Q_U := D( L( H( stalk( U ) ) ) );;
+gap> K_E := CapCategory( Q_U );;
+gap> E2 := StalkFunctor( K_E, 0 )( [ seq_oid.E2 ] / DefiningCategory( K_E ) );;
+gap> Assert( 0, IsEqualForObjects( SimplifyObject( Q_U, infinity ), E2 ) );
+gap> proj_U := SimplifyObject_IsoFromInputObject( Q_U, infinity );;
+gap> incl_U := SimplifyObject_IsoToInputObject( Q_U, infinity );;
+gap> Assert( 0, IsOne( PreCompose( proj_U, incl_U ) ) and IsOne( PreCompose( incl_U, proj_U ) ) );
 gap> W := stalk( DirectSum( [ P1, U, P2, P3 ] ) );;
 gap> Assert( 0, RankOfObject( HomStructure( W, W ) ) = 9 );
 gap> Assert( 0, IsZeroForObjects( HomStructure( Shift( W, 1 ), W ) ) and IsZeroForObjects( HomStructure( Shift( W, -1 ), W ) ) );
