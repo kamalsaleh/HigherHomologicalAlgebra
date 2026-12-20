@@ -4,46 +4,31 @@
 # Implementations
 #
 ##
-BindGlobal( "_complexes_InclusionFunctorIntoComplexesCategory",
-  
-  function( cat, over_cochains )
-    local ch_cat, F;
-    
-    if over_cochains = true then
-      ch_cat := ComplexesCategoryByCochains( cat );
-    else
-      ch_cat := ComplexesCategoryByChains( cat );
-    fi;
-    
-    F := CapFunctor( "The natural inclusion functor", cat, ch_cat );
-    
-    AddObjectFunction( F,
-      o -> CreateComplex( ch_cat, o, 0 )
-    );
-    
-    AddMorphismFunction( F,
-      { S, phi, R } -> CreateComplexMorphism( ch_cat, S, [ phi ], 0, R )
-    );
-    
+BindGlobal( "COMPLEXES_STALK_FUNCTOR", function( C, A, i )
+    local F;
+    F := CapFunctor( "Stalk functor", A, C );
+    AddObjectFunction( F, X -> CreateComplex( C, X, i ) );
+    AddMorphismFunction( F, { S, f, T } -> CreateComplexMorphism( C, S, [ f ], i, T ) );
     return F;
-    
 end );
 
-##
-InstallMethod( InclusionFunctorIntoComplexesCategoryByCochains,
-          [ IsCapCategory ],
-  
-  cat -> _complexes_InclusionFunctorIntoComplexesCategory( cat, true )
-);
+InstallMethodWithCache( StalkFunctor, [ IsComplexesCategory, IsInt ],
+    { C, i } -> COMPLEXES_STALK_FUNCTOR( C, UnderlyingCategory( C ), i ) );
 
-##
-InstallMethod( InclusionFunctorIntoComplexesCategoryByChains,
-          [ IsCapCategory ],
-  
-  cat -> _complexes_InclusionFunctorIntoComplexesCategory( cat, false )
-);
+InstallMethod( InclusionFunctorIntoComplexesCategoryByCochains, [ IsCapCategory ],
+    A -> StalkFunctor( ComplexesCategoryByCochains( A ), 0 ) );
 
-##
+InstallMethod( InclusionFunctorIntoComplexesCategoryByChains, [ IsCapCategory ],
+    A -> StalkFunctor( ComplexesCategoryByChains( A ), 0 ) );
+
+BindGlobal( "COMPLEXES_HOMOLOGY_FUNCTOR", function( C, A, i, obj, mor )
+    local F;
+    F := CapFunctor( Concatenation( NameFunction( obj ), " in degree ", String( i ) ), C, A );
+    AddObjectFunction( F, X -> obj( X, i ) );
+    AddMorphismFunction( F, { S, f, T } -> mor( f, i ) );
+    return F;
+end );
+
 BindGlobal( "_complexes_ExtendFunctorToComplexesCategories",
   
   function( S, F, T )
@@ -93,3 +78,19 @@ InstallMethod( ExtendFunctorToComplexesCategoriesByCochains,
               F,
               ComplexesCategoryByCochains( RangeOfFunctor( F ) ) ) );
  
+
+InstallMethodWithCache( HomologyFunctor, [ IsComplexesCategoryByChains, IsInt ],
+    { C, i } -> COMPLEXES_HOMOLOGY_FUNCTOR( C, UnderlyingCategory( C ), i, HomologyAt, HomologyFunctorialAt ) );
+
+InstallMethodWithCache( CohomologyFunctor, [ IsComplexesCategoryByCochains, IsInt ],
+    { C, i } -> COMPLEXES_HOMOLOGY_FUNCTOR( C, UnderlyingCategory( C ), i, CohomologyAt, CohomologyFunctorialAt ) );
+
+BindGlobal( "COMPLEXES_DEGREE_REVERSAL", function( K )
+    local F;
+    F := CapFunctor( "Degree reversal", K, ModelingCategory( K ) );
+    AddObjectFunction( F, X -> ModelingObject( K, X ) );
+    AddMorphismFunction( F, { S, f, T } -> ModelingMorphism( K, f ) );
+    return F;
+end );
+
+InstallMethod( EquivalenceToCochainCategory, [ IsComplexesCategoryByChains ], COMPLEXES_DEGREE_REVERSAL );

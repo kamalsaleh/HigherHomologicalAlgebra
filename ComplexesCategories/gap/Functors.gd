@@ -32,3 +32,24 @@ DeclareAttribute( "ExtendFunctorToComplexesCategoriesByCochains", IsCapFunctor )
 #! @Returns a CAP functor
 DeclareAttribute( "ExtendFunctorToComplexesCategoriesByChains", IsCapFunctor );
 
+
+#! @Description
+#! Embed the underlying additive category as stalks in degree i.
+#! @Arguments C, i
+DeclareOperationWithCache( "StalkFunctor", [ IsComplexesCategory, IsInt ] );
+
+#! @Description
+#! Take homology in degree i over an Abelian category.
+#! @Arguments C, i
+DeclareOperationWithCache( "HomologyFunctor", [ IsComplexesCategoryByChains, IsInt ] );
+
+#! @Description
+#! Take cohomology in degree i over an Abelian category.
+#! @Arguments C, i
+DeclareOperationWithCache( "CohomologyFunctor", [ IsComplexesCategoryByCochains, IsInt ] );
+
+#! @Description
+#! Reverse degrees from chains to cochains. ReinterpretationFunctor(C)
+#! is its inverse.
+#! @Arguments C
+DeclareAttribute( "EquivalenceToCochainCategory", IsComplexesCategoryByChains );
