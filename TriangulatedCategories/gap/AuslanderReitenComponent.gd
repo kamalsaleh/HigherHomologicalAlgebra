@@ -8,3 +8,7 @@
 #! means that its image was not identified in this window.
 DeclareOperation( "AuslanderReitenComponent", [ IsCapCategoryObject, IsInt ] );
 DeclareGlobalFunction( "DotOfAuslanderReitenComponent" );
+#! @Description
+#! Supply a triangle constructor taking a vertex and a Boolean
+#! (true for ending, false for starting). It can return fail.
+DeclareOperation( "AuslanderReitenComponent", [ IsCapCategoryObject, IsInt, IsFunction ] );

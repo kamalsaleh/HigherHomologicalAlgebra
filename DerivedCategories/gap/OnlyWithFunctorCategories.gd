@@ -40,3 +40,11 @@ DeclareAttribute( "PerfectYonedaEquivalence", IsPreSheafCategory );
 DeclareAttribute( "InversePerfectYonedaEquivalence", IsPreSheafCategory );
 DeclareAttribute( "UnitOfPerfectYonedaEquivalence", IsPreSheafCategory );
 DeclareAttribute( "CounitOfPerfectYonedaEquivalence", IsPreSheafCategory );
+
+#! @Description
+#! Transport the almost vanishing map to the additive model and
+#! reconstruct the triangle there. The second argument is a bounded
+#! complex in the source of PerfectYonedaEquivalence(C).
+DeclareOperation( "PerfectYonedaTriangleEndingInOrFail", [ IsPreSheafCategory, IsHomotopyCategoryObject ] );
+DeclareOperation( "PerfectYonedaTriangleStartingInOrFail", [ IsPreSheafCategory, IsHomotopyCategoryObject ] );
+DeclareOperation( "PerfectYonedaAuslanderReitenComponent", [ IsPreSheafCategory, IsHomotopyCategoryObject, IsInt ] );

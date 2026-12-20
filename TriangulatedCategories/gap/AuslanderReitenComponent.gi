@@ -2,6 +2,20 @@
 
 InstallMethod( AuslanderReitenComponent, [ IsCapCategoryObject, IsInt ],
   function( X, depth )
+    return AuslanderReitenComponent( X, depth, function( Y, ending )
+        local C;
+        C := CapCategory( Y );
+        if ending and CanCompute( C, "AuslanderReitenTriangleEndingInOrFail" ) then
+            return AuslanderReitenTriangleEndingInOrFail( C, Y );
+        elif not ending and CanCompute( C, "AuslanderReitenTriangleStartingInOrFail" ) then
+            return AuslanderReitenTriangleStartingInOrFail( C, Y );
+        fi;
+        return fail;
+    end );
+end );
+
+InstallMethod( AuslanderReitenComponent, [ IsCapCategoryObject, IsInt, IsFunction ],
+  function( X, depth, triangle )
     local C, vertices, depths, arrows, meshes, unresolved, identify, expand,
           i, indices, residue, a, d, tau, sigma, m, j, period;
     C := CapCategory( X );
@@ -32,16 +46,7 @@ InstallMethod( AuslanderReitenComponent, [ IsCapCategoryObject, IsInt ],
 
     expand := function( k, ending )
         local t, pair, dec, terms, h, Y, id, f, g, src, dst, edge;
-        if ( ending and not CanCompute( C, "AuslanderReitenTriangleEndingInOrFail" ) ) or
-           ( not ending and not CanCompute( C, "AuslanderReitenTriangleStartingInOrFail" ) ) then
-            Add( unresolved, [ k, ending ] );
-            return;
-        fi;
-        if ending then
-            t := AuslanderReitenTriangleEndingInOrFail( C, vertices[k] );
-        else
-            t := AuslanderReitenTriangleStartingInOrFail( C, vertices[k] );
-        fi;
+        t := triangle( vertices[k], ending );
         if IsIdenticalObj( t, fail ) then
             Add( unresolved, [ k, ending ] );
             return;

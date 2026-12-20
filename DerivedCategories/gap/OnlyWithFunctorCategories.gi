@@ -284,3 +284,63 @@ InstallMethod( CounitOfPerfectYonedaEquivalence, [ IsPreSheafCategory ], functio
     SetIsIsomorphism( counit, true );
     return counit;
 end );
+
+# Exact equivalences preserve almost vanishing maps. Completing just
+# this map avoids resolving the entire middle term of the roof triangle.
+BindGlobal( "PERFECT_YONEDA_AR_TRIANGLE", function( C, X, ending )
+    local F, G, P, K, t, u, delta, T, a, b, d, M, i, p;
+    F := PerfectYonedaEquivalence( C );
+    P := RangeOfFunctor( F );
+    K := SourceOfFunctor( F );
+    if not IsIdenticalObj( K, CapCategory( X ) ) then
+        Error( "expected a complex over the additive closure of the source" );
+    fi;
+    if ending and CanCompute( P, "AuslanderReitenTriangleEndingInOrFail" ) then
+        t := AuslanderReitenTriangleEndingInOrFail( P, ApplyFunctor( F, X ) );
+    elif not ending and CanCompute( P, "AuslanderReitenTriangleStartingInOrFail" ) then
+        t := AuslanderReitenTriangleStartingInOrFail( P, ApplyFunctor( F, X ) );
+    else
+        return fail;
+    fi;
+    if IsIdenticalObj( t, fail ) then
+        return fail;
+    fi;
+    G := InversePerfectYonedaEquivalence( C );
+    u := UnitOfPerfectYonedaEquivalence( C )( X );
+    if ending then
+        delta := PreCompose( [ u, ApplyFunctor( G, t[3] ),
+            CommutativityNaturalTransformationWithShiftFunctor( G )( Source( t[1] ) ) ] );
+    else
+        delta := PreCompose( ApplyFunctor( G, t[1] ), Inverse( u ) );
+    fi;
+    T := StandardExactTriangle( delta );
+    if ending then
+        T := InverseRotation( InverseRotation( T ) );
+        a := T^0;
+        b := T^1;
+        d := T^2;
+    else
+        a := T^1;
+        b := T^2;
+        d := T^0;
+    fi;
+    M := Range( a );
+    if CanCompute( K, "SimplifyObject_IsoToInputObject" ) then
+        i := SimplifyObject_IsoToInputObject( M, 1 );
+        p := SimplifyObject_IsoFromInputObject( M, 1 );
+        a := PreCompose( a, p );
+        b := PreCompose( i, b );
+    fi;
+    if ending then
+        return [ a, b, d ];
+    fi;
+    return [ d, a, b ];
+end );
+
+InstallMethod( PerfectYonedaTriangleEndingInOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
+    { C, X } -> PERFECT_YONEDA_AR_TRIANGLE( C, X, true ) );
+InstallMethod( PerfectYonedaTriangleStartingInOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
+    { C, X } -> PERFECT_YONEDA_AR_TRIANGLE( C, X, false ) );
+InstallMethod( PerfectYonedaAuslanderReitenComponent, [ IsPreSheafCategory, IsHomotopyCategoryObject, IsInt ],
+    { C, X, depth } -> AuslanderReitenComponent( X, depth,
+        { Y, ending } -> PERFECT_YONEDA_AR_TRIANGLE( C, Y, ending ) ) );
