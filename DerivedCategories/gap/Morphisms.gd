@@ -17,3 +17,4 @@ DeclareAttribute( "DefiningPairOfMorphisms", IsCapCategoryMorphism );
 #! quasi-isomorphism into its source making the composite null-homotopic,
 #! or fail if no witness was found. Failure does not certify nonvanishing.
 DeclareOperation( "QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail", [ IsHomotopyCategoryByCochainsMorphism ] );
+DeclareGlobalFunction( "DERIVED_ZERO_WITNESS" );

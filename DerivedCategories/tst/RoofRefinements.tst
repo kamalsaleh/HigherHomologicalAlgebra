@@ -56,4 +56,24 @@ gap> m := MorphismBetweenStandardConeObjects( L( delta ), IdentityMorphism( L( b
 >     IdentityMorphism( L( Range( delta ) ) ), L( ZeroMorphism( b, Range( delta ) ) ) );;
 gap> IsWellDefined( m ) and IsIsomorphism( m );
 true
+gap> IsZeroForMorphisms( L( delta ) );
+true
+gap> I := IdentityMorphism( L( b ) );;
+gap> J := MorphismConstructor( L( b ), [ q, q ], L( b ) );;
+gap> IsCongruentForMorphisms( I, J ) and IsZeroForMorphisms( I + J );
+true
+gap> target := StalkFunctor( K, -1 )( Source( d ) );;
+gap> alpha := CreateComplexMorphism( K, c, [ IdentityMorphism( Source( d ) ) ], -1, target );;
+gap> eta := MorphismConstructor( L( b ), [ q, alpha ], L( target ) );;
+gap> eta2 := MorphismConstructor( L( b ), [ -q, -alpha ], L( target ) );;
+gap> IsWellDefined( eta ) and not IsZeroForMorphisms( eta );
+true
+gap> not IsCongruentForMorphisms( eta, ZeroMorphism( L( b ), L( target ) ) );
+true
+gap> IsCongruentForMorphisms( eta, eta2 );
+true
+gap> IsWellDefined( eta + eta2 ) and IsZeroForMorphisms( eta + eta2 );
+true
+gap> IsZeroForMorphisms( eta + eta );
+true
 gap> STOP_TEST( "RoofRefinements", 1 );

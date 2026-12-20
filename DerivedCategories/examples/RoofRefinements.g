@@ -75,3 +75,28 @@ m := MorphismBetweenStandardConeObjects( L( delta ), IdentityMorphism( L( b ) ),
 IsWellDefined( m ) and IsIsomorphism( m );
 #! true
 #! @EndExample
+#! The numerator delta is nonzero in the homotopy category but zero
+#! after localization. In contrast the nonsplit short exact sequence
+#! defines a nonzero extension although it induces zero on cohomology.
+#! @Example
+IsZeroForMorphisms( L( delta ) );
+#! true
+I := IdentityMorphism( L( b ) );;
+J := MorphismConstructor( L( b ), [ q, q ], L( b ) );;
+IsCongruentForMorphisms( I, J ) and IsZeroForMorphisms( I + J );
+#! true
+target := StalkFunctor( K, -1 )( Source( d ) );;
+alpha := CreateComplexMorphism( K, c, [ IdentityMorphism( Source( d ) ) ], -1, target );;
+eta := MorphismConstructor( L( b ), [ q, alpha ], L( target ) );;
+eta2 := MorphismConstructor( L( b ), [ -q, -alpha ], L( target ) );;
+IsWellDefined( eta ) and not IsZeroForMorphisms( eta );
+#! true
+not IsCongruentForMorphisms( eta, ZeroMorphism( L( b ), L( target ) ) );
+#! true
+IsCongruentForMorphisms( eta, eta2 );
+#! true
+IsWellDefined( eta + eta2 ) and IsZeroForMorphisms( eta + eta2 );
+#! true
+IsZeroForMorphisms( eta + eta );
+#! true
+#! @EndExample

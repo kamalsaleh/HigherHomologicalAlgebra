@@ -49,7 +49,7 @@ InstallMethod( DerivedCategoryByCochains,
     
     SetDefiningCategory( derived_cat, cat );
     
-    SetUnderlyingCategory( derived_cat, HomotopyCategoryByCochains( cat : overhead := CAP_NAMED_ARGUMENTS.overhead ) );
+    SetUnderlyingCategory( derived_cat, homotopy_cat );
     
     INSTALL_DERIVED_TRIANGLES( derived_cat );
     
@@ -138,18 +138,26 @@ InstallMethod( DerivedCategoryByCochains,
           
     fi;
 
+    # Add the numerators over a common denominator. This works even
+    # when the underlying category has no projectives.
+    AddAdditionForMorphisms( derived_cat, function( D, f, g )
+        local a, b, r;
+        a := DefiningPairOfMorphisms( f );
+        b := DefiningPairOfMorphisms( g );
+        if IsIdenticalObj( a[1], b[1] ) then
+            return MorphismConstructor( Source( f ), [ a[1], AdditionForMorphisms( a[2], b[2] ) ], Range( f ) );
+        fi;
+        r := DERIVED_ROOF_REFINEMENT( a[1], b[1] );
+        return MorphismConstructor( Source( f ), [ PreCompose( r[1], a[1] ),
+            AdditionForMorphisms( PreCompose( r[1], a[2] ), PreCompose( r[2], b[2] ) ) ], Range( f ) );
+    end );
+
     derived_cat!.is_computable := false;
-    
-    if HasIsAbelianCategoryWithEnoughProjectives( cat ) and IsAbelianCategoryWithEnoughProjectives( cat ) then
-      
-      ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_BY_PROJECTIVE_OBJECTS( derived_cat );
-      
-    elif HasIsAbelianCategoryWithEnoughInjectives( cat ) and IsAbelianCategoryWithEnoughInjectives( cat ) then
-      
-      #ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_BY_INJECTIVE_OBJECTS( derived_cat );
-      
+    if HasIsAbelianCategoryWithEnoughProjectives( cat ) and IsAbelianCategoryWithEnoughProjectives( cat )
+       and CanCompute( cat, "SomeProjectiveObject" ) and CanCompute( cat, "EpimorphismFromSomeProjectiveObject" ) then
+        ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_BY_PROJECTIVE_OBJECTS( derived_cat );
     fi;
-    
+
     Finalize( derived_cat );
     
     return derived_cat;
@@ -159,70 +167,24 @@ end ) );
 ##
 InstallGlobalFunction( ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_BY_PROJECTIVE_OBJECTS,
   function ( derived_cat )
-    local homotopy_cat, LP, cat, range_cat;
-    
-    derived_cat!.is_computable := true;
-    
-    cat := DefiningCategory( derived_cat );
+    local homotopy_cat, range_cat;
 
+    derived_cat!.is_computable := true;
     homotopy_cat := UnderlyingCategory( derived_cat );
-    
-    LP := LocalizationFunctorByProjectiveObjects( homotopy_cat );
-    
-    AddIsCongruentForMorphisms( derived_cat,
-      
-      function( derived_cat, alpha, beta )
-        local U;
-        
-        U := UniversalFunctorFromDerivedCategory( LP );
-        
-        return IsCongruentForMorphisms( RangeOfFunctor( U ), ApplyFunctor( U, alpha ), ApplyFunctor( U, beta ) );
-        
+
+    # The denominator becomes invertible, so only the numerator matters.
+    AddIsZeroForMorphisms( derived_cat, function( D, f )
+        local e;
+        e := DERIVED_ZERO_WITNESS( DefiningPairOfMorphisms( f )[2] );
+        if IsIdenticalObj( e, fail ) then
+            Error( "the derived zero test requires finite bounds and computable projectives" );
+        fi;
+        return not IsIdenticalObj( e, false );
     end );
-    
-    AddIsZeroForMorphisms( derived_cat,
-      function( derived_cat, alpha )
-        local U;
-        
-        U := UniversalFunctorFromDerivedCategory( LP );
-        
-        return IsZeroForMorphisms( RangeOfFunctor( U ), ApplyFunctor( U, alpha ) );
-        
-    end );
-    
-    AddAdditionForMorphisms( derived_cat,
-      function( derived_cat, alpha, beta )
-        local qS, qR, U, U_alpha, U_beta, localization_cat_by_projs, projs_cat, m, I;
-        
-        qS := QuasiIsomorphismFromProjectiveResolution( UnderlyingCell( Source( alpha ) ), true );
-        
-        qR := QuasiIsomorphismFromProjectiveResolution( UnderlyingCell( Range( alpha ) ), true );
-        
-        U := UniversalFunctorFromDerivedCategory( LP );
-        
-        U_alpha := CallFuncListAtRuntime( ApplyFunctor, [ U, alpha ] );
-        
-        U_beta := CallFuncListAtRuntime( ApplyFunctor, [ U, beta ] );
-        
-        localization_cat_by_projs := RangeOfFunctor( U );
-        
-        projs_cat := DefiningCategory( localization_cat_by_projs );
-        
-        m := AdditionForMorphisms( localization_cat_by_projs, U_alpha, U_beta );
-        
-        I := InclusionFunctor( projs_cat );
-        
-        I := ExtendFunctorToHomotopyCategoriesByCochains( I );
-        
-        m := CallFuncListAtRuntime( ApplyFunctor, [ I, m ] );
-        
-        return MorphismConstructor( derived_cat,
-                    Source( alpha ),
-                    [ qS, PreCompose( homotopy_cat, m, qR ) ],
-                    Range( alpha ) );
-        
-    end );
-    
+
+    AddIsCongruentForMorphisms( derived_cat, { D, f, g } ->
+        IsZeroForMorphisms( D, SubtractionForMorphisms( D, f, g ) ) );
+
     if HasRangeCategoryOfHomomorphismStructure( homotopy_cat ) then
       
       range_cat := RangeCategoryOfHomomorphismStructure( homotopy_cat );

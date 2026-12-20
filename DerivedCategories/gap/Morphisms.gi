@@ -149,8 +149,9 @@ InstallOtherMethod( LaTeXOutput,
 end );
 
 
-InstallMethod( QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail,
-  [ IsHomotopyCategoryByCochainsMorphism ],
+# Return a quasi-isomorphism for zero, false for a certified nonzero
+# map, and fail when the finite decision procedure is unavailable.
+InstallGlobalFunction( DERIVED_ZERO_WITNESS,
   function( f )
     local X, Y, K, A, l, u, q, P, C, e;
     X := Source( f );
@@ -183,5 +184,19 @@ InstallMethod( QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail,
     if IsZeroForMorphisms( K, PreCompose( e, f ) ) then
         return e;
     fi;
-    return fail;
+    # Conversely, if f vanishes after localization then its pullback
+    # to the bounded-above projective resolution is null-homotopic.
+    # Since the homotopy descends to C, this negative test is decisive.
+    return false;
+end );
+
+InstallMethod( QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail,
+  [ IsHomotopyCategoryByCochainsMorphism ],
+  function( f )
+    local e;
+    e := DERIVED_ZERO_WITNESS( f );
+    if IsIdenticalObj( e, false ) then
+        return fail;
+    fi;
+    return e;
 end );
