@@ -148,3 +148,40 @@ InstallOtherMethod( LaTeXOutput,
     
 end );
 
+
+InstallMethod( QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail,
+  [ IsHomotopyCategoryByCochainsMorphism ],
+  function( f )
+    local X, Y, K, A, l, u, q, P, C, e;
+    X := Source( f );
+    Y := Range( f );
+    K := CapCategory( X );
+    A := DefiningCategory( K );
+    if IsZeroForMorphisms( K, f ) then
+        return IdentityMorphism( X );
+    elif IsExact( UnderlyingCell( Y ) ) then
+        return DomainMorphismByInverseRotationAxiom( f );
+    elif IsExact( UnderlyingCell( X ) ) then
+        return UniversalMorphismFromZeroObject( X );
+    fi;
+
+    # A null homotopy on a bounded-above projective resolution descends
+    # to its good truncation below both complexes. In degree l the
+    # augmentation and homotopy vanish. Only finitely many lazy terms
+    # are evaluated, even for infinite projective dimension.
+    l := Minimum( LowerBound( X ), LowerBound( Y ) ) - 1;
+    u := UpperBound( X );
+    if not IsInt( l ) or not IsInt( u ) or not CanCompute( A, "SomeProjectiveObject" )
+       or not CanCompute( A, "EpimorphismFromSomeProjectiveObject" ) then
+        return fail;
+    fi;
+    q := QuasiIsomorphismFromProjectiveResolution( X, false );
+    P := Source( q );
+    C := CreateComplex( K, Concatenation( [ CokernelColift( P^(l-1), P^l ) ],
+        List( [ l+1 .. u-1 ], i -> P^i ) ), l );
+    e := CreateComplexMorphism( K, C, List( [ l+1 .. u ], i -> q[i] ), l+1, X );
+    if IsZeroForMorphisms( K, PreCompose( e, f ) ) then
+        return e;
+    fi;
+    return fail;
+end );

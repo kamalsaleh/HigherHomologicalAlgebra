@@ -4,10 +4,13 @@
 #! For a roof <M>X \xleftarrow{s} Z \xrightarrow{a} Y</M> the standard
 #! triangle has third vertex <M>\mathrm{Cone}(a)</M> and boundary
 #! <M>\mathrm{Cone}(a) \to Z[1] \xrightarrow{s[1]} X[1]</M>.
-#! Shifts, cones and rotations work directly on roofs. Completing a
-#! commutative square and constructing the octahedron use lifts in the
-#! homotopy category and require bounded projective resolutions for
-#! the objects involved. Enough projectives alone does not ensure this.
+#! For a composite of roofs the homotopy fibre used in composition
+#! gives a pair of composable arrows in the homotopy category. We
+#! transport their octahedron along the comparison of cones.
+#! An independently supplied composite or a commutative square may
+#! require a further quasi-isomorphism to make two maps homotopic.
+#! For bounded inputs with enough computable projectives only a finite
+#! part of a projective resolution is needed for this refinement.
 #!
 #! A projective resolution of the cyclic group of order three gives a
 #! quasi-isomorphism which is not a homotopy equivalence. Localization

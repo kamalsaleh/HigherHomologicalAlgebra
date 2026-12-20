@@ -3,10 +3,9 @@
 # The triangle of X <-s- Z -a-> Y is obtained from the triangle of a
 # by changing its first vertex along s. Only the boundary changes.
 InstallGlobalFunction( INSTALL_DERIVED_TRIANGLES, function( D )
-    local pair, numerator, localize, rotation, inverseRotation, A, K, data, transport, octahedron;
+    local pair, numerator, localize, rotation, inverseRotation, K, refine, complete, octahedron, witness;
 
     K := UnderlyingCategory( D );
-    A := DefiningCategory( D );
     pair := DefiningPairOfMorphisms;
     numerator := f -> pair( f )[2];
     localize := { X, a, Y } -> MorphismConstructor( X, [ IdentityMorphism( Source( a ) ), a ], Y );
@@ -59,57 +58,88 @@ InstallGlobalFunction( INSTALL_DERIVED_TRIANGLES, function( D )
     AddWitnessIsomorphismFromStandardConeObjectByInverseRotationAxiomWithGivenObjects( D,
         { D, C, f, Y } -> InverseForMorphisms( inverseRotation( Y, f, C ) ) );
 
-    # A square in D need not commute in K. Pass to bounded projective
-    # representatives, where equality in D is homotopy in K.
-    if not ( HasIsAbelianCategoryWithEnoughProjectives( A ) and IsAbelianCategoryWithEnoughProjectives( A ) )
-       or not CanCompute( K, "Lift" ) then
-        return;
-    fi;
+    refine := DERIVED_ROOF_REFINEMENT;
+    complete := function( x, y )
+        local e;
+        e := QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail( x - y );
+        if e = fail then
+            Error( "no homotopy refinement found for the supplied diagram" );
+        fi;
+        return e;
+    end;
 
-    data := DERIVED_PROJECTIVE_CONE_DATA;
-    transport := { S, f, m, g, T } -> MorphismConstructor( S,
-        [ data( f ).comparison, PreCompose( m, data( g ).comparison ) ], T );
-
+    # For f v = u g, first align the top arrow with the denominator
+    # of v. Then refine its source twice to reach the apex of g.
     AddMorphismBetweenStandardConeObjectsWithGivenObjects( D, function( D, S, square, T )
-        local maps;
-        maps := List( square, f -> data( f ).map );
-        return transport( S, square[1], CallFuncList( MorphismBetweenStandardConeObjects, maps ), square[4], T );
+        local f, u, v, g, r, s, t, a, b, e, y, left, right;
+        f := pair( square[1] );
+        u := pair( square[2] );
+        v := pair( square[3] );
+        g := pair( square[4] );
+        r := refine( f[2], v[1] );
+        s := refine( PreCompose( r[1], f[1] ), u[1] );
+        t := refine( PreCompose( s[2], u[2] ), g[1] );
+        a := PreCompose( t[1], s[1] );
+        b := PreCompose( a, r[2] );
+        e := complete( PreCompose( b, v[2] ), PreCompose( t[2], g[2] ) );
+        y := PreCompose( e, b );
+        left := MorphismBetweenStandardConeObjects( y, PreCompose( [ e, a, r[1] ] ), v[1], f[2] );
+        right := MorphismBetweenStandardConeObjects( y, PreCompose( e, t[2] ), v[2], g[2] );
+        return MorphismConstructor( S, [ left, right ], T );
     end );
 
-    # Use the same homotopy in all faces of the projective octahedron.
-    # In particular the first map has roof (c_f, d c_h), so the last
-    # comparison lands in Cone(d c_h), not in Cone(d).
-    AddDomainMorphismByOctahedralAxiomWithGivenObjects( D, { D, S, f, g, h, T } ->
-        transport( S, f, DomainMorphismByOctahedralAxiom( data( f ).map, data( g ).map, data( h ).map ), h, T ) );
-    AddMorphismIntoConeObjectByOctahedralAxiomWithGivenObjects( D, { D, S, f, g, h, T } ->
-        transport( S, h, MorphismIntoConeObjectByOctahedralAxiom( data( f ).map, data( g ).map, data( h ).map ), g, T ) );
+    # The homotopy octahedron for y,b transports to the roofs via
+    # cf : Cone(y) -> Cone(a) and ch : Cone(y b) -> Cone(h_numerator).
+    # If h was supplied independently, align its denominator first.
+    octahedron := FunctionWithCache( function( f, g, h )
+        local a, b, c, r, p, y, k, z, s, e, cf, ch;
+        a := pair( f );
+        b := pair( g );
+        c := pair( h );
+        r := refine( a[2], b[1] );
+        p := r[1];
+        y := r[2];
+        k := PreCompose( y, b[2] );
+        z := PreCompose( p, a[1] );
+        if IsEqualForObjects( Source( z ), Source( c[1] ) ) and
+           IsEqualForMorphisms( z, c[1] ) and IsEqualForMorphisms( k, c[2] ) then
+            ch := IdentityMorphism( StandardConeObject( k ) );
+        else
+            s := refine( z, c[1] );
+            e := complete( PreCompose( s[1], k ), PreCompose( s[2], c[2] ) );
+            p := PreCompose( [ e, s[1], p ] );
+            y := PreCompose( [ e, s[1], y ] );
+            k := PreCompose( y, b[2] );
+            ch := MorphismBetweenStandardConeObjects( k, PreCompose( e, s[2] ),
+                IdentityMorphism( Range( k ) ), c[2] );
+        fi;
+        cf := MorphismBetweenStandardConeObjects( y, p, b[1], a[2] );
+        return rec( y := y, b := b[2], k := k, cf := cf, ch := ch );
+    end );
 
-    octahedron := function( S, f, g, h, T )
-        local a, b, c, d, w, m;
-        a := data( f ).map;
-        b := data( g ).map;
-        c := data( h ).map;
-        d := DomainMorphismByOctahedralAxiom( a, b, c );
-        w := WitnessIsomorphismIntoStandardConeObjectByOctahedralAxiom( a, b, c );
+    AddDomainMorphismByOctahedralAxiomWithGivenObjects( D, function( D, S, f, g, h, T )
+        local o, d;
+        o := octahedron( f, g, h );
+        d := DomainMorphismByOctahedralAxiom( o.y, o.b, o.k );
+        return MorphismConstructor( S, [ o.cf, PreCompose( d, o.ch ) ], T );
+    end );
+    AddMorphismIntoConeObjectByOctahedralAxiomWithGivenObjects( D, function( D, S, f, g, h, T )
+        local o;
+        o := octahedron( f, g, h );
+        return MorphismConstructor( S, [ o.ch, MorphismIntoConeObjectByOctahedralAxiom( o.y, o.b, o.k ) ], T );
+    end );
+
+    witness := function( S, f, g, h, T )
+        local o, d, w, m;
+        o := octahedron( f, g, h );
+        d := DomainMorphismByOctahedralAxiom( o.y, o.b, o.k );
+        w := WitnessIsomorphismIntoStandardConeObjectByOctahedralAxiom( o.y, o.b, o.k );
         m := MorphismBetweenStandardConeObjects( d, IdentityMorphism( Source( d ) ),
-            data( h ).comparison, numerator( DomainMorphismByOctahedralAxiom( f, g, h ) ) );
-        return MorphismConstructor( S, [ data( g ).comparison, PreCompose( w, m ) ], T );
+            o.ch, numerator( DomainMorphismByOctahedralAxiom( f, g, h ) ) );
+        return localize( S, PreCompose( w, m ), T );
     end;
     AddWitnessIsomorphismIntoStandardConeObjectByOctahedralAxiomWithGivenObjects( D,
-        { D, S, f, g, h, T } -> octahedron( S, f, g, h, T ) );
+        { D, S, f, g, h, T } -> witness( S, f, g, h, T ) );
     AddWitnessIsomorphismFromStandardConeObjectByOctahedralAxiomWithGivenObjects( D,
-        { D, T, f, g, h, S } -> InverseForMorphisms( octahedron( S, f, g, h, T ) ) );
-end );
-
-# Lift q_X through s, then lift the resulting map to Y through q_Y.
-# Both vertical maps in this square are quasi-isomorphisms, hence
-# so is the induced map Cone(Pf) -> Cone(a).
-InstallMethod( DERIVED_PROJECTIVE_CONE_DATA, [ IsDerivedCategoryByCochainsMorphism ],
-  function( f )
-    local pair, u, v, a;
-    pair := DefiningPairOfMorphisms( f );
-    u := Lift( DERIVED_CATEGORIES_AUGMENTATION( Source( f ) ), pair[1] );
-    v := DERIVED_CATEGORIES_AUGMENTATION( Range( f ) );
-    a := Lift( PreCompose( u, pair[2] ), v );
-    return rec( map := a, comparison := MorphismBetweenStandardConeObjects( a, u, v, pair[2] ) );
+        { D, T, f, g, h, S } -> InverseForMorphisms( witness( S, f, g, h, T ) ) );
 end );

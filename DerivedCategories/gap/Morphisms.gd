@@ -11,4 +11,9 @@ DeclareCategory( "IsDerivedCategoryByCochainsMorphism", IsDerivedCategoryMorphis
 DeclareCategory( "IsDerivedCategoryByChainsMorphism", IsDerivedCategoryMorphism );
 
 DeclareAttribute( "DefiningPairOfMorphisms", IsCapCategoryMorphism );
-DeclareAttribute( "DERIVED_PROJECTIVE_CONE_DATA", IsDerivedCategoryByCochainsMorphism );
+
+#! @Description
+#! For a bounded cochain map in the homotopy category return a
+#! quasi-isomorphism into its source making the composite null-homotopic,
+#! or fail if no witness was found. Failure does not certify nonvanishing.
+DeclareOperation( "QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail", [ IsHomotopyCategoryByCochainsMorphism ] );

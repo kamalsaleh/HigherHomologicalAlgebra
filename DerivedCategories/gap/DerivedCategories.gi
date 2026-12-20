@@ -8,6 +8,26 @@
 
 
 
+# Pull a denominator t back along a in the homotopy category.
+# The projections p,q satisfy p a = q t up to homotopy and p is
+# a quasi-isomorphism. Keep both projections for the cone comparisons.
+BindGlobal( "DERIVED_ROOF_REFINEMENT", function( a, t )
+    local summands, h, p;
+    if IsIdenticalObj( t, IdentityMorphism( Source( t ) ) ) then
+        return [ IdentityMorphism( Source( a ) ), a ];
+    fi;
+    if IsIdenticalObj( a, IdentityMorphism( Source( a ) ) ) then
+        return [ t, IdentityMorphism( Source( t ) ) ];
+    fi;
+    if IsIdenticalObj( a, t ) then
+        return [ IdentityMorphism( Source( a ) ), IdentityMorphism( Source( a ) ) ];
+    fi;
+    summands := [ Source( a ), Source( t ) ];
+    h := UniversalMorphismFromDirectSum( summands, Range( a ), [ a, -t ] );
+    p := DomainMorphismByInverseRotationAxiom( h );
+    return List( [ 1, 2 ], i -> PreCompose( p, ProjectionInFactorOfDirectSum( summands, i ) ) );
+end );
+
 ##
 InstallMethod( DerivedCategoryByCochains,
           [ IsCapCategory ],
@@ -89,22 +109,17 @@ InstallMethod( DerivedCategoryByCochains,
     ##
     AddAdditiveInverseForMorphisms( derived_cat, { derived_cat, alpha } -> MorphismConstructor( Source( alpha ), [ DefiningPairOfMorphisms( alpha )[1], -DefiningPairOfMorphisms( alpha )[2] ], Range( alpha ) ) );
     
-    # For roofs (s,a) and (t,b), the homotopy fibre of (a,-t)
-    # gives a common refinement. Its first projection is a quasi-isomorphism.
     AddPreCompose( derived_cat,
       function( D, f, g )
-        local u, v, summands, h, p, q, r;
+        local u, v, r;
         u := DefiningPairOfMorphisms( f );
         v := DefiningPairOfMorphisms( g );
         if IsIdenticalObj( v[1], IdentityMorphism( Source( v[1] ) ) ) then
             return MorphismConstructor( Source( f ), [ u[1], PreCompose( u[2], v[2] ) ], Range( g ) );
         fi;
-        summands := [ Source( u[2] ), Source( v[1] ) ];
-        h := UniversalMorphismFromDirectSum( summands, Range( u[2] ), [ u[2], -v[1] ] );
-        p := DomainMorphismByInverseRotationAxiom( h );
-        q := PreCompose( p, ProjectionInFactorOfDirectSum( summands, 1 ) );
-        r := PreCompose( p, ProjectionInFactorOfDirectSum( summands, 2 ) );
-        return MorphismConstructor( Source( f ), [ PreCompose( q, u[1] ), PreCompose( r, v[2] ) ], Range( g ) );
+        r := DERIVED_ROOF_REFINEMENT( u[2], v[1] );
+        return MorphismConstructor( Source( f ),
+            [ PreCompose( r[1], u[1] ), PreCompose( r[2], v[2] ) ], Range( g ) );
     end );
 
     ##
