@@ -24,4 +24,11 @@ true
 gap> neg := SerrePowerIsomorphismOrFail( A0, 1, -1 );;
 gap> IsIsomorphism( neg[1](XX) ) and Range( neg[1](XX) ) = InverseShiftOfObject( XX );
 true
+gap> component := AuslanderReitenComponent( XX, 5 );;
+gap> component.depths = [ 0, 1 ] and IsEmpty( component.unresolved );
+true
+gap> component.translationPeriods = [ 1, 1 ] and component.suspensionPeriods = [ 2, 2 ];
+true
+gap> Length( component.arrows ) = 2 and Length( component.meshes ) = 4;
+true
 gap> STOP_TEST( "StableSerrePowers", 1 );
