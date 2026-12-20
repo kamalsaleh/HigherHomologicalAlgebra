@@ -1,5 +1,16 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+BindGlobal( "DERIVED_AUGMENTATION_BELOW", function( X, targets )
+    local l;
+    l := Minimum( LowerBound( X ), Minimum( List( targets, LowerBound ) ) ) - 1;
+    if l = infinity then
+        return IdentityMorphism( X );
+    elif not IsInt( l ) then
+        Error( "finite projective approximation requires bounded-below complexes" );
+    fi;
+    return DERIVED_FINITE_AUGMENTATION( X, l );
+end );
+
 # For bounded X,Y use Hom_K(P_l X,Y), where P_l is the good
 # truncation of a projective resolution below both complexes.
 # A deeper cutoff gives the same Hom object up to the isomorphism
@@ -9,16 +20,7 @@ InstallGlobalFunction( INSTALL_DERIVED_FINITE_HOM, function( D )
 
     K := UnderlyingCategory( D );
     H := HomomorphismStructureOnMorphisms;
-    augmentation := function( X, targets )
-        local l;
-        l := Minimum( LowerBound( X ), Minimum( List( targets, LowerBound ) ) ) - 1;
-        if l = infinity then
-            return IdentityMorphism( X );
-        elif not IsInt( l ) then
-            Error( "finite derived Hom requires bounded-below complexes" );
-        fi;
-        return DERIVED_FINITE_AUGMENTATION( X, l );
-    end;
+    augmentation := DERIVED_AUGMENTATION_BELOW;
     model := { X, Y } -> augmentation( UnderlyingCell( X ), [ UnderlyingCell( Y ) ] );
 
     AddHomomorphismStructureOnObjects( D, { D, X, Y } ->

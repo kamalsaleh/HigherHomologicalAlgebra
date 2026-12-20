@@ -17,3 +17,4 @@ DeclareAttribute( "DefiningCategory", IsDerivedCategory );
 DeclareGlobalFunction( "ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_BY_PROJECTIVE_OBJECTS" );
 DeclareGlobalFunction( "INSTALL_DERIVED_TRIANGLES" );
 DeclareGlobalFunction( "INSTALL_DERIVED_FINITE_HOM" );
+DeclareGlobalFunction( "INSTALL_DERIVED_IDEMPOTENT_SPLITTING" );

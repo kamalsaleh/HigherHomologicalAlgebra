@@ -182,6 +182,8 @@ InstallGlobalFunction( ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_
         return not IsIdenticalObj( e, false );
     end );
 
+    INSTALL_DERIVED_IDEMPOTENT_SPLITTING( derived_cat );
+
     AddIsCongruentForMorphisms( derived_cat, { D, f, g } ->
         IsZeroForMorphisms( D, SubtractionForMorphisms( D, f, g ) ) );
 
