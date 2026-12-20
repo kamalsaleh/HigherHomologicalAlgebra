@@ -463,14 +463,24 @@ InstallMethod( TriangulatedSubcategory,
 end );
 
 ##
-InstallMethodWithCache( IsomorphismFromConvolutionOfExceptionalReplacement,
-          [ IsCapFullSubcategory, IsHomotopyCategoryObject ],
+# In Section 6.4 of my PhD thesis, I prove that A belongs to the
+# triangulated hull of the exceptional sequence if and only if
+# Conv(Rep(A)) is isomorphic to A. The proof constructs a morphism
+#
+#     Conv(Rep(A)) -> A
+#
+# by applying the octahedral axiom successively to the approximation
+# triangles of A and the Postnikov system of its replacement.
+# For arbitrary A this morphism is the counit of the adjunction.
+#
+# The proof assumes that the maximal exceptional shift of A is zero.
+# Here we allow any upper bound for Rep(A), since adding zero terms
+# above the complex should leave the counit unchanged.
+BindGlobal( "COUNIT_OF_CONVOLUTION_REPLACEMENT_ADJUNCTION",
   
-  function ( seq, A )
-    local GA, GA_data, data;
-    
-    GA := ExceptionalReplacement( seq, A, true );
-    
+  function( GA, upper )
+    local GA_data, data;
+
     GA_data := BaseZFunctions( Objects( GA ) )[1];
     
     data :=
@@ -478,11 +488,15 @@ InstallMethodWithCache( IsomorphismFromConvolutionOfExceptionalReplacement,
         function ( i )
           local X_im1, r_i, std_r_i, shift_std_r_i, j_i, std_j_i, shift_std_j_i;
           
-          if i > UpperBound( GA ) then
+          if i > upper then
             
             X_im1 := Range( GA_data[i-1][2] );
             
-            return Shift( StandardExactTriangle( UniversalMorphismIntoZeroObject( X_im1 ) ), -i );
+            # Shift the object back to A before forming the triangle.
+            # Shifting the entire triangle by -i instead would give
+            # (-1)^i id_A in place of -id_A on the last arrow.
+            return Shift( StandardExactTriangle(
+                UniversalMorphismIntoZeroObject( Shift( X_im1, 1-i ) ) ), -1 );
             
           else
             
@@ -504,6 +518,15 @@ InstallMethodWithCache( IsomorphismFromConvolutionOfExceptionalReplacement,
     
 end );
 
+
+##
+InstallMethodWithCache( IsomorphismFromConvolutionOfExceptionalReplacement,
+          [ IsCapFullSubcategory, IsHomotopyCategoryObject ],
+  function( seq, A )
+    local GA;
+    GA := ExceptionalReplacement( seq, A, true );
+    return COUNIT_OF_CONVOLUTION_REPLACEMENT_ADJUNCTION( GA, UpperBound( GA ) );
+end );
 
 ##
 InstallMethod( ConvolutionFunctor,
