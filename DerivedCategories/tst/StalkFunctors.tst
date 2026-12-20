@@ -15,4 +15,9 @@ gap> roof := MorphismConstructor( S( a ), [ m, 3 * m ], S( a ) );;
 gap> G := ExtendExactFunctorToDerivedCategoriesByCochains( IdentityFunctor( A ) );;
 gap> IsWellDefined( G( roof ) ) and IsCongruentForMorphisms( H( G( roof ) ), 3 * IdentityMorphism( a ) );
 true
+gap> for derive in [ LeftDerivedFunctorByCochains, RightDerivedFunctorByCochains ] do
+>     G := derive( IdentityFunctor( A ) );
+>     Assert( 0, IsWellDefined( G( roof ) ) );
+>     Assert( 0, IsCongruentForMorphisms( H( G( roof ) ), 3 * IdentityMorphism( a ) ) );
+> od;
 gap> STOP_TEST( "DerivedStalks", 1 );

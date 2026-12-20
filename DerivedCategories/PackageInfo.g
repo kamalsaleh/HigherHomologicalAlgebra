@@ -78,9 +78,8 @@ Dependencies := rec(
         #[ "PreSheaves", ">= 2022.11-04"],
       ],
   SuggestedOtherPackages := [
-            #[ "NConvex", ">= 2019.12.06" ],
-            #[ "4ti2Interface", ">= 2010.10-02" ]
-          ],
+        [ "Bicomplexes", ">= 2026.12-01" ],
+      ],
   ExternalConditions := [ ],
 ),
 

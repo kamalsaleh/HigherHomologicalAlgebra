@@ -81,15 +81,74 @@ InstallMethodWithCache( StalkFunctor, [ IsDerivedCategoryByCochains, IsInt ],
     return PreCompose( StalkFunctor( K, i ), LocalizationFunctor( K ) );
 end );
 
-InstallMethod( ExtendExactFunctorToDerivedCategoriesByCochains, [ IsCapFunctor ],
-  function( F )
-    local G, D, E, H;
-    G := ExtendFunctorToHomotopyCategoriesByCochains( F );
-    D := DerivedCategoryByCochains( SourceOfFunctor( F ) );
-    E := DerivedCategoryByCochains( RangeOfFunctor( F ) );
-    H := CapFunctor( "Degreewise extension to derived categories", D, E );
+# A functor on homotopy categories preserving quasi-isomorphisms acts
+# directly on both legs. This avoids computing inverses of denominators.
+BindGlobal( "DERIVED_CATEGORIES_DESCEND", function( G )
+    local D, E, H;
+    D := DerivedCategoryByCochains( DefiningCategory( SourceOfFunctor( G ) ) );
+    E := DerivedCategoryByCochains( DefiningCategory( RangeOfFunctor( G ) ) );
+    H := CapFunctor( Name( G ), D, E );
     AddObjectFunction( H, X -> ObjectConstructor( E, ApplyFunctor( G, UnderlyingCell( X ) ) ) );
     AddMorphismFunction( H, { S, f, T } -> MorphismConstructor( S,
         List( DefiningPairOfMorphisms( f ), a -> ApplyFunctor( G, a ) ), T ) );
     return H;
+end );
+
+InstallMethod( ExtendExactFunctorToDerivedCategoriesByCochains, [ IsCapFunctor ],
+    F -> DERIVED_CATEGORIES_DESCEND( ExtendFunctorToHomotopyCategoriesByCochains( F ) ) );
+
+# A quasi-isomorphism between bounded projective (dually injective)
+# complexes is a homotopy equivalence. After resolution any additive
+# functor thus preserves the denominators of roofs.
+BindGlobal( "DERIVED_CATEGORIES_RESOLVE", function( A, localization )
+    local R, inclusion;
+    R := localization( HomotopyCategoryByCochains( A ) );
+    inclusion := InclusionFunctor( DefiningCategory( RangeOfFunctor( R ) ) );
+    return PreCompose( R, ExtendFunctorToHomotopyCategoriesByCochains( inclusion ) );
+end );
+
+BindGlobal( "DERIVED_CATEGORIES_DERIVE", function( F, localization )
+    return DERIVED_CATEGORIES_DESCEND( PreCompose(
+        DERIVED_CATEGORIES_RESOLVE( SourceOfFunctor( F ), localization ),
+        ExtendFunctorToHomotopyCategoriesByCochains( F ) ) );
+end );
+
+InstallMethod( LeftDerivedFunctorByCochains, [ IsCapFunctor ],
+    F -> DERIVED_CATEGORIES_DERIVE( F, LocalizationFunctorByProjectiveObjects ) );
+
+InstallMethod( RightDerivedFunctorByCochains, [ IsCapFunctor ],
+    F -> DERIVED_CATEGORIES_DERIVE( F, LocalizationFunctorByInjectiveObjects ) );
+
+InstallMethod( LeftDerivedBifunctorByCochains, [ IsCapFunctor ],
+  function( F )
+    local G, P, factors, R, E, H, resolve;
+    G := ExtendBiadditiveFunctorToHomotopyCategoriesByCochains( F );
+    P := SourceOfFunctor( G );
+    factors := Components( SourceOfFunctor( F ) );
+    R := List( factors, A -> DERIVED_CATEGORIES_RESOLVE( A, LocalizationFunctorByProjectiveObjects ) );
+    resolve := cells -> List( [ 1, 2 ], j -> ApplyFunctor( R[j], cells[j] ) );
+    E := DerivedCategoryByCochains( RangeOfFunctor( F ) );
+    H := CapFunctor( "Total left derived bifunctor",
+        List( factors, DerivedCategoryByCochains ), E );
+    AddObjectFunction( H, { X, Y } -> ObjectConstructor( E, ApplyFunctor( G,
+        ProductCategoryObject( P, resolve( List( [ X, Y ], UnderlyingCell ) ) ) ) ) );
+    # Pair denominators with denominators and numerators with numerators.
+    # Both maps then start at the same total complex.
+    AddMorphismFunction( H, function( S, f, g, T )
+        local roofs;
+        roofs := List( [ f, g ], DefiningPairOfMorphisms );
+        return MorphismConstructor( S, List( [ 1, 2 ], i -> ApplyFunctor( G,
+            ProductCategoryMorphism( P, resolve( List( roofs, pair -> pair[i] ) ) ) ) ), T );
+    end );
+    return H;
+end );
+
+InstallMethod( DerivedTensorProductFunctor, [ IsCapCategory ],
+  function( A )
+    local F;
+    F := CapFunctor( "Tensor product", [ A, A ], A );
+    AddObjectFunction( F, { X, Y } -> TensorProductOnObjects( A, X, Y ) );
+    AddMorphismFunction( F, { S, f, g, T } -> TensorProductOnMorphismsWithGivenTensorProducts(
+        A, S, f, g, T ) );
+    return LeftDerivedBifunctorByCochains( F );
 end );
