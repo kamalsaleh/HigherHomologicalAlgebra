@@ -11,6 +11,42 @@
 ## Declarations
 ##
 ########################
+# The projection onto the minimal part is invertible only modulo homotopy.
+# One positive simplification pass cancels every invertible component.
+BindGlobal( "HOMOTOPY_CATEGORIES_INSTALL_MINIMAL_REPRESENTATIVES", function( K, A )
+    if not ( CanCompute( A, "KrullSchmidtDecompositionOfObjectOrFail" ) or
+             CanCompute( A, "KrullSchmidtDecompositionOfObject" ) ) or
+       not CanCompute( A, "IsIsomorphism" ) or not CanCompute( A, "InverseForMorphisms" ) then
+        return;
+    fi;
+    AddSimplifyObject( K, function( cat, X, n )
+        local M;
+        M := MinimalComplexOrFail( X );
+        if M = fail then
+            return X;
+        fi;
+        return M;
+    end );
+    AddSimplifyObject_IsoFromInputObject( K, function( cat, X, n )
+        local M;
+        M := SimplifyObject( cat, X, n );
+        if IsIdenticalObj( M, X ) then
+            return IdentityMorphism( cat, X );
+        fi;
+        return MorphismConstructor( cat, X,
+            MinimalComplexDecompositionOrFail( UnderlyingCell( X ) )[2][1], M );
+    end );
+    AddSimplifyObject_IsoToInputObject( K, function( cat, X, n )
+        local M;
+        M := SimplifyObject( cat, X, n );
+        if IsIdenticalObj( M, X ) then
+            return IdentityMorphism( cat, X );
+        fi;
+        return MorphismConstructor( cat, M,
+            MinimalComplexDecompositionOrFail( UnderlyingCell( X ) )[1][1], X );
+    end );
+end );
+
 
 ##
 InstallMethod( HomotopyCategoryByChains,
@@ -163,6 +199,7 @@ InstallMethod( HomotopyCategoryByCochains,
     ADD_FUNCTIONS_OF_HOMOMORPHISM_STRUCTURE_TO_HOMOTOPY_CATEGORY_BY_COCHAINS( homotopy_category );
     ADD_FUNCTIONS_OF_TRIANGULATED_STRUCTURE_TO_HOMOTOPY_CATEGORY( homotopy_category );
     
+    HOMOTOPY_CATEGORIES_INSTALL_MINIMAL_REPRESENTATIVES( homotopy_category, cat );
     Finalize( homotopy_category );
     
     return homotopy_category;

@@ -187,3 +187,25 @@ InstallOtherMethod( DisplayString,
     
 end );
 
+
+InstallMethod( MinimalComplexOrFail, [ IsHomotopyCategoryObject ],
+  function( X )
+    local M;
+    M := MinimalComplexOrFail( UnderlyingCell( X ) );
+    if M = fail then
+        return fail;
+    elif IsIdenticalObj( M, UnderlyingCell( X ) ) then
+        return X;
+    fi;
+    return ObjectConstructor( CapCategory( X ), M );
+end );
+
+InstallMethod( MinimalComplex, [ IsHomotopyCategoryObject ],
+  function( X )
+    local M;
+    M := MinimalComplexOrFail( X );
+    if M = fail then
+        Error( "minimal splitting unavailable for this representative" );
+    fi;
+    return M;
+end );

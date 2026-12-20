@@ -11,10 +11,16 @@ gap> B := AlgebroidFromDataTables( DataTablesOfLinearCategory( D, [ u, DirectSum
 gap> C := AdditiveClosure( B );;
 gap> a := AsAdditiveClosureObject( B.X1 );; b := AsAdditiveClosureObject( B.X2 );;
 gap> check := function( K )
->     local u, l, block, w, defect, s, d;
+>     local u, l, block, w, defect, s, d, incomplete;
 >     u := a;
 >     l := [ CreateComplex( K, u, -1 ), CreateComplex( K, [ IdentityMorphism( b ) ], 0 ),
 >            CreateComplex( K, u, 2 ) ];
+>     Assert( 0, IsZeroForObjects( MinimalComplex( l[2] ) ) );
+>     incomplete := CreateComplex( K, [ UniversalMorphismIntoDirectSum(
+>         [ IdentityMorphism( b ), IdentityMorphism( b ) ] ) ], -2 );
+>     Assert( 0, MinimalComplexOrFail( incomplete ) = fail );
+>     Assert( 0, IsEqualForObjects( SimplifyObject( incomplete, infinity ), incomplete ) );
+>     Assert( 0, IsOne( SimplifyObject_IsoToInputObject( incomplete, infinity ) ) );
 >     block := j -> PreCompose( ProjectionInFactorOfDirectSum( K, l, j ),
 >         InjectionOfCofactorOfDirectSum( K, l, j ) );
 >     w := block( 1 ) + 2 * block( 2 );
