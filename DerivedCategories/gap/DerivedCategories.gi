@@ -31,7 +31,7 @@ InstallMethod( DerivedCategoryByCochains,
     
     SetUnderlyingCategory( derived_cat, HomotopyCategoryByCochains( cat : overhead := CAP_NAMED_ARGUMENTS.overhead ) );
     
-    SetIsAbCategory( derived_cat, true );
+    INSTALL_DERIVED_TRIANGLES( derived_cat );
     
     AddObjectConstructor( derived_cat, { derived_cat, object_in_homotopy_category } -> CreateCapCategoryObjectWithAttributes( derived_cat, UnderlyingCell, object_in_homotopy_category ) );
     
@@ -61,7 +61,7 @@ InstallMethod( DerivedCategoryByCochains,
     AddZeroObject( derived_cat, derived_cat  -> ObjectConstructor( derived_cat, ZeroObject( UnderlyingCategory( derived_cat ) ) ) );
     
     ##
-    AddZeroMorphism( derived_cat, { derived_cat, C1, C2 } -> MorphismConstructor( C1, [ IdentityMorphism( C1 ), ZeroMorphism( C1, C2 ) ], C2 ) );
+    AddZeroMorphism( derived_cat, { derived_cat, C1, C2 } -> MorphismConstructor( C1, [ IdentityMorphism( UnderlyingCell( C1 ) ), ZeroMorphism( UnderlyingCell( C1 ), UnderlyingCell( C2 ) ) ], C2 ) );
     
     ##
     AddIsIsomorphism( derived_cat, { derived_cat, alpha } -> IsQuasiIsomorphism( UnderlyingCell( DefiningPairOfMorphisms( alpha )[2] ) ) );
@@ -79,73 +79,38 @@ InstallMethod( DerivedCategoryByCochains,
         
         pair := DefiningPairOfMorphisms( alpha );
         
-        return IsEqualForObjects( Source( pair[1] ), Source( pair[2] ) ) and ForAll( pair, IsWellDefined ) and IsQuasiIsomorphism( UnderlyingCell( pair[1] ) );
+        return IsEqualForObjects( Source( pair[1] ), Source( pair[2] ) ) and
+               IsEqualForObjects( Range( pair[1] ), UnderlyingCell( Source( alpha ) ) ) and
+               IsEqualForObjects( Range( pair[2] ), UnderlyingCell( Range( alpha ) ) ) and
+               ForAll( pair, IsWellDefined ) and IsQuasiIsomorphism( UnderlyingCell( pair[1] ) );
         
     end );
     
     ##
     AddAdditiveInverseForMorphisms( derived_cat, { derived_cat, alpha } -> MorphismConstructor( Source( alpha ), [ DefiningPairOfMorphisms( alpha )[1], -DefiningPairOfMorphisms( alpha )[2] ], Range( alpha ) ) );
     
-    #       Z
-    #      / \
-    #    X     Y
-    #   / \   / \
-    # A     B     C
-    #
+    # For roofs (s,a) and (t,b), the homotopy fibre of (a,-t)
+    # gives a common refinement. Its first projection is a quasi-isomorphism.
     AddPreCompose( derived_cat,
-      function( derived_cat, alpha_1, alpha_2 )
-        local pair_1, pair_2, A, B, C, X, Y, objs_func, diff_func, Z, morphisms_q, q, morphisms_r, r;
-        
-        pair_1 := DefiningPairOfMorphisms( alpha_1 );
-        pair_2 := DefiningPairOfMorphisms( alpha_2 );
-        
-        A := Range( pair_1[1] );
-        B := Range( pair_1[2] );
-        C := Range( pair_2[2] );
-
-        X := Source( pair_1[1] );
-        Y := Source( pair_2[1] );
-        
-        objs_func := AsZFunction( i -> DirectSum( cat, [ X[i], Y[i], B[i-1] ] ) );
-        diff_func := AsZFunction( i -> MorphismBetweenDirectSumsWithGivenDirectSums( cat,
-                                                  objs_func[i],
-                                                  [ X[i], Y[i], B[i-1] ],
-                                                  [ [ X^i, ZeroMorphism( cat, X[i], Y[i+1] ), -(pair_1[2][i]) ],
-                                                    [ ZeroMorphism( cat, Y[i], X[i+1] ), Y^i, -(pair_2[1][i]) ],
-                                                    [ ZeroMorphism( cat, B[i-1], X[i+1]), ZeroMorphism( cat, B[i-1], Y[i+1] ), -B^(i-1) ] ],
-                                                  [ X[i+1], Y[i+1], B[i] ],
-                                                  objs_func[i+1] ) );
-        
-        Z := CreateComplex( homotopy_cat, [ objs_func, diff_func, Minimum( [ LowerBound( X ), LowerBound( Y ), LowerBound( B ) + 1 ] ), Maximum( [ UpperBound( X ), UpperBound( Y ), UpperBound( B ) + 1 ] ) ] );
-        
-        morphisms_q := AsZFunction( i -> UniversalMorphismFromDirectSumWithGivenDirectSum( cat,
-                                                  [ X[i], Y[i], B[i-1] ],
-                                                  A[i],
-                                                  [ -(pair_1[1][i]), ZeroMorphism( cat, Y[i], A[i] ), ZeroMorphism( cat, B[i-1], A[i] ) ],
-                                                  objs_func[i] ) );
-        
-        q := CreateComplexMorphism( homotopy_cat, Z, morphisms_q, A );
-        
-        morphisms_r := AsZFunction( i -> UniversalMorphismFromDirectSumWithGivenDirectSum( cat,
-                                                  [ X[i], Y[i], B[i-1] ],
-                                                  C[i],
-                                                  [ ZeroMorphism( cat, X[i], C[i] ), pair_2[2][i], ZeroMorphism( cat, B[i-1], C[i] ) ],
-                                                  objs_func[i] ) );
-        
-        r := CreateComplexMorphism( homotopy_cat, Z, morphisms_r, C );
-        
-        return MorphismConstructor( Source( alpha_1 ), [ q, r ], Range( alpha_2 ) );
-        
+      function( D, f, g )
+        local u, v, summands, h, p, q, r;
+        u := DefiningPairOfMorphisms( f );
+        v := DefiningPairOfMorphisms( g );
+        if IsIdenticalObj( v[1], IdentityMorphism( Source( v[1] ) ) ) then
+            return MorphismConstructor( Source( f ), [ u[1], PreCompose( u[2], v[2] ) ], Range( g ) );
+        fi;
+        summands := [ Source( u[2] ), Source( v[1] ) ];
+        h := UniversalMorphismFromDirectSum( summands, Range( u[2] ), [ u[2], -v[1] ] );
+        p := DomainMorphismByInverseRotationAxiom( h );
+        q := PreCompose( p, ProjectionInFactorOfDirectSum( summands, 1 ) );
+        r := PreCompose( p, ProjectionInFactorOfDirectSum( summands, 2 ) );
+        return MorphismConstructor( Source( f ), [ PreCompose( q, u[1] ), PreCompose( r, v[2] ) ], Range( g ) );
     end );
-    
-    
+
+    ##
     if HasIsLinearCategoryOverCommutativeRing( cat ) and IsLinearCategoryOverCommutativeRing( cat ) then
-        
         SetIsLinearCategoryOverCommutativeRing( derived_cat, true );
-        
         SetCommutativeSemiringOfLinearCategory( derived_cat, CommutativeSemiringOfLinearCategory( cat ) );
-        
-        ##
         AddMultiplyWithElementOfCommutativeSemiringForMorphisms( derived_cat,
           function( derived_cat, r, alpha )
             local pair;

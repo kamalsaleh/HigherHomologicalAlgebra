@@ -86,7 +86,7 @@ od;
 InstallOtherMethod( Shift,
               [ IsDerivedCategoryObject, IsInt ],
   
-  { a, i } -> CreateComplex( CapCategory( a ), Shift( UnderlyingCell( a ), i ) )
+  ShiftOfObjectByInteger
 );
 
 ##

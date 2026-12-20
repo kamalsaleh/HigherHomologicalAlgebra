@@ -11,3 +11,4 @@ DeclareCategory( "IsDerivedCategoryByCochainsMorphism", IsDerivedCategoryMorphis
 DeclareCategory( "IsDerivedCategoryByChainsMorphism", IsDerivedCategoryMorphism );
 
 DeclareAttribute( "DefiningPairOfMorphisms", IsCapCategoryMorphism );
+DeclareAttribute( "DERIVED_PROJECTIVE_CONE_DATA", IsDerivedCategoryByCochainsMorphism );

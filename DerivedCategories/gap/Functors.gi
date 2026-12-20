@@ -20,6 +20,7 @@ InstallMethod( LocalizationFunctor,
     
     AddMorphismFunction( L, { S, alpha, R } -> MorphismConstructor( S, [ IdentityMorphism( homotopy_cat, Source( alpha ) ), alpha ], R ) );
     
+    SetShiftComparisonByComponents( L, { s, X, t } -> IdentityMorphism( derived_cat, s ) );
     return L;
     
 end );
@@ -95,7 +96,12 @@ BindGlobal( "DERIVED_CATEGORIES_DESCEND", function( G )
 end );
 
 InstallMethod( ExtendExactFunctorToDerivedCategoriesByCochains, [ IsCapFunctor ],
-    F -> DERIVED_CATEGORIES_DESCEND( ExtendFunctorToHomotopyCategoriesByCochains( F ) ) );
+    function( F )
+        local H;
+        H := DERIVED_CATEGORIES_DESCEND( ExtendFunctorToHomotopyCategoriesByCochains( F ) );
+        SetShiftComparisonByComponents( H, { s, X, t } -> IdentityMorphism( s ) );
+        return H;
+    end );
 
 # A quasi-isomorphism between bounded projective (dually injective)
 # complexes is a homotopy equivalence. After resolution any additive

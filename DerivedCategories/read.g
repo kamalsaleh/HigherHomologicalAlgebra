@@ -7,6 +7,7 @@ ReadPackage( "DerivedCategories", "gap/DerivedCategories.gi" );
 ReadPackage( "DerivedCategories", "gap/Objects.gi" );
 ReadPackage( "DerivedCategories", "gap/Morphisms.gi" );
 ReadPackage( "DerivedCategories", "gap/Functors.gi" );
+ReadPackage( "DerivedCategories", "gap/TriangulatedStructure.gi" );
 
 #= comment for Julia
 if IsPackageMarkedForLoading( "FunctorCategories", ">= 2022.09.23" ) then
