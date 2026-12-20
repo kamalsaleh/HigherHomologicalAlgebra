@@ -35,6 +35,7 @@ InstallMethod( DerivedCategoryByCochains,
   FunctionWithNamedArguments(
   [
     [ "overhead", true ],
+    [ "GlobalDimensionBound", fail ],
   ],
   function ( CAP_NAMED_ARGUMENTS, cat )
     local name, homotopy_cat, derived_cat;
@@ -156,6 +157,11 @@ InstallMethod( DerivedCategoryByCochains,
     if HasIsAbelianCategoryWithEnoughProjectives( cat ) and IsAbelianCategoryWithEnoughProjectives( cat )
        and CanCompute( cat, "SomeProjectiveObject" ) and CanCompute( cat, "EpimorphismFromSomeProjectiveObject" ) then
         ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_BY_PROJECTIVE_OBJECTS( derived_cat );
+    fi;
+
+    if IsBoundGlobal( "INSTALL_DERIVED_AR_TRIANGLES" ) then
+        CallFuncList( ValueGlobal( "INSTALL_DERIVED_AR_TRIANGLES" ),
+            [ derived_cat, cat, CAP_NAMED_ARGUMENTS.GlobalDimensionBound ] );
     fi;
 
     Finalize( derived_cat );
