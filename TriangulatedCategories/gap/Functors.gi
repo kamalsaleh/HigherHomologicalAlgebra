@@ -176,6 +176,18 @@ InstallMethod( InverseOfCounitOfShiftAdjunction,
 end );
 
 ##
+InstallMethod( SetShiftComparisonByComponents, [ IsCapFunctor, IsFunction ],
+  function ( F, component )
+    local eta;
+    eta := NaturalTransformation( Concatenation( "Shift comparison for ", Name( F ) ),
+        PreCompose( ShiftFunctor( SourceOfFunctor( F ) ), F ),
+        PreCompose( F, ShiftFunctor( RangeOfFunctor( F ) ) ) );
+    AddNaturalTransformationFunction( eta, component );
+    SetIsIsomorphism( eta, true );
+    SetCommutativityNaturalTransformationWithShiftFunctor( F, eta );
+end );
+
+##
 InstallMethod( ExtendFunctorToCategoryOfTriangles,
           [ IsCapFunctor  ],
   function( F )

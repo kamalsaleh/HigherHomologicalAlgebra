@@ -33,13 +33,11 @@ InstallMethod( StableHomotopyEquivalence, [ IsStableCategory and IsStableCategor
     end;
 
     make_functor := function ( name, A, B, reverse )
-        local H, eta;
+        local H;
         H := CapFunctor( name, A, B );
         AddObjectFunction( H, X -> UnderlyingCell( X ) / B );
         AddMorphismFunction( H, { s, f, t } -> MorphismConstructor( B, s, UnderlyingCell( f ), t ) );
-        eta := NaturalTransformation( Concatenation( "Shift comparison for ", name ),
-            PreCompose( ShiftFunctor( A ), H ), PreCompose( H, ShiftFunctor( B ) ) );
-        AddNaturalTransformationFunction( eta, function ( s, X, t )
+        SetShiftComparisonByComponents( H, function ( s, X, t )
             local W;
             if reverse then
                 W := UnderlyingCell( s );
@@ -48,8 +46,6 @@ InstallMethod( StableHomotopyEquivalence, [ IsStableCategory and IsStableCategor
             fi;
             return MorphismConstructor( B, s, comparison( UnderlyingCell( X ), W, reverse ), t );
         end );
-        SetIsIsomorphism( eta, true );
-        SetCommutativityNaturalTransformationWithShiftFunctor( H, eta );
         return H;
     end;
 
