@@ -4,6 +4,13 @@
 # Implementations
 #
 
+BindGlobal( "DERIVED_ADDITIVE_YONEDA", function( C )
+    local Y;
+    Y := ExtendFunctorToAdditiveClosureOfSource( YonedaEmbeddingOfSourceCategory( C ) );
+    Y := ExtendFunctorToHomotopyCategoriesByCochains( Y );
+    return PreCompose( Y, LocalizationFunctor( RangeOfFunctor( Y ) ) );
+end );
+
 ##
 InstallMethod( EmbeddingIntoDerivedCategory,
           [ IsHomotopyCategory ],
@@ -25,16 +32,7 @@ InstallMethod( EmbeddingIntoDerivedCategory,
     
     PSh := PreSheavesOfFpEnrichedCategory( B : overhead := false );
     
-    Y := IsomorphismFromSourceIntoImageOfYonedaEmbeddingOfSource( PSh );
-    
-    Y := PreCompose( Y, InclusionFunctor( RangeOfFunctor( Y ) ) );
-    
-    Y := ExtendFunctorToAdditiveClosureOfSource( Y );
-    
-    Y := ExtendFunctorToHomotopyCategoriesByCochains( Y );
-    
-    Y := PreCompose( Y, LocalizationFunctor( RangeOfFunctor( Y ) ) );
-    
+    Y := DERIVED_ADDITIVE_YONEDA( PSh );
     Y!.Name := "Embedding functor into derived category of presheaves";
     
     return Y;
@@ -203,3 +201,86 @@ InstallMethod( UnitOfDerivedTensorHomAdjunction, [ IsCapFullSubcategory ],
 InstallMethod( CounitOfDerivedTensorHomAdjunction, [ IsCapFullSubcategory ],
     seq -> CounitOfDerivedAdjunctionByCochains( TensorProductFunctorOfStrongExceptionalSequence( seq ),
         HomFunctorOfStrongExceptionalSequence( seq ), CounitOfTensorHomAdjunction( seq ) ) );
+
+InstallMethod( PerfectYonedaEquivalence, [ IsPreSheafCategory ], function( C )
+    local A, F;
+    A := Source( C );
+    if not ( IsPreSheafCategoryOfFpEnrichedCategory( C ) and IsFpAlgebroid( A )
+        and HasIsAdmissibleAlgebroid( A ) and IsAdmissibleAlgebroid( A )
+        and IsCategoryOfRows( Target( C ) ) ) then
+        Error( "expected presheaves of rows on a certified admissible algebroid" );
+    fi;
+    F := RestrictFunctorToFullSubcategoryOfRange( DERIVED_ADDITIVE_YONEDA( C ), PerfectDerivedCategory( C ) );
+    SetShiftComparisonByComponents( F, { S, X, T } -> IdentityMorphism( S ) );
+    return F;
+end );
+
+InstallMethod( InversePerfectYonedaEquivalence, [ IsPreSheafCategory ], function( C )
+    local G, P, E, H;
+    # Check the hypotheses before requesting the inverse on projectives.
+    PerfectYonedaEquivalence( C );
+    G := InversePerfectDerivedEquivalence( C );
+    P := DefiningCategory( RangeOfFunctor( G ) );
+    E := EquivalenceFromFullSubcategoryOfProjectivesObjectsIntoAdditiveClosureOfSource( C );
+    if not IsIdenticalObj( P, SourceOfFunctor( E ) ) then
+        E := PreCompose( RestrictFunctorToFullSubcategoryOfRange(
+            InclusionFunctor( P ), SourceOfFunctor( E ) ), E );
+    fi;
+    E := ExtendFunctorToHomotopyCategoriesByCochains( E );
+    H := PreCompose( G, E );
+    SetShiftComparisonByComponents( H, { S, X, T } ->
+        ApplyFunctor( E, CommutativityNaturalTransformationWithShiftFunctor( G )( X ) ) );
+    return H;
+end );
+
+# The cover of a projective is invertible. Its summands need not occur
+# in the order of the original formal sum. Recover the change of basis
+# by applying inverse Yoneda to each entry of the inverse cover.
+InstallMethod( UnitOfPerfectYonedaEquivalence, [ IsPreSheafCategory ], function( C )
+    local F, G, K, Y, J, unit, component;
+    F := PerfectYonedaEquivalence( C );
+    G := InversePerfectYonedaEquivalence( C );
+    K := SourceOfFunctor( F );
+    Y := YonedaEmbeddingOfSourceCategory( C );
+    J := IsomorphismFromImageOfYonedaEmbeddingOfSourceIntoSource( C );
+    component := function( S, T )
+        local src, dst, p, inc, pr;
+        src := List( ObjectList( S ), x -> ApplyFunctor( Y, x ) );
+        if IsEmpty( src ) then
+            return ZeroMorphism( S, T );
+        fi;
+        dst := List( ObjectList( T ), x -> ApplyFunctor( Y, x ) );
+        p := Inverse( EpimorphismFromProjectiveCoverObject( DirectSum( src ) ) );
+        inc := List( [ 1 .. Length( src ) ], i ->
+            InjectionOfCofactorOfDirectSumWithGivenDirectSum( src, i, Source( p ) ) );
+        pr := List( [ 1 .. Length( dst ) ], i ->
+            ProjectionInFactorOfDirectSumWithGivenDirectSum( dst, i, Range( p ) ) );
+        return AdditiveClosureMorphism( S, List( inc, i -> List( pr, j ->
+            ApplyFunctor( J, AsSubcategoryCell( SourceOfFunctor( J ), PreCompose( [ i, p, j ] ) ) ) ) ), T );
+    end;
+    unit := NaturalTransformation( "Additive Yoneda unit", IdentityFunctor( K ), PreCompose( F, G ) );
+    AddNaturalTransformationFunction( unit, { S, X, T } ->
+        CreateComplexMorphism( K, S, AsZFunction( i -> component( S[i], T[i] ) ), T ) );
+    SetIsIsomorphism( unit, true );
+    return unit;
+end );
+
+InstallMethod( CounitOfPerfectYonedaEquivalence, [ IsPreSheafCategory ], function( C )
+    local F, G, P, D, K, L, counit;
+    F := PerfectYonedaEquivalence( C );
+    G := InversePerfectYonedaEquivalence( C );
+    P := RangeOfFunctor( F );
+    D := AmbientCategory( P );
+    K := UnderlyingCategory( D );
+    L := LocalizationFunctor( K );
+    counit := NaturalTransformation( "Yoneda projective augmentation", PreCompose( G, F ), IdentityFunctor( P ) );
+    AddNaturalTransformationFunction( counit, function( S, X, T )
+        local q, p;
+        q := PerfectAugmentation( UnderlyingCell( X ) );
+        p := CreateComplexMorphism( K, UnderlyingCell( UnderlyingCell( S ) ),
+            AsZFunction( i -> EpimorphismFromProjectiveCoverObject( Source( q )[i] ) ), Source( q ) );
+        return AsSubcategoryCell( S, ApplyFunctor( L, PreCompose( p, q ) ), T );
+    end );
+    SetIsIsomorphism( counit, true );
+    return counit;
+end );

@@ -30,3 +30,13 @@ DeclareAttribute( "ExceptionalSequenceFunctorOnProjectives", IsCapFullSubcategor
 #! Its cokernel computes the ordinary tensor product with the sequence.
 #! @Arguments seq, F
 DeclareOperationWithCache( "ExceptionalPresentationOfPreSheaf", [ IsCapFullSubcategory, IsCapCategoryObject ] );
+
+#! @Description
+#! On bounded complexes over the additive closure of the admissible
+#! source of C, extend Yoneda degreewise and localize into per(C).
+#! The inverse uses projective covers to recover matrices. For a general
+#! algebroid one may first need the idempotent completion.
+DeclareAttribute( "PerfectYonedaEquivalence", IsPreSheafCategory );
+DeclareAttribute( "InversePerfectYonedaEquivalence", IsPreSheafCategory );
+DeclareAttribute( "UnitOfPerfectYonedaEquivalence", IsPreSheafCategory );
+DeclareAttribute( "CounitOfPerfectYonedaEquivalence", IsPreSheafCategory );
