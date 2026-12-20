@@ -398,10 +398,10 @@ end );
 
 ##
 # Express a map between sums of exceptional objects in their additive closure.
-BindGlobal( "HC_REPLACEMENT_MATRIX", function( seq, S, f, T, source_data, target_data )
+BindGlobal( "HC_REPLACEMENT_MATRIX", function( seq, S, f, T )
     local X, Y, injs, projs;
-    X := List( source_data[3], Source );
-    Y := List( target_data[3], Source );
+    X := List( ObjectList( S ), UnderlyingCell );
+    Y := List( ObjectList( T ), UnderlyingCell );
     injs := List( [ 1 .. Length( X ) ], i ->
         InjectionOfCofactorOfDirectSumWithGivenDirectSum( X, i, Source( f ) ) );
     projs := List( [ 1 .. Length( Y ) ], j ->
@@ -425,7 +425,7 @@ InstallMethod( InterpretExceptionalReplacementAsObjectInHomotopyCategoryOfAdditi
     
     objs := ApplyMap( data, triple -> AdditiveClosureObject( additive_closure, List( triple[3], m -> AsSubcategoryCell( seq, Source( m ) ) ) ) );
     
-    diffs := AsZFunction( i -> HC_REPLACEMENT_MATRIX( seq, objs[i], GA^i, objs[i+1], data[i], data[i+1] ) );
+    diffs := AsZFunction( i -> HC_REPLACEMENT_MATRIX( seq, objs[i], GA^i, objs[i+1] ) );
 
     return CallFuncListAtRuntime( CreateComplex, [ homotopy_category, [ objs, diffs, LowerBound( GA ), UpperBound( GA ) ] ] );
     
@@ -528,6 +528,11 @@ InstallMethodWithCache( IsomorphismFromConvolutionOfExceptionalReplacement,
 end );
 
 ##
+BindGlobal( "HC_INCLUDE_EXCEPTIONAL_COMPLEXES", seq ->
+    ExtendFunctorToHomotopyCategoriesByCochains(
+        ExtendFunctorToAdditiveClosureOfSource( InclusionFunctor( seq ) ) ) );
+
+##
 InstallMethod( ConvolutionFunctor,
           [ IsCapFullSubcategory ],
   
@@ -540,8 +545,8 @@ InstallMethod( ConvolutionFunctor,
     
     homotopy_cat := HomotopyCategoryByCochains( additive_closure );
     
-    I := ExtendFunctorToHomotopyCategoriesByCochains( ExtendFunctorToAdditiveClosureOfSource( InclusionFunctor( seq ) ) );
-    
+    I := HC_INCLUDE_EXCEPTIONAL_COMPLEXES( seq );
+
     name := "Convolution functor";
     
     F := CapFunctor( name, homotopy_cat, ambient_cat );
@@ -568,32 +573,91 @@ InstallMethod( ConvolutionFunctor,
 end );
 
 ##
-# Invert Hom(S,G(Y)) -> Hom(F(S),Y), h |-> F(h) followed by epsilon_Y.
-# This works on a non-full sequence too: epsilon_Y need not be invertible.
-BindGlobal( "HC_TRANSPOSE_ALONG_CONVOLUTION", function( seq, S, R, f )
-    local F, K, H, epsilon, basis, images, coefficients;
+# Restrict f to successive tails of the standard Postnikov system. At
+# degree i the tail is C_i = CoCone(j_i) = S_i + C_{i+1}[-1].
+# Keep a graded map B_i : C_i -> X^{i-1} with
+# d B_i - B_i d = (-1)^(i+1) inclusion f_i.
+# Its first component is the lift h_i. The second is the homotopy
+# witnessing that lift, extended by B_{i+1} on the tail.
+BindGlobal( "HC_LIFT_TAIL", function( K, term, j, f, t, next, sign )
+    local D, C, X, R, first, b, h, w, B;
+    D := DefiningCategory( K );
+    C := Source( f );
+    X := Range( f );
+    R := Source( t );
+    if next = fail then
+        b := sign * f;
+    else
+        first := n -> InjectionOfCofactorOfDirectSumWithGivenDirectSum(
+            [ term[n], Range( j )[n-1] ], 1, C[n] );
+        b := CreateComplexMorphism( K, term, n ->
+            sign * PreCompose( D, first( n ), f[n] ) + PreCompose( D, j[n], next[n] ), X );
+    fi;
+    h := Lift( K, b, t );
+    w := WitnessForBeingHomotopicToZeroMorphism( b - PreCompose( K, h, t ) );
+    B := AsZFunction( function( n )
+        local target, column;
+        target := StandardCoConeObject( t )[n];
+        column := UniversalMorphismIntoDirectSumWithGivenDirectSum( D,
+            [ R[n], X[n-1] ], term[n], [ h[n], w[n] ], target );
+        if next = fail then
+            return column;
+        fi;
+        return UniversalMorphismFromDirectSumWithGivenDirectSum( D,
+            [ term[n], Range( j )[n-1] ], target,
+            [ column, PreCompose( D, next[n-1], MorphismIntoStandardConeObject( t )[n-1] ) ], C[n] );
+    end );
+    return [ h, B ];
+end );
 
-    F := ConvolutionFunctor( seq );
-    K := RangeOfFunctor( F );
-    H := SourceOfFunctor( F );
-    if IsZeroForMorphisms( K, f ) then
-        return ZeroMorphism( H, S, R );
+BindGlobal( "HC_RECURSIVE_UNIT", function( seq, S, T )
+    local K, H, C, Y, l, u, lower, i, data, tails, j, inc, next, maps, t, step, a;
+    K := AmbientCategory( seq );
+    H := CapCategory( S );
+    lower := Maximum( LowerBound( S ), LowerBound( T ) );
+    if lower > Minimum( UpperBound( S ), UpperBound( T ) ) then
+        return ZeroMorphism( H, S, T );
     fi;
-    epsilon := IsomorphismFromConvolutionOfExceptionalReplacement( seq, Range( f ) );
-    basis := BasisOfExternalHom( H, S, R );
-    images := List( basis, h -> PreCompose( K, ApplyFunctor( F, h ), epsilon ) );
-    if Length( images ) <> DimensionOfExternalHom( K, Source( f ), Range( f ) ) or
-       Length( BasisOfSpanOfMorphisms( K, Source( f ), Range( f ), images ) ) <> Length( images ) then
-        Error( "the convolution pairing is not an isomorphism" );
-    fi;
-    coefficients := CoefficientsOfMorphismModuloSubspace( K, f, [], images );
-    return LinearCombinationOfMorphisms( H, S, coefficients, basis, R );
+    C := ApplyFunctor( HC_INCLUDE_EXCEPTIONAL_COMPLEXES( seq ), S );
+    Y := Convolution( C );
+    l := LowerBound( S );
+    u := UpperBound( S );
+    data := BaseZFunctions( Objects( ExceptionalReplacement( seq, Y, true ) ) )[1];
+    # Restrict the identity on Y to each shifted tail of the convolution.
+    tails := [ IdentityMorphism( K, Shift( Y, l ) ) ];
+    j := [];
+    for i in [ l .. u-1 ] do
+        Add( j, PostnikovSystemAt( C, i+1 )^i );
+        Add( tails, PreCompose( K, MorphismIntoStandardConeObject( Last( j ) ), ShiftOfMorphism( Last( tails ) ) ) );
+    od;
+    Add( j, fail );
+    # inc embeds Y[i] into the residual object of its replacement tower.
+    inc := IdentityMorphism( K, Shift( Y, UpperBound( T ) ) );
+    for i in Reversed( [ u+1 .. UpperBound( T ) ] ) do
+        inc := InverseShiftOfMorphism( PreCompose( K, inc, MorphismIntoStandardConeObject( data[i][2] ) ) );
+    od;
+    maps := [];
+    next := fail;
+    for i in Reversed( [ lower .. u ] ) do
+        t := data[i][2];
+        a := tails[i-l+1];
+        if i <= UpperBound( T ) then
+            a := PreCompose( K, a, inc );
+        fi;
+        step := HC_LIFT_TAIL( K, C[i], j[i-l+1], a, t, next, (-1)^i );
+        Add( maps, HC_REPLACEMENT_MATRIX( seq, S[i], step[1], T[i] ) );
+        next := step[2];
+        if i > lower and i <= UpperBound( T ) then
+            inc := InverseShiftOfMorphism( PreCompose( K, inc, MorphismIntoStandardConeObject( t ) ) );
+        fi;
+    od;
+    return CreateComplexMorphism( H, S, Reversed( maps ), lower, T );
 end );
 
 ##
 # Descend through the approximation triangles. Standard cone maps keep
 # the homotopy witnessing each square, including across zero terms.
-BindGlobal( "HC_REPLACEMENT_ON_MORPHISMS", function( seq, H, S, alpha, T )
+BindGlobal( "HC_LIFT_REPLACEMENT", function( seq, H, S, alpha, T, Y, offset )
     local K, lower, upper, source_data, target_data, v, maps, i, r, t, h;
     K := AmbientCategory( seq );
     lower := Maximum( LowerBound( S ), LowerBound( T ) );
@@ -603,24 +667,22 @@ BindGlobal( "HC_REPLACEMENT_ON_MORPHISMS", function( seq, H, S, alpha, T )
     fi;
 
     source_data := BaseZFunctions( Objects( ExceptionalReplacement( seq, Source( alpha ), true ) ) )[1];
-    target_data := BaseZFunctions( Objects( ExceptionalReplacement( seq, Range( alpha ), true ) ) )[1];
+    target_data := BaseZFunctions( Objects( ExceptionalReplacement( seq, Y, true ) ) )[1];
     v := Shift( alpha, upper );
     maps := [];
     for i in Reversed( [ lower .. upper ] ) do
         r := source_data[i][2];
-        t := target_data[i][2];
+        t := target_data[i+offset][2];
         h := Lift( PreCompose( K, r, v ), t );
-        Add( maps, HC_REPLACEMENT_MATRIX( seq, S[i], h, T[i], source_data[i], target_data[i] ) );
         if i > lower then
             v := InverseShiftOfMorphism( MorphismBetweenStandardConeObjects( r, h, v, t ) );
         fi;
-    od;
-    return CreateComplexMorphism( H, S, function( j )
-        if j < lower or j > upper then
-            return ZeroMorphism( S[j], T[j] );
+        if offset = 1 and IsOddInt( i ) then
+            h := -h;
         fi;
-        return maps[upper-j+1];
-    end, T );
+        Add( maps, HC_REPLACEMENT_MATRIX( seq, S[i], h, T[i] ) );
+    od;
+    return CreateComplexMorphism( H, S, Reversed( maps ), lower, T );
 end );
 
 ##
@@ -643,20 +705,14 @@ InstallMethod( ReplacementFunctor,
     AddObjectFunction( G, A -> InterpretExceptionalReplacementAsObjectInHomotopyCategoryOfAdditiveClosure( seq, ExceptionalReplacement( seq, A, true ) ) );
     
     AddMorphismFunction( G, { S, alpha, R } ->
-        HC_REPLACEMENT_ON_MORPHISMS( seq, homotopy_cat, S, alpha, R ) );
+        HC_LIFT_REPLACEMENT( seq, homotopy_cat, S, alpha, R, Range( alpha ), 0 ) );
 
-    # The mate of F Sigma -> Sigma F goes from Sigma G to G Sigma.
-    # Invert the mate, never the counit: the sequence need not be full.
-    SetShiftComparisonByComponents( G, function( s, Y, t )
-        local F, c, epsilon, mate;
-        F := ConvolutionFunctor( seq );
-        c := CommutativityNaturalTransformationWithShiftFunctor( F );
-        epsilon := IsomorphismFromConvolutionOfExceptionalReplacement( seq, Y );
-        mate := HC_TRANSPOSE_ALONG_CONVOLUTION( seq, t, s, PreCompose( ambient_cat,
-            ApplyNaturalTransformation( c, ApplyFunctor( G, Y ) ),
-            ShiftOfMorphism( epsilon ) ) );
-        return InverseForMorphisms( homotopy_cat, mate );
-    end );
+    # Compare the tower of Y[1] directly with the reindexed tower of Y.
+    # The factor (-1)^i accounts for the negated differential in G(Y)[1]
+    # and agrees with the normalized counit and the shift comparison of F.
+    SetShiftComparisonByComponents( G, { s, Y, t } ->
+        HC_LIFT_REPLACEMENT( seq, homotopy_cat, s,
+            IdentityMorphism( ambient_cat, ShiftOfObject( Y ) ), t, Y, 1 ) );
 
     return G;
     
@@ -693,9 +749,8 @@ InstallMethod( UnitOfConvolutionReplacementAdjunction,
           [ IsCapFullSubcategory ],
   
   function( seq )
-    local ambient_cat, F, G, name, nat;
+    local F, G, name, nat;
 
-    ambient_cat := AmbientCategory( seq );
     F := ConvolutionFunctor( seq );
     G := ReplacementFunctor( seq );
     name := "Unit η : Id ⟹  G ∘ F of the adjunction F ⊣ G";
@@ -704,8 +759,7 @@ InstallMethod( UnitOfConvolutionReplacementAdjunction,
     
     AddNaturalTransformationFunction( nat,
       
-      { id_C, C, GF_C } -> HC_TRANSPOSE_ALONG_CONVOLUTION( seq, id_C, GF_C,
-          IdentityMorphism( ambient_cat, ApplyFunctor( F, C ) ) )
+      { id_C, C, GF_C } -> HC_RECURSIVE_UNIT( seq, id_C, GF_C )
     );
     
     return nat;

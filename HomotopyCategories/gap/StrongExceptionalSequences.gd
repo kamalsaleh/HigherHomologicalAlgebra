@@ -77,6 +77,8 @@ DeclareAttribute( "ReplacementFunctorIntoHomotopyCategoryOfAdditiveClosureOfAbst
 DeclareAttribute( "CounitOfConvolutionReplacementAdjunction", IsCapFullSubcategory );
 #! @Description
 #! The unit at $C$ is the adjoint transpose of the identity on $F(C)$.
+#! It is computed by lifting along the exceptional approximations of $F(C)$,
+#! carrying the homotopy from each lift into the next degree.
 #! @Arguments seq
 DeclareAttribute( "UnitOfConvolutionReplacementAdjunction", IsCapFullSubcategory );
 
