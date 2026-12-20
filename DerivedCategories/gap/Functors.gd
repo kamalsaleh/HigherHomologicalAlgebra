@@ -57,3 +57,43 @@ DeclareAttribute( "DerivedTensorProductFunctor", IsCapCategory );
 #! degree-zero stalks. Requires the hypotheses of DerivedTensorProductFunctor.
 #! @Arguments A, i
 DeclareOperationWithCache( "TorFunctor", [ IsCapCategory, IsInt ] );
+
+#! @Description
+#! Internal derived Hom on bounded cochains, contravariant in the first
+#! argument. Requires Bicomplexes, terminating projective resolutions and
+#! exact internal Hom from projectives. Use ApplyFunctor with two arguments.
+#! @Arguments A
+DeclareAttribute( "DerivedInternalHomFunctor", IsCapCategory );
+
+#! @Description
+#! Transpose a roof from the derived tensor product of X and Y to Z.
+#! Requires a closed Abelian monoidal category with flat projectives closed
+#! under tensor products, and lifts along quasi-isomorphisms from bounded
+#! projective complexes in the homotopy category.
+#! @Arguments X, Y, f
+DeclareOperation( "DerivedTensorProductToInternalHomLeftAdjunctMorphism",
+    [ IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsMorphism ] );
+
+#! @Description
+#! Inverse transpose of a roof from X to derived internal Hom of Y and Z
+#! under the same hypotheses as the forward transpose.
+#! @Arguments Y, Z, g
+DeclareOperation( "DerivedInternalHomToTensorProductLeftAdjunctMorphism",
+    [ IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsMorphism ] );
+
+#! @Description
+#! Fix Y in the second variable of the derived tensor product.
+#! @Arguments Y
+DeclareAttribute( "DerivedTensorProductFunctor", IsDerivedCategoryByCochainsObject );
+#! @Description
+#! Fix Y in the first variable of derived internal Hom.
+#! @Arguments Y
+DeclareAttribute( "DerivedInternalHomFunctor", IsDerivedCategoryByCochainsObject );
+#! @Description
+#! The unit of the derived tensor-Hom adjunction for the fixed object Y.
+#! @Arguments Y
+DeclareAttribute( "UnitOfDerivedTensorHomAdjunction", IsDerivedCategoryByCochainsObject );
+#! @Description
+#! The counit of the derived tensor-Hom adjunction for the fixed object Y.
+#! @Arguments Y
+DeclareAttribute( "CounitOfDerivedTensorHomAdjunction", IsDerivedCategoryByCochainsObject );

@@ -169,3 +169,173 @@ InstallMethodWithCache( TorFunctor, [ IsCapCategory, IsInt ],
     AddMorphismFunction( T, { source, f, g, range } -> apply( f, g ) );
     return T;
 end );
+
+BindGlobal( "DERIVED_CATEGORIES_AUGMENTATION", function( X )
+    return QuasiIsomorphismFromProjectiveResolution( UnderlyingCell( X ), true );
+end );
+
+# With bounded projective source, lifting through the denominator is
+# unique up to homotopy. No inverse of a quasi-isomorphism in K is assumed.
+BindGlobal( "DERIVED_CATEGORIES_ROOF_MAP", function( f, a )
+    local pair;
+    pair := DefiningPairOfMorphisms( f );
+    if IsIdenticalObj( pair[1], IdentityMorphism( Source( pair[1] ) ) ) then
+        return PreCompose( a, pair[2] );
+    fi;
+    return PreCompose( Lift( a, pair[1] ), pair[2] );
+end );
+
+InstallMethod( DerivedInternalHomFunctor, [ IsCapCategory ],
+  function( A )
+    local F, E, K, D, H, resolve, map;
+    if not IsBoundGlobal( "ExtendContravariantCovariantFunctorToComplexesByCochains" ) then
+        Error( "load Bicomplexes to compute derived internal Hom" );
+    fi;
+    F := CapFunctor( "Internal Hom", [ [ A, true ], A ], A );
+    AddObjectFunction( F, { y, z } -> InternalHomOnObjects( A, y, z ) );
+    AddMorphismFunction( F, { s, f, g, t } -> InternalHomOnMorphismsWithGivenInternalHoms(
+        A, s, f, g, t ) );
+    E := ValueGlobal( "ExtendContravariantCovariantFunctorToComplexesByCochains" )( F );
+    D := DerivedCategoryByCochains( A );
+    K := UnderlyingCategory( D );
+    resolve := UniversalFunctorFromDerivedCategory( DERIVED_CATEGORIES_RESOLVE( A, LocalizationFunctorByProjectiveObjects ) );
+    map := { f, g } -> ApplyFunctor( E, UnderlyingCell( f ), UnderlyingCell( g ) ) / K;
+    H := CapFunctor( "Derived internal Hom", [ [ D, true ], D ], D );
+    AddObjectFunction( H, { Y, Z } -> ObjectConstructor( D, map( ApplyFunctor( resolve, Y ), UnderlyingCell( Z ) ) ) );
+    AddMorphismFunction( H, function( S, f, g, T )
+        local u, pair;
+        u := ApplyFunctor( resolve, f );
+        pair := DefiningPairOfMorphisms( g );
+        return MorphismConstructor( S, [ map( IdentityMorphism( Range( u ) ), pair[1] ), map( u, pair[2] ) ], T );
+    end );
+    return H;
+end );
+
+# A summand X^i tensor Y^j in degree k = i+j corresponds to
+# Hom(Y^j,Z^k) in degree i. Totalization can pad diagonals by zero
+# objects, so the two lists need not contain the same indices.
+BindGlobal( "DERIVED_CATEGORIES_TRANSPOSE", function( A, X, Y, Z, tensor, hom, m, forward )
+    local diagonal, curry, uncurry;
+    diagonal := ValueGlobal( "TotalComplexDiagonal" );
+    curry := function( i )
+        local row, component;
+        row := diagonal( UnderlyingCell( hom ), i );
+        component := function( p )
+            local j, k, col, pos, inc;
+            j := -p[1];
+            k := p[2];
+            col := diagonal( UnderlyingCell( tensor ), k );
+            pos := Position( col[1], [ i, j ] );
+            if pos = fail then
+                return ZeroMorphism( A, X[i], InternalHomOnObjects( A, Y[j], Z[k] ) );
+            fi;
+            inc := InjectionOfCofactorOfDirectSumWithGivenDirectSum( A, col[2], pos, tensor[k] );
+            return TensorProductToInternalHomLeftAdjunctMorphism( A, X[i], Y[j], PreCompose( inc, m[k] ) );
+        end;
+        return UniversalMorphismIntoDirectSumWithGivenDirectSum( A, row[2], X[i],
+            List( row[1], component ), hom[i] );
+    end;
+    uncurry := function( k )
+        local col, component;
+        col := diagonal( UnderlyingCell( tensor ), k );
+        component := function( p )
+            local i, j, row, pos, proj;
+            i := p[1];
+            j := p[2];
+            row := diagonal( UnderlyingCell( hom ), i );
+            pos := Position( row[1], [ -j, k ] );
+            if pos = fail then
+                return ZeroMorphism( A, TensorProductOnObjects( A, X[i], Y[j] ), Z[k] );
+            fi;
+            proj := ProjectionInFactorOfDirectSumWithGivenDirectSum( A, row[2], pos, hom[i] );
+            return InternalHomToTensorProductLeftAdjunctMorphism( A, Y[j], Z[k], PreCompose( m[i], proj ) );
+        end;
+        return UniversalMorphismFromDirectSumWithGivenDirectSum( A, col[2], Z[k],
+            List( col[1], component ), tensor[k] );
+    end;
+    if forward then
+        return CreateComplexMorphism( CapCategory( X ), X, curry, hom );
+    fi;
+    return CreateComplexMorphism( CapCategory( X ), tensor, uncurry, Z );
+end );
+
+InstallMethod( DerivedTensorProductToInternalHomLeftAdjunctMorphism,
+    [ IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsMorphism ],
+  function( X, Y, f )
+    local A, q, P, tensor, hom, m;
+    A := DefiningCategory( CapCategory( X ) );
+    q := DERIVED_CATEGORIES_AUGMENTATION( X );
+    P := Source( DERIVED_CATEGORIES_AUGMENTATION( Y ) );
+    tensor := ApplyFunctor( DerivedTensorProductFunctor( A ), X, Y );
+    if not IsEqualForObjects( Source( f ), tensor ) then
+        Error( "the source must be the derived tensor product of X and Y" );
+    fi;
+    hom := ApplyFunctor( DerivedInternalHomFunctor( A ), Y, Range( f ) );
+    m := DERIVED_CATEGORIES_ROOF_MAP( f, IdentityMorphism( UnderlyingCell( tensor ) ) );
+    return MorphismConstructor( X, [ q, DERIVED_CATEGORIES_TRANSPOSE( A, Source( q ), P,
+        UnderlyingCell( Range( f ) ), UnderlyingCell( tensor ), UnderlyingCell( hom ), m, true ) ], hom );
+end );
+
+InstallMethod( DerivedInternalHomToTensorProductLeftAdjunctMorphism,
+    [ IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsObject, IsDerivedCategoryByCochainsMorphism ],
+  function( Y, Z, g )
+    local A, q, P, tensor, hom, m;
+    A := DefiningCategory( CapCategory( Y ) );
+    q := DERIVED_CATEGORIES_AUGMENTATION( Source( g ) );
+    P := Source( DERIVED_CATEGORIES_AUGMENTATION( Y ) );
+    hom := ApplyFunctor( DerivedInternalHomFunctor( A ), Y, Z );
+    if not IsEqualForObjects( Range( g ), hom ) then
+        Error( "the range must be the derived internal Hom of Y and Z" );
+    fi;
+    tensor := ApplyFunctor( DerivedTensorProductFunctor( A ), Source( g ), Y );
+    m := DERIVED_CATEGORIES_ROOF_MAP( g, q );
+    return MorphismConstructor( tensor, [ IdentityMorphism( UnderlyingCell( tensor ) ),
+        DERIVED_CATEGORIES_TRANSPOSE( A, Source( q ), P, UnderlyingCell( Z ),
+            UnderlyingCell( tensor ), UnderlyingCell( hom ), m, false ) ], Z );
+end );
+
+InstallMethod( DerivedTensorProductFunctor, [ IsDerivedCategoryByCochainsObject ],
+  function( Y )
+    local D, L, T;
+    D := CapCategory( Y );
+    L := DerivedTensorProductFunctor( DefiningCategory( D ) );
+    T := CapFunctor( "Derived tensor with a fixed complex", D, D );
+    AddObjectFunction( T, X -> ApplyFunctor( L, X, Y ) );
+    AddMorphismFunction( T, { s, f, t } -> ApplyFunctor( L, f, IdentityMorphism( Y ) ) );
+    return T;
+end );
+
+InstallMethod( DerivedInternalHomFunctor, [ IsDerivedCategoryByCochainsObject ],
+  function( Y )
+    local D, R, H;
+    D := CapCategory( Y );
+    R := DerivedInternalHomFunctor( DefiningCategory( D ) );
+    H := CapFunctor( "Derived internal Hom from a fixed complex", D, D );
+    AddObjectFunction( H, Z -> ApplyFunctor( R, Y, Z ) );
+    AddMorphismFunction( H, { s, g, t } -> ApplyFunctor( R, IdentityMorphism( Y ), g ) );
+    return H;
+end );
+
+InstallMethod( UnitOfDerivedTensorHomAdjunction, [ IsDerivedCategoryByCochainsObject ],
+  function( Y )
+    local T, H, eta;
+    T := DerivedTensorProductFunctor( Y );
+    H := DerivedInternalHomFunctor( Y );
+    eta := NaturalTransformation( "Derived tensor-Hom unit",
+        IdentityFunctor( CapCategory( Y ) ), PreCompose( T, H ) );
+    AddNaturalTransformationFunction( eta, { s, X, t } ->
+        DerivedTensorProductToInternalHomLeftAdjunctMorphism( X, Y, IdentityMorphism( ApplyFunctor( T, X ) ) ) );
+    return eta;
+end );
+
+InstallMethod( CounitOfDerivedTensorHomAdjunction, [ IsDerivedCategoryByCochainsObject ],
+  function( Y )
+    local T, H, epsilon;
+    T := DerivedTensorProductFunctor( Y );
+    H := DerivedInternalHomFunctor( Y );
+    epsilon := NaturalTransformation( "Derived tensor-Hom counit",
+        PreCompose( H, T ), IdentityFunctor( CapCategory( Y ) ) );
+    AddNaturalTransformationFunction( epsilon, { s, Z, t } ->
+        DerivedInternalHomToTensorProductLeftAdjunctMorphism( Y, Z, IdentityMorphism( ApplyFunctor( H, Z ) ) ) );
+    return epsilon;
+end );
