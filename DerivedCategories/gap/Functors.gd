@@ -97,3 +97,17 @@ DeclareAttribute( "UnitOfDerivedTensorHomAdjunction", IsDerivedCategoryByCochain
 #! The counit of the derived tensor-Hom adjunction for the fixed object Y.
 #! @Arguments Y
 DeclareAttribute( "CounitOfDerivedTensorHomAdjunction", IsDerivedCategoryByCochainsObject );
+
+#! @Description
+#! Derive the unit of an additive adjunction T left adjoint to H.
+#! The caller supplies the ordinary unit and guarantees terminating
+#! projective resolutions in the source and injective resolutions in the target.
+#! @Arguments T, H, eta
+DeclareOperationWithCache( "UnitOfDerivedAdjunctionByCochains",
+    [ IsCapFunctor, IsCapFunctor, IsCapNaturalTransformation ] );
+
+#! @Description
+#! Derive the counit under the same finiteness hypotheses as for the unit.
+#! @Arguments T, H, epsilon
+DeclareOperationWithCache( "CounitOfDerivedAdjunctionByCochains",
+    [ IsCapFunctor, IsCapFunctor, IsCapNaturalTransformation ] );

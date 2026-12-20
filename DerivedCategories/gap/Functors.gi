@@ -339,3 +339,49 @@ InstallMethod( CounitOfDerivedTensorHomAdjunction, [ IsDerivedCategoryByCochains
         DerivedInternalHomToTensorProductLeftAdjunctMorphism( Y, Z, IdentityMorphism( ApplyFunctor( H, Z ) ) ) );
     return epsilon;
 end );
+
+# For an additive adjunction T : A -> B, H : B -> A, transpose the
+# injective replacement T(PX) -> I(T(PX)) using the ordinary unit.
+# The resulting roof starts at X with denominator PX -> X.
+InstallMethodWithCache( UnitOfDerivedAdjunctionByCochains,
+    [ IsCapFunctor, IsCapFunctor, IsCapNaturalTransformation ],
+  function( T, H, eta )
+    local L, R, kT, kH, unit, derived;
+    L := LeftDerivedFunctorByCochains( T );
+    R := RightDerivedFunctorByCochains( H );
+    kT := ExtendFunctorToHomotopyCategoriesByCochains( T );
+    kH := ExtendFunctorToHomotopyCategoriesByCochains( H );
+    unit := ExtendNaturalTransformationToHomotopyCategoriesByCochains( eta );
+    derived := NaturalTransformation( "Derived unit", IdentityFunctor( SourceOfFunctor( L ) ), PreCompose( L, R ) );
+    AddNaturalTransformationFunction( derived, function( S, X, U )
+        local q, i, m;
+        q := DERIVED_CATEGORIES_AUGMENTATION( X );
+        i := QuasiIsomorphismIntoInjectiveResolution( ApplyFunctor( kT, Source( q ) ), true );
+        m := PreCompose( ApplyNaturalTransformation( unit, Source( q ) ), ApplyFunctor( kH, i ) );
+        return MorphismConstructor( S, [ q, m ], U );
+    end );
+    return derived;
+end );
+
+# Dually transpose P(H(IY)) -> H(IY) and invert Y -> IY only after
+# localization. An injective replacement need not be invertible in K.
+InstallMethodWithCache( CounitOfDerivedAdjunctionByCochains,
+    [ IsCapFunctor, IsCapFunctor, IsCapNaturalTransformation ],
+  function( T, H, epsilon )
+    local L, R, kT, kH, counit, derived, loc;
+    L := LeftDerivedFunctorByCochains( T );
+    R := RightDerivedFunctorByCochains( H );
+    kT := ExtendFunctorToHomotopyCategoriesByCochains( T );
+    kH := ExtendFunctorToHomotopyCategoriesByCochains( H );
+    counit := ExtendNaturalTransformationToHomotopyCategoriesByCochains( epsilon );
+    loc := LocalizationFunctor( RangeOfFunctor( kT ) );
+    derived := NaturalTransformation( "Derived counit", PreCompose( R, L ), IdentityFunctor( RangeOfFunctor( L ) ) );
+    AddNaturalTransformationFunction( derived, function( S, Y, U )
+        local i, q, m;
+        i := QuasiIsomorphismIntoInjectiveResolution( UnderlyingCell( Y ), true );
+        q := QuasiIsomorphismFromProjectiveResolution( ApplyFunctor( kH, Range( i ) ), true );
+        m := PreCompose( ApplyFunctor( kT, q ), ApplyNaturalTransformation( counit, Range( i ) ) );
+        return PreCompose( ApplyFunctor( loc, m ), InverseForMorphisms( ApplyFunctor( loc, i ) ) );
+    end );
+    return derived;
+end );
