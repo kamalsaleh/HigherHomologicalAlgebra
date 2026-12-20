@@ -42,4 +42,28 @@ gap> IsWellDefined( v ) and IsWellDefined( w );
 true
 gap> List( [ -1, 0 ], i -> IsIsomorphism( CohomologyFunctor( D, i )( w ) ) );
 [ true, true ]
+gap> tor := TorFunctor( A, 1 );;
+gap> IsCyclicOfOrderThree( ApplyFunctor( tor, M, M ) );
+true
+gap> IsZero( ApplyFunctor( tor, M, z ) );
+true
+gap> id := IdentityMorphism( M );;
+gap> u := ApplyFunctor( tor, 2 * id, id );;
+gap> IsCongruentForMorphisms( u, -IdentityMorphism( Source( u ) ) );
+true
+gap> IsCongruentForMorphisms( PreCompose( u, u ), ApplyFunctor( tor, 2 * id, 2 * id ) );
+true
+gap> IsZero( ApplyFunctor( TorFunctor( A, 2 ), M, M ) );
+true
+gap> F := CapFunctor( "Tensor with a cyclic group", A, A );;
+gap> AddObjectFunction( F, N -> TensorProductOnObjects( A, M, N ) );
+gap> AddMorphismFunction( F, { s, f, t } -> TensorProductOnMorphismsWithGivenTensorProducts(
+>     A, s, IdentityMorphism( M ), f, t ) );
+gap> G := LeftDerivedFunctorByCochains( F );;
+gap> h := CohomologyFunctor( D, -1 );;
+gap> u := h( G( S( 2 * id ) ) );;
+gap> IsZeroForMorphisms( u );
+false
+gap> IsCongruentForMorphisms( u, -IdentityMorphism( Source( u ) ) );
+true
 gap> STOP_TEST( "DerivedTensorProduct", 1 );

@@ -152,3 +152,20 @@ InstallMethod( DerivedTensorProductFunctor, [ IsCapCategory ],
         A, S, f, g, T ) );
     return LeftDerivedBifunctorByCochains( F );
 end );
+
+InstallMethodWithCache( TorFunctor, [ IsCapCategory, IsInt ],
+  function( A, i )
+    local L, D, S, H, T, apply;
+    if i < 0 then
+        Error( "the Tor index must be nonnegative" );
+    fi;
+    L := DerivedTensorProductFunctor( A );
+    D := RangeOfFunctor( L );
+    S := StalkFunctor( D, 0 );
+    H := CohomologyFunctor( D, -i );
+    T := CapFunctor( Concatenation( "Tor_", String( i ) ), [ A, A ], A );
+    apply := { x, y } -> ApplyFunctor( H, ApplyFunctor( L, ApplyFunctor( S, x ), ApplyFunctor( S, y ) ) );
+    AddObjectFunction( T, apply );
+    AddMorphismFunction( T, { source, f, g, range } -> apply( f, g ) );
+    return T;
+end );

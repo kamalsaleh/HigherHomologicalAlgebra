@@ -57,3 +57,35 @@ IsWellDefined( v ) and IsWellDefined( w );
 List( [ -1, 0 ], i -> IsIsomorphism( CohomologyFunctor( D, i )( w ) ) );
 #! [ true, true ]
 #! @EndExample
+#! For ordinary objects and morphisms we can take Tor directly.
+#! The first Tor vanishes if one argument is free.
+#! @Example
+tor := TorFunctor( A, 1 );;
+IsCyclicOfOrderThree( ApplyFunctor( tor, M, M ) );
+#! true
+IsZero( ApplyFunctor( tor, M, z ) );
+#! true
+id := IdentityMorphism( M );;
+u := ApplyFunctor( tor, 2 * id, id );;
+IsCongruentForMorphisms( u, -IdentityMorphism( Source( u ) ) );
+#! true
+IsCongruentForMorphisms( PreCompose( u, u ), ApplyFunctor( tor, 2 * id, 2 * id ) );
+#! true
+IsZero( ApplyFunctor( TorFunctor( A, 2 ), M, M ) );
+#! true
+#! @EndExample
+#! Alternatively, fix the first argument before deriving. Tensoring with
+#! M is not exact. The nonzero map in degree -1 detects the first Tor.
+#! @Example
+F := CapFunctor( "Tensor with a cyclic group", A, A );;
+AddObjectFunction( F, N -> TensorProductOnObjects( A, M, N ) );
+AddMorphismFunction( F, { s, f, t } -> TensorProductOnMorphismsWithGivenTensorProducts(
+    A, s, IdentityMorphism( M ), f, t ) );
+G := LeftDerivedFunctorByCochains( F );;
+h := CohomologyFunctor( D, -1 );;
+u := h( G( S( 2 * id ) ) );;
+IsZeroForMorphisms( u );
+#! false
+IsCongruentForMorphisms( u, -IdentityMorphism( Source( u ) ) );
+#! true
+#! @EndExample

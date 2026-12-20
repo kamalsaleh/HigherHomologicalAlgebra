@@ -51,3 +51,9 @@ DeclareAttribute( "LeftDerivedBifunctorByCochains", IsCapFunctor );
 #! with Tor assume right exactness and flat projectives on both sides.
 #! @Arguments A
 DeclareAttribute( "DerivedTensorProductFunctor", IsCapCategory );
+
+#! @Description
+#! Take degree -i cohomology of the derived tensor product of two
+#! degree-zero stalks. Requires the hypotheses of DerivedTensorProductFunctor.
+#! @Arguments A, i
+DeclareOperationWithCache( "TorFunctor", [ IsCapCategory, IsInt ] );
