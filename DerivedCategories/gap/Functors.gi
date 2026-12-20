@@ -70,3 +70,26 @@ InstallMethod( UniversalFunctorFromDerivedCategory,
     
 end );
 
+
+InstallMethodWithCache( CohomologyFunctor, [ IsDerivedCategoryByCochains, IsInt ],
+    { C, i } -> UniversalFunctorFromDerivedCategory( CohomologyFunctor( UnderlyingCategory( C ), i ) ) );
+
+InstallMethodWithCache( StalkFunctor, [ IsDerivedCategoryByCochains, IsInt ],
+  function( D, i )
+    local K;
+    K := UnderlyingCategory( D );
+    return PreCompose( StalkFunctor( K, i ), LocalizationFunctor( K ) );
+end );
+
+InstallMethod( ExtendExactFunctorToDerivedCategoriesByCochains, [ IsCapFunctor ],
+  function( F )
+    local G, D, E, H;
+    G := ExtendFunctorToHomotopyCategoriesByCochains( F );
+    D := DerivedCategoryByCochains( SourceOfFunctor( F ) );
+    E := DerivedCategoryByCochains( RangeOfFunctor( F ) );
+    H := CapFunctor( "Degreewise extension to derived categories", D, E );
+    AddObjectFunction( H, X -> ObjectConstructor( E, ApplyFunctor( G, UnderlyingCell( X ) ) ) );
+    AddMorphismFunction( H, { S, f, T } -> MorphismConstructor( S,
+        List( DefiningPairOfMorphisms( f ), a -> ApplyFunctor( G, a ) ), T ) );
+    return H;
+end );
