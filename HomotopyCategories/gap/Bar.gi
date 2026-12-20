@@ -151,7 +151,7 @@ BindGlobal( "BAR_REALIZE", function( bar, R, term, action, discover )
         return result;
     fi;
     split := List( levels, n -> COMPLEXES_SUMMAND_MAPS( R, sums[n], active[n] ) );
-    return rec( sums := List( split, p -> Source( p[1] ) ),
+    return rec( split := split, sums := List( split, p -> Source( p[1] ) ),
         maps := List( [ 2 .. Length( levels ) ], n ->
             PreCompose( [ split[n][1], maps[n-1], split[n-1][2] ] ) ) );
 end );

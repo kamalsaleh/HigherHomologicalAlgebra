@@ -40,3 +40,16 @@ DeclareAttribute( "PerfectYonedaEquivalence", IsPreSheafCategory );
 DeclareAttribute( "InversePerfectYonedaEquivalence", IsPreSheafCategory );
 DeclareAttribute( "UnitOfPerfectYonedaEquivalence", IsPreSheafCategory );
 DeclareAttribute( "CounitOfPerfectYonedaEquivalence", IsPreSheafCategory );
+
+#! @Description
+#! The normalized bar resolution, with homological degree n in
+#! cochain degree -n, in the additive closure of the enveloping
+#! algebroid. Requires a nonempty split directed data-table algebroid.
+DeclareAttribute( "TensorBarResolutionOrFail", IsFpAlgebroidFromDataTables );
+DeclareAttribute( "AugmentedTensorBarComplexOrFail", IsFpAlgebroidFromDataTables );
+DeclareAttribute( "AugmentedMinimalTensorBarComplexOrFail", IsFpAlgebroidFromDataTables );
+#! @Description
+#! The raw and minimal fields each contain two mutually inverse chain
+#! maps. The first map goes from the generic realization to the tensor
+#! construction. Return fail if a comparison cannot be certified.
+DeclareAttribute( "TensorBarComparisonOrFail", IsFpAlgebroidFromDataTables );
