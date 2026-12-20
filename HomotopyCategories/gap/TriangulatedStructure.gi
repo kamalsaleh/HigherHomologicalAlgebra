@@ -48,6 +48,16 @@ function ( homotopy_cat )
   end );
   
   ##
+  # Degree shifts by 1 and -1 cancel strictly, including both signs.
+  AddUnitOfShiftAdjunctionWithGivenObject( homotopy_cat,
+      { K, X, Y } -> IdentityMorphism( K, X ) );
+  AddInverseOfUnitOfShiftAdjunctionWithGivenObject( homotopy_cat,
+      { K, X, Y } -> IdentityMorphism( K, X ) );
+  AddCounitOfShiftAdjunctionWithGivenObject( homotopy_cat,
+      { K, X, Y } -> IdentityMorphism( K, X ) );
+  AddInverseOfCounitOfShiftAdjunctionWithGivenObject( homotopy_cat,
+      { K, X, Y } -> IdentityMorphism( K, X ) );
+
   AddStandardConeObject( homotopy_cat,
     function ( homotopy_cat, alpha )
       local B, C, objs, diffs;

@@ -127,6 +127,8 @@ InstallMethod( HomotopyCategoryByChains,
     SetDefiningCategory( ch_homotopy_cat, cat );
     
     SetAmbientCategory( ch_homotopy_cat, ch_cat );
+    # Degree reversal transports the triangulated structure from the cochain model.
+    SetIsTriangulatedCategory( ch_homotopy_cat, true );
     
     Finalize( ch_homotopy_cat );
     
