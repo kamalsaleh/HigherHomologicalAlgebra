@@ -51,8 +51,7 @@ gap> checkAdjunction := function( seq, P )
 >     Assert( 0, IsCongruentForMorphisms( H, g( PreCompose( a, b ) ), PreCompose( g( a ), g( b ) ) ) );
 > end;;
 gap> checkAdjunction( seq, P );
-gap> secondCone := CreateComplex( K, [ AsAdditiveClosureMorphism( A.b ) ], -1 );;
-gap> line := CreateStrongExceptionalSequence( [ P[1], P[3], secondCone ] );;
+gap> line := LeftTiltingMutation( stalks, 2 ).sequence;;
 gap> IsFullStrongExceptionalSequenceOrFail( line );
 true
 gap> arrows := SetOfGeneratingMorphisms( AbstractionAlgebroid( line ) );;

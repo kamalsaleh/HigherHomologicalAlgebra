@@ -9,11 +9,20 @@ A := AlgebroidFromDataTables( k[PathCategory( FinQuiver( "q(u,v,w)[a:u->v,b:v->w
 D := AdditiveClosure( A );;
 K := HomotopyCategoryByCochains( D );;
 P := List( SetOfObjects( A ), x -> CreateComplex( K, x / D, 0 ) );;
-firstCone := CreateComplex( K, [ AsAdditiveClosureMorphism( A.a ) ], -1 );;
-L := [ P[2], firstCone, P[3] ];;
+stalks := CreateStrongExceptionalSequence( P );;
+mutation := LeftTiltingMutation( stalks, 1 );;
+[ Length( mutation.components ), mutation.is_tilting, mutation.replacement_index ];
+#! [ 1, true, 2 ]
+#! @EndExample
+#! The path to the third stalk factors through the first arrow. The
+#! approximation therefore uses only the second stalk. Its cone replaces
+#! the first stalk and moves to position two in the exceptional ordering.
+#! @Example
+firstCone := mutation.replacement;;
+seq := mutation.sequence;;
+L := List( SetOfObjects( seq ), UnderlyingCell );;
 IsStrongExceptionalSequenceOfObjects( L );
 #! true
-seq := CreateStrongExceptionalSequence( L );;
 IsFullStrongExceptionalSequenceOrFail( seq );
 #! true
 B := AbstractionAlgebroid( seq );;
