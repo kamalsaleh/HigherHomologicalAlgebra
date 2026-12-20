@@ -20,3 +20,4 @@ if IsPackageMarkedForLoading( "JuliaInterface", ">= 0.2" ) then
     ReadPackage( "HomotopyCategories", "gap/Julia.gi" );
 fi;
 # =#
+ReadPackage( "HomotopyCategories", "gap/MatrixNakayama.gi" );

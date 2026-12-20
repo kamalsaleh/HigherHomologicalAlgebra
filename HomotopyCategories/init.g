@@ -14,3 +14,4 @@ ReadPackage( "HomotopyCategories", "gap/StrongExceptionalSequences.gd" );
 ReadPackage( "HomotopyCategories", "gap/Functors.gd" );
 ReadPackage( "HomotopyCategories", "gap/NaturalTransformations.gd" );
 ReadPackage( "HomotopyCategories", "gap/OnlyWithAlgebroids.gd" );
+ReadPackage( "HomotopyCategories", "gap/MatrixNakayama.gd" );

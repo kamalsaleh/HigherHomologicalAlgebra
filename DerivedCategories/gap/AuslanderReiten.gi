@@ -18,37 +18,6 @@ BindGlobal( "DERIVED_AR_FINITE_DIMENSION", function( C, bound )
     return false;
 end );
 
-# Under Serre duality a nonzero functional on End(X)/rad End(X)
-# corresponds to an almost vanishing map. Compute the annihilator
-# inside Hom(X,SX), or dually Hom(S^-1 X,X), in either Hom-finite model.
-BindGlobal( "DERIVED_AR_BOUNDARY", function( D, X, Y, ending )
-    local rad, id, left, right, solutions, basis;
-    rad := BasisOfJacobsonRadicalOfEndomorphismAlgebra( D, X );
-    if IsEmpty( rad ) then
-        if ending then
-            basis := BasisOfExternalHom( D, X, Y );
-        else
-            basis := BasisOfExternalHom( D, Y, X );
-        fi;
-        if IsEmpty( basis ) then
-            return fail;
-        fi;
-        return basis[1];
-    fi;
-    id := IdentityMorphism( D, Y );
-    left := List( rad, a -> [ a ] );
-    right := List( rad, a -> [ id ] );
-    if ending then
-        solutions := BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory( D, left, right );
-    else
-        solutions := BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory( D, right, left );
-    fi;
-    if IsEmpty( solutions ) then
-        return fail;
-    fi;
-    return solutions[1][1];
-end );
-
 # In a good truncation of the lazy projective resolution only the
 # bottom term can fail to be projective. Its projectivity certifies
 # a bounded projective representative. Dualize for a starting triangle.
@@ -205,27 +174,3 @@ InstallMethod( MatrixNakayamaFunctorOrFail, [ IsPreSheafCategory ],
     C -> MATRIX_NAKAYAMA_FUNCTOR( C, true ) );
 InstallMethod( InverseMatrixNakayamaFunctorOrFail, [ IsPreSheafCategory ],
     C -> MATRIX_NAKAYAMA_FUNCTOR( C, false ) );
-
-BindGlobal( "MATRIX_AR_BOUNDARY", function( C, X, ending )
-    local K, N, Y;
-    K := CapCategory( X );
-    if ending then
-        N := MatrixNakayamaFunctorOrFail( C );
-    else
-        N := InverseMatrixNakayamaFunctorOrFail( C );
-    fi;
-    if IsIdenticalObj( N, fail ) or not IsIdenticalObj( SourceOfFunctor( N ), K )
-        or IsZeroForObjects( K, X ) or IsIndecomposableObjectOrFail( K, X ) <> true then
-        return fail;
-    fi;
-    Y := ApplyFunctor( N, X );
-    if CanCompute( K, "SimplifyObject" ) then
-        Y := SimplifyObject( Y, 1 );
-    fi;
-    return DERIVED_AR_BOUNDARY( K, X, Y, ending );
-end );
-
-InstallMethod( MatrixAlmostVanishingMorphismOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
-    { C, X } -> MATRIX_AR_BOUNDARY( C, X, true ) );
-InstallMethod( InverseMatrixAlmostVanishingMorphismOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
-    { C, X } -> MATRIX_AR_BOUNDARY( C, X, false ) );

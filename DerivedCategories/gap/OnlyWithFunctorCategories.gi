@@ -316,49 +316,11 @@ BindGlobal( "TRANSPORTED_YONEDA_BOUNDARY", function( C, X, ending )
     return delta;
 end );
 
-BindGlobal( "PERFECT_YONEDA_AR_TRIANGLE", function( C, X, ending )
-    local K, delta, T, a, b, d, M, i, p;
-    K := CapCategory( X );
-    # Retain transport for categories certified with a larger global
-    # dimension bound. A decomposable input needs no second attempt.
+# A larger global dimension bound may have certified the derived model.
+InstallMethod( MATRIX_TRIANGLE_BOUNDARY, [ IsPreSheafCategory, IsHomotopyCategoryObject, IsBool ],
+  function( C, X, ending )
     if IsIdenticalObj( MatrixNakayamaFunctorOrFail( C ), fail ) then
-        delta := TRANSPORTED_YONEDA_BOUNDARY( C, X, ending );
-    elif ending then
-        delta := MatrixAlmostVanishingMorphismOrFail( C, X );
-    else
-        delta := InverseMatrixAlmostVanishingMorphismOrFail( C, X );
+        return TRANSPORTED_YONEDA_BOUNDARY( C, X, ending );
     fi;
-    if IsIdenticalObj( delta, fail ) then
-        return fail;
-    fi;
-    T := StandardExactTriangle( delta );
-    if ending then
-        T := InverseRotation( InverseRotation( T ) );
-        a := T^0;
-        b := T^1;
-        d := T^2;
-    else
-        a := T^1;
-        b := T^2;
-        d := T^0;
-    fi;
-    M := Range( a );
-    if CanCompute( K, "SimplifyObject_IsoToInputObject" ) then
-        i := SimplifyObject_IsoToInputObject( M, 1 );
-        p := SimplifyObject_IsoFromInputObject( M, 1 );
-        a := PreCompose( a, p );
-        b := PreCompose( i, b );
-    fi;
-    if ending then
-        return [ a, b, d ];
-    fi;
-    return [ d, a, b ];
+    TryNextMethod( );
 end );
-
-InstallMethod( PerfectYonedaTriangleEndingInOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
-    { C, X } -> PERFECT_YONEDA_AR_TRIANGLE( C, X, true ) );
-InstallMethod( PerfectYonedaTriangleStartingInOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
-    { C, X } -> PERFECT_YONEDA_AR_TRIANGLE( C, X, false ) );
-InstallMethod( PerfectYonedaAuslanderReitenComponent, [ IsPreSheafCategory, IsHomotopyCategoryObject, IsInt ],
-    { C, X, depth } -> AuslanderReitenComponent( X, depth,
-        { Y, ending } -> PERFECT_YONEDA_AR_TRIANGLE( C, Y, ending ) ) );
