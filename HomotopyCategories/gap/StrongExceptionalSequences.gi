@@ -26,13 +26,16 @@ BindGlobal( "HC_CHECK_FAMILY", function( objects )
     return K;
 end );
 
-BindGlobal( "HC_NO_SHIFTED_MAPS", function( K, X, Y, include_zero )
+BindGlobal( "HC_FIRST_NONZERO_SHIFT", function( K, X, Y, include_zero )
     if LowerBound( X ) > UpperBound( X ) or LowerBound( Y ) > UpperBound( Y ) then
-        return true;
+        return fail;
     fi;
-    return ForAll( [ LowerBound( Y ) - UpperBound( X ) .. UpperBound( Y ) - LowerBound( X ) ],
-        n -> ( n = 0 and not include_zero ) or DimensionOfExternalHom( K, X, Shift( Y, n ) ) = 0 );
+    return First( [ LowerBound( Y ) - UpperBound( X ) .. UpperBound( Y ) - LowerBound( X ) ],
+        n -> ( n <> 0 or include_zero ) and DimensionOfExternalHom( K, X, Shift( Y, n ) ) <> 0 );
 end );
+
+BindGlobal( "HC_NO_SHIFTED_MAPS", { K, X, Y, include_zero } ->
+    HC_FIRST_NONZERO_SHIFT( K, X, Y, include_zero ) = fail );
 
 InstallMethod( IsExceptionalSequenceOfObjects, [ IsList ],
   function( objects )
@@ -667,13 +670,10 @@ InstallMethod( IsFullStrongExceptionalSequenceOrFail, [ IsStrongExceptionalSeque
         RemainderOfObjectRelativeToStrongExceptionalSequence( seq, CreateComplex( K, x, 0 ) ) ) );
 end );
 
-InstallMethod( IsTiltingComplexOrFail, [ IsList ],
-  function( objects )
-    local K, remaining, ordered, x, same;
-    K := HC_CHECK_FAMILY( objects );
-    if not ForAll( objects, a -> ForAll( objects, b -> HC_NO_SHIFTED_MAPS( K, a, b, false ) ) ) then
-        return false;
-    fi;
+# The caller has already checked rigidity. Retain the ordering for
+# subsequent mutations and for the convolution/replacement adjunction.
+BindGlobal( "HC_ORDER_RIGID_SUMMANDS", function( K, objects )
+    local remaining, ordered, x, same;
     remaining := Filtered( objects, a -> not IsZeroForObjects( K, a ) );
     if IsEmpty( remaining ) or not ForAll( remaining, a -> DimensionOfExternalHom( K, a, a ) = 1 ) then
         return fail;
@@ -695,7 +695,21 @@ InstallMethod( IsTiltingComplexOrFail, [ IsList ],
         Add( ordered, x );
         remaining := Filtered( remaining, b -> not same( x, b ) );
     od;
-    return IsFullStrongExceptionalSequenceOrFail( CreateStrongExceptionalSequence( ordered ) );
+    return CreateStrongExceptionalSequence( ordered );
+end );
+
+InstallMethod( IsTiltingComplexOrFail, [ IsList ],
+  function( objects )
+    local K, seq;
+    K := HC_CHECK_FAMILY( objects );
+    if not ForAll( objects, a -> ForAll( objects, b -> HC_NO_SHIFTED_MAPS( K, a, b, false ) ) ) then
+        return false;
+    fi;
+    seq := HC_ORDER_RIGID_SUMMANDS( K, objects );
+    if seq = fail then
+        return fail;
+    fi;
+    return IsFullStrongExceptionalSequenceOrFail( seq );
 end );
 
 InstallMethod( IsTiltingComplexOrFail, [ IsHomotopyCategoryByCochainsObject ],
@@ -721,3 +735,80 @@ InstallMethod( IsTiltingComplexOrFail, [ IsHomotopyCategoryByCochainsObject ],
     fi;
     return IsTiltingComplexOrFail( dec );
 end );
+
+# In the directed endomorphism algebroid all nonidentity paths out of
+# X start with an outgoing arrow, and dually for incoming paths. These
+# arrows are independent modulo the radical square. Since End(X) = k,
+# they give exactly the components of a minimal approximation.
+BindGlobal( "HC_TILTING_MUTATION", function( seq, i, left )
+    local K, objects, X, indices, components, approximation, triangle, replacement,
+          summands, result, pair, j, h, n, full;
+
+    K := AmbientCategory( seq );
+    objects := List( SetOfObjects( seq ), UnderlyingCell );
+    if i > Length( objects ) then
+        Error( "the summand index exceeds the length of the sequence" );
+    fi;
+    X := objects[i];
+    indices := [ 1 .. Length( objects ) ];
+    if left then
+        components := List( Concatenation( List( [ i+1 .. Length( objects ) ],
+            j -> IrreducibleMorphisms( seq, [ i, j ] ) ) ), UnderlyingCell );
+        if IsEmpty( components ) then
+            approximation := UniversalMorphismIntoZeroObject( K, X );
+        else
+            approximation := UniversalMorphismIntoDirectSum( K, List( components, Range ), X, components );
+        fi;
+        triangle := StandardExactTriangle( approximation );
+        replacement := triangle[2];
+    else
+        components := List( Concatenation( List( [ 1 .. i-1 ],
+            j -> IrreducibleMorphisms( seq, [ j, i ] ) ) ), UnderlyingCell );
+        if IsEmpty( components ) then
+            approximation := UniversalMorphismFromZeroObject( K, X );
+        else
+            approximation := UniversalMorphismFromDirectSum( K, List( components, Source ), X, components );
+        fi;
+        triangle := InverseRotation( StandardExactTriangle( approximation ) );
+        replacement := triangle[0];
+    fi;
+    summands := ShallowCopy( objects );
+    summands[i] := replacement;
+    result := rec( approximation := approximation, components := components, triangle := triangle,
+        replacement := replacement, summands := summands, is_tilting := false,
+        sequence := fail, replacement_index := fail, obstruction := fail );
+
+    # All pairs of unchanged summands were already checked.
+    for pair in Concatenation( List( indices, h -> [ i, h ] ),
+            List( Difference( indices, [ i ] ), j -> [ j, i ] ) ) do
+        j := pair[1];
+        h := pair[2];
+        n := HC_FIRST_NONZERO_SHIFT( K, summands[j], summands[h], false );
+        if n <> fail then
+            result.obstruction := rec( source := j, target := h, shift := n,
+                morphism := BasisOfExternalHom( K, summands[j], Shift( summands[h], n ) )[1] );
+            return result;
+        fi;
+    od;
+    full := IsFullStrongExceptionalSequenceOrFail( seq );
+    result.is_tilting := full;
+    result.sequence := HC_ORDER_RIGID_SUMMANDS( K, summands );
+    if result.sequence <> fail then
+        result.replacement_index := PositionProperty( SetOfObjects( result.sequence ),
+            x -> IsEqualForObjects( K, UnderlyingCell( x ), replacement ) );
+        if full <> fail then
+            SetIsFullStrongExceptionalSequenceOrFail( result.sequence, full );
+        fi;
+    fi;
+    return result;
+end );
+
+InstallMethod( LeftTiltingMutation, [ IsStrongExceptionalSequence, IsPosInt ],
+    { seq, i } -> HC_TILTING_MUTATION( seq, i, true ) );
+InstallMethod( RightTiltingMutation, [ IsStrongExceptionalSequence, IsPosInt ],
+    { seq, i } -> HC_TILTING_MUTATION( seq, i, false ) );
+
+InstallMethod( LeftTiltingMutation, [ IsList, IsPosInt ],
+    { objects, i } -> LeftTiltingMutation( CreateStrongExceptionalSequence( objects ), i ) );
+InstallMethod( RightTiltingMutation, [ IsList, IsPosInt ],
+    { objects, i } -> RightTiltingMutation( CreateStrongExceptionalSequence( objects ), i ) );
