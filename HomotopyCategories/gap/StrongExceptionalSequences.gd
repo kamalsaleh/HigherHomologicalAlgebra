@@ -65,8 +65,19 @@ DeclareAttribute( "TriangulatedSubcategory", IsCapFullSubcategory );
 DeclareAttribute( "ConvolutionFunctor", IsCapFullSubcategory );
 DeclareAttribute( "ConvolutionFunctorFromHomotopyCategoryOfAdditiveClosureOfAbstractionAlgebroid", IsCapFullSubcategory );
 
+#! @Description
+#! Right adjoint of convolution on bounded complexes. For a morphism
+#! $f:X \to Y$, solve $\epsilon_Y\circ F(G(f))=f\circ\epsilon_X$
+#! in the Hom basis.
+#! The counit is invertible on the generated triangulated subcategory.
+#! @Arguments seq
 DeclareAttribute( "ReplacementFunctor", IsCapFullSubcategory );
 DeclareAttribute( "ReplacementFunctorIntoHomotopyCategoryOfAdditiveClosureOfAbstractionAlgebroid", IsCapFullSubcategory );
 
 DeclareAttribute( "CounitOfConvolutionReplacementAdjunction", IsCapFullSubcategory );
+#! @Description
+#! The unit at $C$ is the adjoint transpose of the identity on $F(C)$.
+#! @Arguments seq
 DeclareAttribute( "UnitOfConvolutionReplacementAdjunction", IsCapFullSubcategory );
+
+#! @InsertChunk TiltingA3

@@ -460,7 +460,7 @@ InstallMethod( TriangulatedSubcategory,
 end );
 
 ##
-InstallMethod( IsomorphismFromConvolutionOfExceptionalReplacement,
+InstallMethodWithCache( IsomorphismFromConvolutionOfExceptionalReplacement,
           [ IsCapFullSubcategory, IsHomotopyCategoryObject ],
   
   function ( seq, A )
@@ -530,6 +530,29 @@ InstallMethod( ConvolutionFunctor,
 end );
 
 ##
+# Invert Hom(S,G(Y)) -> Hom(F(S),Y), h |-> F(h) followed by epsilon_Y.
+# This works on a non-full sequence too: epsilon_Y need not be invertible.
+BindGlobal( "HC_TRANSPOSE_ALONG_CONVOLUTION", function( seq, S, R, f )
+    local F, K, H, epsilon, basis, images, coefficients;
+
+    F := ConvolutionFunctor( seq );
+    K := RangeOfFunctor( F );
+    H := SourceOfFunctor( F );
+    if IsZeroForMorphisms( K, f ) then
+        return ZeroMorphism( H, S, R );
+    fi;
+    epsilon := IsomorphismFromConvolutionOfExceptionalReplacement( seq, Range( f ) );
+    basis := BasisOfExternalHom( H, S, R );
+    images := List( basis, h -> PreCompose( K, ApplyFunctor( F, h ), epsilon ) );
+    if Length( images ) <> DimensionOfExternalHom( K, Source( f ), Range( f ) ) or
+       Length( BasisOfSpanOfMorphisms( K, Source( f ), Range( f ), images ) ) <> Length( images ) then
+        Error( "the convolution pairing is not an isomorphism" );
+    fi;
+    coefficients := CoefficientsOfMorphismModuloSubspace( K, f, [], images );
+    return LinearCombinationOfMorphisms( H, S, coefficients, basis, R );
+end );
+
+##
 InstallMethod( ReplacementFunctor,
           [ IsCapFullSubcategory ],
   
@@ -548,7 +571,9 @@ InstallMethod( ReplacementFunctor,
     
     AddObjectFunction( G, A -> InterpretExceptionalReplacementAsObjectInHomotopyCategoryOfAdditiveClosure( seq, ExceptionalReplacement( seq, A, true ) ) );
     
-    AddMorphismFunction( G, function( S, alpha, R ) Error( "not yet implemented!\n" ); end );
+    AddMorphismFunction( G, { S, alpha, R } ->
+        HC_TRANSPOSE_ALONG_CONVOLUTION( seq, S, R, PreCompose( ambient_cat,
+            IsomorphismFromConvolutionOfExceptionalReplacement( seq, Source( alpha ) ), alpha ) ) );
     
     return G;
     
@@ -586,20 +611,18 @@ InstallMethod( UnitOfConvolutionReplacementAdjunction,
   
   function( seq )
     local ambient_cat, F, G, name, nat;
-    
+
     ambient_cat := AmbientCategory( seq );
-    
     F := ConvolutionFunctor( seq );
-    
     G := ReplacementFunctor( seq );
-    
     name := "Unit η : Id ⟹  G ∘ F of the adjunction F ⊣ G";
     
     nat := NaturalTransformation( name, IdentityFunctor( SourceOfFunctor( F ) ), PreCompose( F, G ) );
     
     AddNaturalTransformationFunction( nat,
       
-      function( GF_C, C, id_C ) Error( "not yet implemented!\n" ); end
+      { id_C, C, GF_C } -> HC_TRANSPOSE_ALONG_CONVOLUTION( seq, id_C, GF_C,
+          IdentityMorphism( ambient_cat, ApplyFunctor( F, C ) ) )
     );
     
     return nat;
