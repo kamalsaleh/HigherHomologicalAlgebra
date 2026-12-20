@@ -65,3 +65,8 @@ DeclareOperation( "HochschildCohomologyOrFail", [ IsFpAlgebroidFromDataTables, I
 #! Return the map from the tensor product of the degree p and q
 #! cohomology objects to degree p+q, in prefix then suffix order.
 DeclareOperation( "HochschildCupProductOrFail", [ IsFpAlgebroidFromDataTables, IsInt, IsInt ] );
+#! @Description
+#! The Gerstenhaber bracket from the tensor product of degrees p and q
+#! to degree p+q-1. In degree one the first derivation acts on the
+#! output of the second, minus the reverse composition.
+DeclareOperation( "GerstenhaberBracketOrFail", [ IsFpAlgebroidFromDataTables, IsInt, IsInt ] );
