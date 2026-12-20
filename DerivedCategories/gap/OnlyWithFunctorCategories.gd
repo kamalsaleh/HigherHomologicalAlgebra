@@ -53,3 +53,15 @@ DeclareAttribute( "AugmentedMinimalTensorBarComplexOrFail", IsFpAlgebroidFromDat
 #! maps. The first map goes from the generic realization to the tensor
 #! construction. Return fail if a comparison cannot be certified.
 DeclareAttribute( "TensorBarComparisonOrFail", IsFpAlgebroidFromDataTables );
+
+#! @Description
+#! Normalized Hochschild cochains with diagonal coefficients for the
+#! split directed algebroids supported by TensorBarResolutionOrFail.
+DeclareAttribute( "HochschildCochainComplexOrFail", IsFpAlgebroidFromDataTables );
+#! @Description
+#! Return the degree n cohomology object in the range of the hom structure.
+DeclareOperation( "HochschildCohomologyOrFail", [ IsFpAlgebroidFromDataTables, IsInt ] );
+#! @Description
+#! Return the map from the tensor product of the degree p and q
+#! cohomology objects to degree p+q, in prefix then suffix order.
+DeclareOperation( "HochschildCupProductOrFail", [ IsFpAlgebroidFromDataTables, IsInt, IsInt ] );

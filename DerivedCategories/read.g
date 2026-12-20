@@ -18,6 +18,7 @@ if IsPackageMarkedForLoading( "FunctorCategories", ">= 2022.09.23" ) then
 
 ReadPackage( "DerivedCategories", "gap/OnlyWithFunctorCategories.gi" );
 ReadPackage( "DerivedCategories", "gap/TensorBar.gi" );
+ReadPackage( "DerivedCategories", "gap/Hochschild.gi" );
 ReadPackage( "DerivedCategories", "gap/AuslanderReiten.gi" );
 
 #= comment for Julia
