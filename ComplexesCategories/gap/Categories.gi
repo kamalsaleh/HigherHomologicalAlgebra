@@ -599,6 +599,33 @@ InstallMethod( ComplexesCategoryByChains,
 end ) );
 
 
+BindGlobal( "COMPLEXES_DIFFERENTIAL_STEP", function( K )
+    if IsComplexesCategoryByChains( K ) then
+        return -1;
+    fi;
+    return 1;
+end );
+
+# Restrict the differential using the supplied degreewise inclusions and
+# projections. Both strict idempotent splitting and cancellation already
+# know these maps, so neither needs to split a second projector.
+BindGlobal( "COMPLEXES_BOUNDED_RETRACT", function( cat, X, parts, restrict )
+    local lo, hi, step, start, diffs, Y;
+    lo := LowerBound( X );
+    hi := UpperBound( X );
+    if lo = hi then
+        Y := CreateComplex( cat, Source( parts[1][1] ), lo );
+    else
+        step := COMPLEXES_DIFFERENTIAL_STEP( cat );
+        start := Maximum( lo, lo-step );
+        diffs := List( [ start .. start + hi - lo - 1 ], j ->
+            restrict( parts[j-lo+1][1], X^j, parts[j+step-lo+1][2] ) );
+        Y := CreateComplex( cat, diffs, start );
+    fi;
+    return [ CreateComplexMorphism( cat, Y, List( parts, s -> s[1] ), lo, X ),
+             CreateComplexMorphism( cat, X, List( parts, s -> s[2] ), lo, Y ) ];
+end );
+
 # A strict projector commutes with the differential. Restrict it to the
 # retract in each degree, sharing the same splittings across all three maps.
 AddDerivationToCAP( IdempotentSplitting,
@@ -609,11 +636,7 @@ AddDerivationToCAP( IdempotentSplitting,
 
     base := UnderlyingCategory( cat );
     X := Source( e );
-    if IsComplexesCategoryByCochains( cat ) then
-        step := 1;
-    else
-        step := -1;
-    fi;
+    step := COMPLEXES_DIFFERENTIAL_STEP( cat );
 
     parts := AsZFunction( j -> IdempotentSplitting( base, e[j] ) );
     Y := CreateComplex( cat, j -> Source( parts[j][1] ),
@@ -630,7 +653,7 @@ AddDerivationToCAP( IdempotentSplittingOrFail,
     "Try to split a bounded projector degreewise",
     [ [ IdempotentSplittingOrFail, 2, UnderlyingCategory ], [ PreCompose, 4, UnderlyingCategory ] ],
   function ( cat, e )
-    local base, X, lo, hi, parts, j, s, step, start, diffs, Y;
+    local base, X, lo, hi, parts, j, s;
 
     base := UnderlyingCategory( cat );
     X := Source( e );
@@ -651,22 +674,8 @@ AddDerivationToCAP( IdempotentSplittingOrFail,
         Add( parts, s );
     od;
 
-    if lo = hi then
-        Y := CreateComplex( cat, Source( parts[1][1] ), lo );
-    else
-        if IsComplexesCategoryByCochains( cat ) then
-            step := 1;
-            start := lo;
-        else
-            step := -1;
-            start := lo + 1;
-        fi;
-        diffs := List( [ start .. start + hi - lo - 1 ], j ->
-            PreCompose( base, parts[j-lo+1][1],
-                PreCompose( base, X^j, parts[j+step-lo+1][2] ) ) );
-        Y := CreateComplex( cat, diffs, start );
-    fi;
-    return [ CreateComplexMorphism( cat, Y, List( parts, s -> s[1] ), lo, X ),
-             CreateComplexMorphism( cat, X, List( parts, s -> s[2] ), lo, Y ) ];
+    # Keep both compositions visible to CAP's derivation analysis.
+    return COMPLEXES_BOUNDED_RETRACT( cat, X, parts,
+        { i, d, p } -> PreCompose( base, i, PreCompose( base, d, p ) ) );
 end : CategoryFilter := IsComplexesCategory,
       CategoryGetters := rec( base := UnderlyingCategory ) );
