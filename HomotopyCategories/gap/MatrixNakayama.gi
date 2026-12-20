@@ -122,7 +122,7 @@ end );
 # indices for its edges. For the inverse use the opposite orientation
 # and transpose the resulting resolution back to the original category.
 BindGlobal( "HOMOTOPY_BAR_NAKAYAMA", function( A, forward )
-    local V, L, K, W, k, indices, hom, strings, level, next, s, j, h, n,
+    local V, L, K, W, k, indices, hom, strings, n,
           sign, data, entry, matrix, F, compose, basis, dims, arrows, free;
     k := CommutativeSemiringOfLinearCategory( A );
     if not IsFieldForHomalg( k ) then
@@ -165,28 +165,10 @@ BindGlobal( "HOMOTOPY_BAR_NAKAYAMA", function( A, forward )
     if free then
         hom := { i, j } -> arrows[i][j];
     fi;
-    level := List( indices, i -> [ [ i ], [ ] ] );
-    strings := ShallowCopy( level );
-    while not IsEmpty( level ) do
-        next := [ ];
-        for s in level do
-            for j in indices do
-                if Last( s[1] ) <> j then
-                    for h in [ 1 .. Length( hom( Last( s[1] ), j ) ) ] do
-                        if j in s[1] then
-                            return fail;
-                        fi;
-                        Add( next, [ Concatenation( s[1], [ j ] ), Concatenation( s[2], [ h ] ) ] );
-                    od;
-                fi;
-            od;
-        od;
-        Append( strings, next );
-        if free then
-            break;
-        fi;
-        level := next;
-    od;
+    strings := BAR_STRINGS_OR_FAIL( indices, hom, free );
+    if IsIdenticalObj( strings, fail ) then
+        return fail;
+    fi;
     n := Length( Last( strings )[2] );
     # A summand in total degree t is indexed by a string and a dual
     # basis vector of Hom(X^i,v_last), with t = i - length(string).
@@ -208,7 +190,7 @@ BindGlobal( "HOMOTOPY_BAR_NAKAYAMA", function( A, forward )
     # differential has sign (-1)^length. Horizontal faces delete the
     # first vertex, compose adjacent factors, or act on the dual basis.
     entry := function( X, f, r, c )
-        local v, e, m, id, zero, edge, a, pos, z;
+        local v, e, m, id, zero, face;
         v := r.v;
         e := r.e;
         m := Length( e );
@@ -227,25 +209,16 @@ BindGlobal( "HOMOTOPY_BAR_NAKAYAMA", function( A, forward )
         if not IsIdenticalObj( f, fail ) or r.i <> c.i or m <> Length( c.e ) + 1 then
             return zero;
         fi;
-        edge := i -> hom( v[i], v[i+1] )[e[i]];
-        pos := PositionProperty( [ 1 .. m+1 ], i -> not v[i] in c.v );
-        if pos = fail or Concatenation( v{[ 1 .. pos-1 ]}, v{[ pos+1 .. m+1 ]} ) <> c.v then
+        face := BAR_FACE( hom, compose, r, c );
+        if IsIdenticalObj( face, fail ) then
             return zero;
-        elif pos = 1 then
-            if r.k = c.k and e{[ 2 .. m ]} = c.e then
-                return MorphismMatrix( edge( 1 ) )[1][1];
+        elif face[1] = -1 then
+            return CoefficientsOfMorphism( compose( c.b, face[2] ) )[r.k] * id;
+        elif r.k = c.k then
+            if face[1] = 1 then
+                return MorphismMatrix( face[2] )[1][1];
             fi;
-        elif pos = m+1 then
-            if e{[ 1 .. m-1 ]} = c.e then
-                return (-1)^m * CoefficientsOfMorphism( compose( c.b, edge( m ) ) )[r.k] * id;
-            fi;
-        elif r.k = c.k and e{[ 1 .. pos-2 ]} = c.e{[ 1 .. pos-2 ]}
-            and e{[ pos+1 .. m ]} = c.e{[ pos .. m-1 ]} then
-            a := compose( edge( pos-1 ), edge( pos ) );
-            z := CoefficientsOfMorphism( a );
-            if not IsEmpty( z ) then
-                return (-1)^(pos-1) * z[c.e[pos-1]] * id;
-            fi;
+            return face[2] * id;
         fi;
         return zero;
     end;
