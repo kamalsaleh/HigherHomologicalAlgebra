@@ -20,7 +20,7 @@ end );
 
 # Under Serre duality a nonzero functional on End(X)/rad End(X)
 # corresponds to an almost vanishing map. Compute the annihilator
-# inside Hom(X,SX), or dually Hom(S^-1 X,X), in the derived category.
+# inside Hom(X,SX), or dually Hom(S^-1 X,X), in either Hom-finite model.
 BindGlobal( "DERIVED_AR_BOUNDARY", function( D, X, Y, ending )
     local rad, id, left, right, solutions, basis;
     rad := BasisOfJacobsonRadicalOfEndomorphismAlgebra( D, X );
@@ -81,6 +81,15 @@ BindGlobal( "DERIVED_AR_MODEL_OR_FAIL", function( K, X, ending, depth )
     return fail;
 end );
 
+BindGlobal( "DERIVED_NAKAYAMA_ON_TERMS", function( C, ending )
+    local B;
+    B := AssociatedCategoryOfCoPreSheaves( C );
+    if ending then
+        return PreCompose( IsbellLeftAdjoint( C, B ), NakayamaRightAdjoint( B, C ) );
+    fi;
+    return PreCompose( NakayamaLeftAdjoint( C, B ), IsbellRightAdjoint( B, C ) );
+end );
+
 BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound, depth )
     local K, finite, image, triangle;
     K := UnderlyingCategory( D );
@@ -109,13 +118,8 @@ BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound, depth )
     # On a certified representative apply Nakayama degreewise.
     # Only use the unrestricted resolution functors after a global certificate.
     image := FunctionWithCache( function( ending )
-        local B, F;
-        B := AssociatedCategoryOfCoPreSheaves( C );
-        if ending then
-            F := PreCompose( IsbellLeftAdjoint( C, B ), NakayamaRightAdjoint( B, C ) );
-        else
-            F := PreCompose( NakayamaLeftAdjoint( C, B ), IsbellRightAdjoint( B, C ) );
-        fi;
+        local F;
+        F := DERIVED_NAKAYAMA_ON_TERMS( C, ending );
         if not finite then
             return ExtendFunctorToHomotopyCategoriesByCochains( F );
         elif ending then
@@ -165,3 +169,63 @@ BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound, depth )
     AddAuslanderReitenTriangleEndingInOrFail( D, { D, X } -> triangle( X, true ) );
     AddAuslanderReitenTriangleStartingInOrFail( D, { D, X } -> triangle( X, false ) );
 end );
+
+# Yoneda identifies formal sums with projectives. On a self-injective
+# algebra Nakayama and its inverse already preserve these terms.
+# Otherwise resolve AFTER Nakayama and BEFORE inverse Nakayama.
+BindGlobal( "MATRIX_NAKAYAMA_FUNCTOR", function( C, ending )
+    local Y, N, E, P, F, H, I, self;
+    if not FC_AR_PRESHEAVES( C ) or not IsCategoryOfRows( Target( C ) ) then
+        return fail;
+    fi;
+    self := ForAll( SimpleObjects( C ), x ->
+        IsInjective( C, Source( EpimorphismFromProjectiveCoverObject( C, x ) ) ) );
+    if not self and not DERIVED_AR_FINITE_DIMENSION( C, fail ) then
+        return fail;
+    fi;
+    Y := ExtendFunctorToAdditiveClosureOfSource( YonedaEmbeddingOfSourceCategory( C ) );
+    N := DERIVED_NAKAYAMA_ON_TERMS( C, ending );
+    P := FullSubcategoryOfProjectiveObjects( C : is_additive := true );
+    E := EquivalenceFromFullSubcategoryOfProjectivesObjectsIntoAdditiveClosureOfSource( C );
+    H := ExtendFunctorToHomotopyCategoriesByCochains;
+    if self then
+        F := RestrictFunctorToFullSubcategoryOfRange( PreCompose( Y, N ), P );
+        return H( PreCompose( F, E ) );
+    elif ending then
+        F := H( PreCompose( Y, N ) );
+        return PreCompose( PreCompose( F, LocalizationFunctorByProjectiveObjects( RangeOfFunctor( F ) ) ), H( E ) );
+    fi;
+    I := FullSubcategoryOfInjectiveObjects( C : is_additive := true );
+    F := RestrictFunctorToFullSubcategoryOfRange( PreCompose( InclusionFunctor( I ), N ), P );
+    return PreCompose( PreCompose( H( Y ), LocalizationFunctorByInjectiveObjects(
+        HomotopyCategoryByCochains( C ) ) ), H( PreCompose( F, E ) ) );
+end );
+
+InstallMethod( MatrixNakayamaFunctorOrFail, [ IsPreSheafCategory ],
+    C -> MATRIX_NAKAYAMA_FUNCTOR( C, true ) );
+InstallMethod( InverseMatrixNakayamaFunctorOrFail, [ IsPreSheafCategory ],
+    C -> MATRIX_NAKAYAMA_FUNCTOR( C, false ) );
+
+BindGlobal( "MATRIX_AR_BOUNDARY", function( C, X, ending )
+    local K, N, Y;
+    K := CapCategory( X );
+    if ending then
+        N := MatrixNakayamaFunctorOrFail( C );
+    else
+        N := InverseMatrixNakayamaFunctorOrFail( C );
+    fi;
+    if IsIdenticalObj( N, fail ) or not IsIdenticalObj( SourceOfFunctor( N ), K )
+        or IsZeroForObjects( K, X ) or IsIndecomposableObjectOrFail( K, X ) <> true then
+        return fail;
+    fi;
+    Y := ApplyFunctor( N, X );
+    if CanCompute( K, "SimplifyObject" ) then
+        Y := SimplifyObject( Y, 1 );
+    fi;
+    return DERIVED_AR_BOUNDARY( K, X, Y, ending );
+end );
+
+InstallMethod( MatrixAlmostVanishingMorphismOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
+    { C, X } -> MATRIX_AR_BOUNDARY( C, X, true ) );
+InstallMethod( InverseMatrixAlmostVanishingMorphismOrFail, [ IsPreSheafCategory, IsHomotopyCategoryObject ],
+    { C, X } -> MATRIX_AR_BOUNDARY( C, X, false ) );

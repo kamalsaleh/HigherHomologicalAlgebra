@@ -42,9 +42,22 @@ DeclareAttribute( "UnitOfPerfectYonedaEquivalence", IsPreSheafCategory );
 DeclareAttribute( "CounitOfPerfectYonedaEquivalence", IsPreSheafCategory );
 
 #! @Description
-#! Transport the almost vanishing map to the additive model and
-#! reconstruct the triangle there. The second argument is a bounded
+#! Construct the triangle in the additive model, using transport
+#! when direct Nakayama construction is unavailable. The second argument is a bounded
 #! complex in the source of PerfectYonedaEquivalence(C).
 DeclareOperation( "PerfectYonedaTriangleEndingInOrFail", [ IsPreSheafCategory, IsHomotopyCategoryObject ] );
 DeclareOperation( "PerfectYonedaTriangleStartingInOrFail", [ IsPreSheafCategory, IsHomotopyCategoryObject ] );
 DeclareOperation( "PerfectYonedaAuslanderReitenComponent", [ IsPreSheafCategory, IsHomotopyCategoryObject, IsInt ] );
+
+#! @Description
+#! Nakayama and its inverse on bounded complexes of formal sums.
+#! Return fail unless the source is certified admissible and finite
+#! global dimension or self-injectivity has been verified.
+DeclareAttribute( "MatrixNakayamaFunctorOrFail", IsPreSheafCategory );
+DeclareAttribute( "InverseMatrixNakayamaFunctorOrFail", IsPreSheafCategory );
+#! @Description
+#! Return a nonzero map from X to a simplified representative of its
+#! Nakayama image, or dually from its simplified inverse image to X.
+#! Return fail if the required functor or indecomposability is uncertified.
+DeclareOperation( "MatrixAlmostVanishingMorphismOrFail", [ IsPreSheafCategory, IsHomotopyCategoryObject ] );
+DeclareOperation( "InverseMatrixAlmostVanishingMorphismOrFail", [ IsPreSheafCategory, IsHomotopyCategoryObject ] );

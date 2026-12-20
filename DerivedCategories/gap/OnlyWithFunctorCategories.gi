@@ -287,8 +287,8 @@ end );
 
 # Exact equivalences preserve almost vanishing maps. Completing just
 # this map avoids resolving the entire middle term of the roof triangle.
-BindGlobal( "PERFECT_YONEDA_AR_TRIANGLE", function( C, X, ending )
-    local F, G, P, K, t, u, delta, T, a, b, d, M, i, p;
+BindGlobal( "TRANSPORTED_YONEDA_BOUNDARY", function( C, X, ending )
+    local F, G, P, K, t, u, delta;
     F := PerfectYonedaEquivalence( C );
     P := RangeOfFunctor( F );
     K := SourceOfFunctor( F );
@@ -312,6 +312,24 @@ BindGlobal( "PERFECT_YONEDA_AR_TRIANGLE", function( C, X, ending )
             CommutativityNaturalTransformationWithShiftFunctor( G )( Source( t[1] ) ) ] );
     else
         delta := PreCompose( ApplyFunctor( G, t[1] ), Inverse( u ) );
+    fi;
+    return delta;
+end );
+
+BindGlobal( "PERFECT_YONEDA_AR_TRIANGLE", function( C, X, ending )
+    local K, delta, T, a, b, d, M, i, p;
+    K := CapCategory( X );
+    # Retain transport for categories certified with a larger global
+    # dimension bound. A decomposable input needs no second attempt.
+    if IsIdenticalObj( MatrixNakayamaFunctorOrFail( C ), fail ) then
+        delta := TRANSPORTED_YONEDA_BOUNDARY( C, X, ending );
+    elif ending then
+        delta := MatrixAlmostVanishingMorphismOrFail( C, X );
+    else
+        delta := InverseMatrixAlmostVanishingMorphismOrFail( C, X );
+    fi;
+    if IsIdenticalObj( delta, fail ) then
+        return fail;
     fi;
     T := StandardExactTriangle( delta );
     if ending then
