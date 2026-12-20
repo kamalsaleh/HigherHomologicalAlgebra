@@ -149,11 +149,31 @@ InstallOtherMethod( LaTeXOutput,
 end );
 
 
+# Good truncation at l, strictly below the source and all targets.
+# Maps and homotopies to these targets only see this finite segment.
+InstallMethodWithCache( DERIVED_FINITE_AUGMENTATION, [ IsHomotopyCategoryByCochainsObject, IsInt ],
+  function( X, l )
+    local K, u, q, P, C;
+    K := CapCategory( X );
+    u := UpperBound( X );
+    if u < l then
+        return IdentityMorphism( X );
+    fi;
+    if not IsInt( u ) then
+        Error( "finite augmentation requires a bounded-above source" );
+    fi;
+    q := QuasiIsomorphismFromProjectiveResolution( X, false );
+    P := Source( q );
+    C := CreateComplex( K, Concatenation( [ CokernelColift( P^(l-1), P^l ) ],
+        List( [ l+1 .. u-1 ], i -> P^i ) ), l );
+    return CreateComplexMorphism( K, C, List( [ l+1 .. u ], i -> q[i] ), l+1, X );
+end );
+
 # Return a quasi-isomorphism for zero, false for a certified nonzero
 # map, and fail when the finite decision procedure is unavailable.
 InstallGlobalFunction( DERIVED_ZERO_WITNESS,
   function( f )
-    local X, Y, K, A, l, u, q, P, C, e;
+    local X, Y, K, A, l, u, e;
     X := Source( f );
     Y := Range( f );
     K := CapCategory( X );
@@ -176,11 +196,7 @@ InstallGlobalFunction( DERIVED_ZERO_WITNESS,
        or not CanCompute( A, "EpimorphismFromSomeProjectiveObject" ) then
         return fail;
     fi;
-    q := QuasiIsomorphismFromProjectiveResolution( X, false );
-    P := Source( q );
-    C := CreateComplex( K, Concatenation( [ CokernelColift( P^(l-1), P^l ) ],
-        List( [ l+1 .. u-1 ], i -> P^i ) ), l );
-    e := CreateComplexMorphism( K, C, List( [ l+1 .. u ], i -> q[i] ), l+1, X );
+    e := DERIVED_FINITE_AUGMENTATION( X, l );
     if IsZeroForMorphisms( K, PreCompose( e, f ) ) then
         return e;
     fi;

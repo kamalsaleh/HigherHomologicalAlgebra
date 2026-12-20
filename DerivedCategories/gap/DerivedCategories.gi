@@ -199,95 +199,12 @@ InstallGlobalFunction( ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION_
           derived_cat -> DistinguishedObjectOfHomomorphismStructure( homotopy_cat )
         );
         
-        AddHomomorphismStructureOnObjects( derived_cat,
-          function( derived_cat, B, C )
-            local PB, PC;
-            
-            PB := ProjectiveResolution( UnderlyingCell( B ), true );
-            PC := ProjectiveResolution( UnderlyingCell( C ), true );
-            
-            return HomomorphismStructureOnObjects( homotopy_cat, PB, PC );
-            
-        end );
-        
-        AddHomomorphismStructureOnMorphismsWithGivenObjects( derived_cat,
-          function( derived_cat, S, phi, psi, R )
-            local pair_1, pair_2;
-            
-            pair_1 := List( DefiningPairOfMorphisms( phi ), m -> MorphismBetweenProjectiveResolutions( m, true ) );
-            pair_2 := List( DefiningPairOfMorphisms( psi ), m -> MorphismBetweenProjectiveResolutions( m, true ) );
-            
-            phi := PreCompose( homotopy_cat, InverseForMorphisms( homotopy_cat, pair_1[1] ), pair_1[2] );
-            psi := PreCompose( homotopy_cat, InverseForMorphisms( homotopy_cat, pair_2[1] ), pair_2[2] );
-            
-            return HomomorphismStructureOnMorphismsWithGivenObjects( homotopy_cat, S, phi, psi, R );
-            
-        end );
-        
-        AddInterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructureWithGivenObjects( derived_cat,
-          function( derived_cat, distinguished_object, phi, hom_BC )
-            local pair;
-            
-            pair := List( DefiningPairOfMorphisms( phi ), m -> MorphismBetweenProjectiveResolutions( m, true ) );
-            
-            phi := PreCompose( homotopy_cat, InverseForMorphisms( homotopy_cat, pair[1] ), pair[2] );
-            
-            return InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructureWithGivenObjects( homotopy_cat, distinguished_object, phi, hom_BC );
-            
-        end );
-        
-        AddInterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( derived_cat,
-          function( derived_cat, B, C, eta )
-            local qB, qC, phi;
-            
-            qB := QuasiIsomorphismFromProjectiveResolution( UnderlyingCell( B ), true );
-            qC := QuasiIsomorphismFromProjectiveResolution( UnderlyingCell( C ), true );
-            
-            phi := InterpretMorphismFromDistinguishedObjectToHomomorphismStructureAsMorphism( homotopy_cat, Source( qB ), Source( qC ), eta );
-            
-            return MorphismConstructor( derived_cat, B, [ qB, PreCompose( homotopy_cat, phi, qC  ) ], C );
-            
-        end );
-       
-     fi;
-      
+        INSTALL_DERIVED_FINITE_HOM( derived_cat );
+
+        # CAP derives bases and coordinates from the interpretation maps.
+        if CanCompute( homotopy_cat, "BasisOfExternalHom" ) and CanCompute( homotopy_cat, "CoefficientsOfMorphism" ) then
+            SetIsLinearCategoryOverCommutativeRingWithFinitelyGeneratedFreeExternalHoms( derived_cat, true );
+        fi;
+      fi;
     fi;
-    
-    if CanCompute( homotopy_cat, "BasisOfExternalHom" ) and CanCompute( homotopy_cat, "CoefficientsOfMorphism" )
-          and HasRangeCategoryOfHomomorphismStructure( homotopy_cat ) then
-        
-        SetIsEquippedWithHomomorphismStructure( derived_cat, true );
-        
-        SetRangeCategoryOfHomomorphismStructure( derived_cat, RangeCategoryOfHomomorphismStructure( homotopy_cat ) );
-        
-        SetIsLinearCategoryOverCommutativeRingWithFinitelyGeneratedFreeExternalHoms( derived_cat, true );
-        
-        AddBasisOfExternalHom( derived_cat,
-          function( derived_cat, B, C )
-            local qB, qC, basis;
-            
-            qB := QuasiIsomorphismFromProjectiveResolution( UnderlyingCell( B ), true );
-            qC := QuasiIsomorphismFromProjectiveResolution( UnderlyingCell( C ), true );
-            
-            basis := BasisOfExternalHom( homotopy_cat, Source( qB ), Source( qC ) );
-            
-            return List( basis, m -> MorphismConstructor( B, [ qB, PreCompose( homotopy_cat, m, qC ) ], C ) );
-            
-        end );
-        
-        AddCoefficientsOfMorphism( derived_cat,
-          function( derived_cat, phi )
-            local pair;
-            
-            pair := List( DefiningPairOfMorphisms( phi ), m -> MorphismBetweenProjectiveResolutions( m, true ) );
-            phi := PreCompose( homotopy_cat, InverseForMorphisms( homotopy_cat, pair[1] ), pair[2] );
-            
-            return CoefficientsOfMorphism( homotopy_cat, phi );
-            
-        end );
-        
-    fi;
-    
 end );
-
-

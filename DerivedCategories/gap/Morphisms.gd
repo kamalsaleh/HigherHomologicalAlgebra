@@ -18,3 +18,4 @@ DeclareAttribute( "DefiningPairOfMorphisms", IsCapCategoryMorphism );
 #! or fail if no witness was found. Failure does not certify nonvanishing.
 DeclareOperation( "QuasiIsomorphismMakingMorphismZeroUpToHomotopyOrFail", [ IsHomotopyCategoryByCochainsMorphism ] );
 DeclareGlobalFunction( "DERIVED_ZERO_WITNESS" );
+DeclareOperation( "DERIVED_FINITE_AUGMENTATION", [ IsHomotopyCategoryByCochainsObject, IsInt ] );
