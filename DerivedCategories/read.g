@@ -9,6 +9,7 @@ ReadPackage( "DerivedCategories", "gap/Morphisms.gi" );
 ReadPackage( "DerivedCategories", "gap/Functors.gi" );
 ReadPackage( "DerivedCategories", "gap/HomStructure.gi" );
 ReadPackage( "DerivedCategories", "gap/IdempotentSplitting.gi" );
+ReadPackage( "DerivedCategories", "gap/Perfect.gi" );
 ReadPackage( "DerivedCategories", "gap/TriangulatedStructure.gi" );
 
 #= comment for Julia

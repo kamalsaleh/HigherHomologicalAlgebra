@@ -9,3 +9,6 @@ DeclareCategory( "IsDerivedCategoryObject", IsCapCategoryObject );
 DeclareCategory( "IsDerivedCategoryByCochainsObject", IsDerivedCategoryObject );
 DeclareCategory( "IsDerivedCategoryByChainsObject", IsDerivedCategoryObject );
 
+DeclareAttribute( "PerfectAugmentation", IsDerivedCategoryObject );
+DeclareOperation( "PerfectObjectOrFail", [ IsDerivedCategoryByCochainsObject, IsPosInt ] );
+DeclareOperation( "MinimalProjectiveRepresentativeOrFail", [ IsDerivedCategoryByCochainsObject, IsPosInt ] );

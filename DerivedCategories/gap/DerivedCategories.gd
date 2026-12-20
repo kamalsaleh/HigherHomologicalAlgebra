@@ -18,3 +18,12 @@ DeclareGlobalFunction( "ADD_EXTRA_FUNCTIONS_TO_DERIVED_CATEGORY_VIA_LOCALIZATION
 DeclareGlobalFunction( "INSTALL_DERIVED_TRIANGLES" );
 DeclareGlobalFunction( "INSTALL_DERIVED_FINITE_HOM" );
 DeclareGlobalFunction( "INSTALL_DERIVED_IDEMPOTENT_SPLITTING" );
+
+#! @Description
+#! Full triangulated subcategory of certified perfect objects of the
+#! bounded derived category of C. Use PerfectObjectOrFail to enter it.
+DeclareAttribute( "PerfectDerivedCategory", IsCapCategory );
+DeclareAttribute( "PerfectDerivedEquivalence", IsCapCategory );
+DeclareAttribute( "InversePerfectDerivedEquivalence", IsCapCategory );
+DeclareAttribute( "UnitOfPerfectDerivedEquivalence", IsCapCategory );
+DeclareAttribute( "CounitOfPerfectDerivedEquivalence", IsCapCategory );

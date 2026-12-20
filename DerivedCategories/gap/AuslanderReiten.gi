@@ -54,7 +54,7 @@ end );
 # a bounded projective representative. Dualize for a starting triangle.
 # Failure at a finite cutoff says nothing about larger cutoffs.
 BindGlobal( "DERIVED_AR_MODEL_OR_FAIL", function( K, X, ending, depth )
-    local C, test, l, u, Y, opposite, T;
+    local C, l, u, Y, opposite, T;
     C := DefiningCategory( K );
     l := LowerBound( X );
     u := UpperBound( X );
@@ -62,26 +62,21 @@ BindGlobal( "DERIVED_AR_MODEL_OR_FAIL", function( K, X, ending, depth )
         return fail;
     fi;
     if ending then
-        test := IsProjective;
-    else
-        test := IsInjective;
+        T := DERIVED_PROJECTIVE_CERTIFICATE( X, depth );
+        if IsIdenticalObj( T, fail ) then
+            return fail;
+        fi;
+        return Source( T );
     fi;
-    if ForAll( [ l .. u ], i -> test( C, X[i] ) ) then
+    if ForAll( [ l .. u ], i -> IsInjective( C, X[i] ) ) then
         return X;
     fi;
-    if ending then
-        T := Source( DERIVED_FINITE_AUGMENTATION( X, l - depth ) );
-        if IsProjective( C, T[l - depth] ) then
-            return T;
-        fi;
-    else
-        Y := AsComplexOverOppositeCategory( UnderlyingCell( X ) );
-        opposite := HomotopyCategoryByCochains( UnderlyingCategory( CapCategory( Y ) ) );
-        T := Source( DERIVED_FINITE_AUGMENTATION( ObjectConstructor( opposite, Y ), -u - depth ) );
-        T := ObjectConstructor( K, AsComplexOverOppositeCategory( UnderlyingCell( T ) ) );
-        if IsInjective( C, T[u + depth] ) then
-            return T;
-        fi;
+    Y := AsComplexOverOppositeCategory( UnderlyingCell( X ) );
+    opposite := HomotopyCategoryByCochains( UnderlyingCategory( CapCategory( Y ) ) );
+    T := Source( DERIVED_FINITE_AUGMENTATION( ObjectConstructor( opposite, Y ), -u - depth ) );
+    T := ObjectConstructor( K, AsComplexOverOppositeCategory( UnderlyingCell( T ) ) );
+    if IsInjective( C, T[u + depth] ) then
+        return T;
     fi;
     return fail;
 end );
@@ -137,7 +132,11 @@ BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound, depth )
         if finite then
             Y := ApplyFunctor( image( ending ), X );
         else
-            model := DERIVED_AR_MODEL_OR_FAIL( K, UnderlyingCell( X ), ending, depth );
+            if ending and HasPerfectAugmentation( X ) then
+                model := Source( PerfectAugmentation( X ) );
+            else
+                model := DERIVED_AR_MODEL_OR_FAIL( K, UnderlyingCell( X ), ending, depth );
+            fi;
             if IsIdenticalObj( model, fail ) then
                 return fail;
             fi;
