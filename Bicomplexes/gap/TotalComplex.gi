@@ -74,30 +74,38 @@ InstallMethod( TotalComplex,
 );
 
 ##
+# Recover the two layers of ApplyMap used by TOTAL_COMPLEX_OF_BICOMPLEX.
+BindGlobal( "BICOMPLEXES_TOTAL_DIAGONALS", function( C )
+    local summands;
+    summands := BaseZFunctions( Objects( C ) )[1];
+    return [ BaseZFunctions( summands )[1], summands ];
+end );
+
+InstallMethod( TotalComplexDiagonal, [ IsChainOrCochainComplex, IsInt ],
+    { C, n } -> List( BICOMPLEXES_TOTAL_DIAGONALS( C ), f -> f[n] ) );
+
 InstallMethod( TotalComplexFunctorial,
           [ IsChainOrCochainComplex, IsChainOrCochainBicomplexMorphism, IsChainOrCochainComplex ],
   
   function( source, mor, range )
-    local bicomplexes_cat, complexes_cat, cat, s_objs, s_direct_summands, s_indices, r_objs, r_direct_summands, r_indices, mors;
+    local bicomplexes_cat, complexes_cat, cat, s_objs, s_diagonals, r_objs, r_diagonals, mors;
     
     bicomplexes_cat := CapCategory( mor );
     complexes_cat := UnderlyingCategory( ModelingCategory( bicomplexes_cat ) );
     cat := UnderlyingCategory( complexes_cat );
     
     s_objs := Objects( source );
-    s_direct_summands := BaseZFunctions( s_objs )[1];
-    s_indices := BaseZFunctions( s_direct_summands )[1];
+    s_diagonals := BICOMPLEXES_TOTAL_DIAGONALS( source );
     
     r_objs := Objects( range );
-    r_direct_summands := BaseZFunctions( r_objs )[1];
-    r_indices := BaseZFunctions( r_direct_summands )[1];
+    r_diagonals := BICOMPLEXES_TOTAL_DIAGONALS( range );
     
     mors := AsZFunction(
               index -> MorphismBetweenDirectSumsWithGivenDirectSums( cat,
                               s_objs[ index ],
-                              s_direct_summands[index],
-                              ListN( s_direct_summands[index], s_indices[index],
-                                {direct_summand_s, s} -> ListN( r_direct_summands[index], r_indices[index],
+                              s_diagonals[2][index],
+                              ListN( s_diagonals[2][index], s_diagonals[1][index],
+                                {direct_summand_s, s} -> ListN( r_diagonals[2][index], r_diagonals[1][index],
                                   function (direct_summand_r, r)
                                     if s = r then
                                       return MorphismAt( mor, s[1], s[2] );
@@ -105,7 +113,7 @@ InstallMethod( TotalComplexFunctorial,
                                       return ZeroMorphism( cat, direct_summand_s, direct_summand_r );
                                     fi;
                               end ) ),
-                              r_direct_summands[index],
+                              r_diagonals[2][index],
                               r_objs[index]
                             ) );
     
@@ -150,3 +158,29 @@ InstallMethod( ExtendBiadditiveFunctorToComplexesByCochains, [ IsCapFunctor ],
 
 InstallMethod( ExtendBiadditiveFunctorToComplexesByChains, [ IsCapFunctor ],
     F -> BICOMPLEXES_EXTEND_BIADDITIVE_FUNCTOR( F, ComplexesCategoryByChains, BicomplexesCategoryByChains ) );
+
+InstallMethod( ExtendContravariantCovariantFunctorToComplexesByCochains, [ IsCapFunctor ],
+  function( F )
+    local signature, B, double, G;
+    signature := InputSignature( F );
+    if Length( signature ) <> 2 or not signature[1][2] or signature[2][2] then
+        Error( "expected a binary functor contravariant only in the first variable" );
+    fi;
+    B := BicomplexesCategoryByCochains( RangeOfFunctor( F ) );
+    double := function( Y, Z )
+        return CreateBicomplex( B, [
+            { i, k } -> ApplyFunctor( F, Y[-i], Z[k] ),
+            { i, k } -> (-1)^(i+k+1) * ApplyFunctor( F, Y^(-i-1), IdentityMorphism( Z[k] ) ),
+            { i, k } -> ApplyFunctor( F, IdentityMorphism( Y[-i] ), Z^k ),
+            -UpperBound( Y ), -LowerBound( Y ), LowerBound( Z ), UpperBound( Z ) ] );
+    end;
+    G := CapFunctor( "Total Hom complex",
+        List( signature, s -> [ ComplexesCategoryByCochains( s[1] ), s[2] ] ),
+        ComplexesCategoryByCochains( RangeOfFunctor( F ) ) );
+    AddObjectFunction( G, { Y, Z } -> TotalComplex( double( Y, Z ) ) );
+    AddMorphismFunction( G, { S, f, g, T } -> TotalComplexFunctorial( S,
+        CreateBicomplexMorphism( B, double( Range( f ), Source( g ) ),
+            { i, k } -> ApplyFunctor( F, f[-i], g[k] ),
+            double( Source( f ), Range( g ) ) ), T ) );
+    return G;
+end );
