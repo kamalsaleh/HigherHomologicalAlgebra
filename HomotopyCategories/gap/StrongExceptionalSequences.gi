@@ -11,33 +11,72 @@
 ##
 #################################
 
-##
+# Only overlapping supports can contribute. Shift(Y,n)^i = Y^(i+n).
+BindGlobal( "HC_CHECK_FAMILY", function( objects )
+    local K;
+    if IsEmpty( objects ) or not IsHomotopyCategoryByCochainsObject( objects[1] ) then
+        Error( "expected a nonempty list of cochain complexes in a homotopy category" );
+    fi;
+    K := CapCategory( objects[1] );
+    if not ForAll( objects, X -> IsHomotopyCategoryByCochainsObject( X ) and
+        IsIdenticalObj( K, CapCategory( X ) ) and LowerBound( X ) <> -infinity and
+        UpperBound( X ) <> infinity ) or not IsFieldForHomalg( CommutativeSemiringOfLinearCategory( K ) ) then
+        Error( "expected bounded complexes in one homotopy category over a field" );
+    fi;
+    return K;
+end );
+
+BindGlobal( "HC_NO_SHIFTED_MAPS", function( K, X, Y, include_zero )
+    if LowerBound( X ) > UpperBound( X ) or LowerBound( Y ) > UpperBound( Y ) then
+        return true;
+    fi;
+    return ForAll( [ LowerBound( Y ) - UpperBound( X ) .. UpperBound( Y ) - LowerBound( X ) ],
+        n -> ( n = 0 and not include_zero ) or DimensionOfExternalHom( K, X, Shift( Y, n ) ) = 0 );
+end );
+
+InstallMethod( IsExceptionalSequenceOfObjects, [ IsList ],
+  function( objects )
+    local K;
+    K := HC_CHECK_FAMILY( objects );
+    return ForAll( [ 1 .. Length( objects ) ], i ->
+        DimensionOfExternalHom( K, objects[i], objects[i] ) = 1 and
+        ForAll( [ 1 .. i ], j -> HC_NO_SHIFTED_MAPS( K, objects[i], objects[j], i <> j ) ) );
+end );
+
+InstallMethod( IsStrongExceptionalSequenceOfObjects, [ IsList ],
+  function( objects )
+    return IsExceptionalSequenceOfObjects( objects ) and
+        ForAll( [ 1 .. Length( objects ) ], j -> ForAll( [ 1 .. j-1 ],
+            i -> HC_NO_SHIFTED_MAPS( CapCategory( objects[i] ), objects[i], objects[j], false ) ) );
+end );
+
 InstallGlobalFunction( CreateStrongExceptionalSequence,
-  
   function ( list_of_objects )
-    local ambient_cat, range_cat, seq, I;
-    
-    ambient_cat := CapCategory( list_of_objects[1] );
+    local seq, I, K, objects;
 
-    range_cat := RangeCategoryOfHomomorphismStructure( ambient_cat );
-
-    # Make sure that Hom(seq[j], seq[i]) = 0 for j > i
-    if not ForAll( [ 1 .. Length( list_of_objects ) - 1 ],
-                    i -> ForAll( [ i + 1 .. Length( list_of_objects ) ],
-                      j -> IsZeroForObjects( range_cat, HomomorphismStructureOnObjects( ambient_cat, list_of_objects[j], list_of_objects[i] ) ) ) ) then
-        
-        Info( InfoWarning, 1, "The list of objects passed to 'CreateStrongExceptionalSequence' is not a strong exceptional sequence, since Hom(seq[j], seq[i]) is non-zero for some j > i!\n" );
-        Info( InfoWarning, 1, "We will sort the list of objects so that Hom(seq[j], seq[i]) = 0 for j > i.\n" );
-        
-        # Sort so that Hom(seq[j], seq[i]) = 0 for j > i: place a before b whenever Hom(a, b) ≠ 0
-        list_of_objects := 
-          SortedList( list_of_objects,
-              { a, b } -> not IsZeroForObjects( range_cat, HomomorphismStructureOnObjects( ambient_cat, a, b ) ) );
-        
+    objects := list_of_objects;
+    if IsEmpty( objects ) then
+        Error( "expected a nonempty sequence" );
+    fi;
+    K := CapCategory( objects[1] );
+    if IsHomotopyCategoryByCochains( K ) then
+        if not IsStrongExceptionalSequenceOfObjects( objects ) then
+            Error( "expected a strong exceptional sequence in the supplied order" );
+        fi;
+    elif not ForAll( [ 1 .. Length( objects ) ], i ->
+        IsIdenticalObj( K, CapCategory( objects[i] ) ) and
+        DimensionOfExternalHom( K, objects[i], objects[i] ) = 1 and
+        ForAll( [ 1 .. i-1 ], j -> DimensionOfExternalHom( K, objects[i], objects[j] ) = 0 ) ) then
+        Error( "expected scalar endomorphisms and no backwards morphisms" );
     fi;
 
     seq := FullSubcategoryGeneratedByListOfObjects( list_of_objects );
     
+    # DerivedCategories also passes ordinary objects, for which the
+    # caller supplies higher Ext vanishing. Only certify complexes here.
+    if IsHomotopyCategoryByCochains( K ) then
+        SetFilterObj( seq, IsStrongExceptionalSequence );
+    fi;
     SetIsObjectFiniteCategory( seq, true );
     SetIsLinearCategoryOverCommutativeRingWithFinitelyGeneratedFreeExternalHoms( seq, true );
 
@@ -222,6 +261,9 @@ InstallMethod( PossibileExceptionalShifts,
      
     nr_objects := Length( SetOfKnownObjects( seq ) );
     
+    if LowerBound( A ) > UpperBound( A ) then
+        return [];
+    fi;
     u_seq := Maximum( List( [ 1 .. nr_objects ], i -> UpperBound( UnderlyingCell( seq[i] ) ) ) );
     l_seq := Minimum( List( [ 1 .. nr_objects ], i -> LowerBound( UnderlyingCell( seq[i] ) ) ) );
     
@@ -605,4 +647,71 @@ InstallMethod( UnitOfConvolutionReplacementAdjunction,
     
     return nat;
     
+end );
+
+InstallMethod( IsFullStrongExceptionalSequenceOrFail, [ IsStrongExceptionalSequence ],
+  function( seq )
+    local K, D;
+    K := AmbientCategory( seq );
+    D := DefiningCategory( K );
+    if not CanCompute( D, "AdditiveGenerators" ) then
+        return fail;
+    fi;
+    return ForAll( AdditiveGenerators( D ), x -> IsZeroForObjects( K,
+        RemainderOfObjectRelativeToStrongExceptionalSequence( seq, CreateComplex( K, x, 0 ) ) ) );
+end );
+
+InstallMethod( IsTiltingComplexOrFail, [ IsList ],
+  function( objects )
+    local K, remaining, ordered, x, same;
+    K := HC_CHECK_FAMILY( objects );
+    if not ForAll( objects, a -> ForAll( objects, b -> HC_NO_SHIFTED_MAPS( K, a, b, false ) ) ) then
+        return false;
+    fi;
+    remaining := Filtered( objects, a -> not IsZeroForObjects( K, a ) );
+    if IsEmpty( remaining ) or not ForAll( remaining, a -> DimensionOfExternalHom( K, a, a ) = 1 ) then
+        return fail;
+    fi;
+    # A source in the degree-zero Hom graph must come first. Duplicate
+    # exceptional summands do not affect the generated thick subcategory.
+    # Between isomorphic bricks every nonzero map is invertible.
+    same := { a, b } -> IsIdenticalObj( a, b ) or
+        ( DimensionOfExternalHom( K, a, b ) = 1 and DimensionOfExternalHom( K, b, a ) = 1 and
+          IsIsomorphism( K, BasisOfExternalHom( K, a, b )[1] ) );
+    ordered := [];
+    while not IsEmpty( remaining ) do
+        x := First( remaining, a -> ForAll( remaining, b ->
+            IsIdenticalObj( a, b ) or DimensionOfExternalHom( K, b, a ) = 0 or
+            same( a, b ) ) );
+        if x = fail then
+            return fail;
+        fi;
+        Add( ordered, x );
+        remaining := Filtered( remaining, b -> not same( x, b ) );
+    od;
+    return IsFullStrongExceptionalSequenceOrFail( CreateStrongExceptionalSequence( ordered ) );
+end );
+
+InstallMethod( IsTiltingComplexOrFail, [ IsHomotopyCategoryByCochainsObject ],
+  function( T )
+    local K, dec;
+    K := HC_CHECK_FAMILY( [ T ] );
+    if not HC_NO_SHIFTED_MAPS( K, T, T, false ) then
+        return false;
+    fi;
+    if CanCompute( K, "IndecomposableSummandsOfObject" ) then
+        dec := IndecomposableSummandsOfObject( K, T );
+    elif CanCompute( K, "KrullSchmidtDecompositionOfObjectOrFail" ) then
+        dec := KrullSchmidtDecompositionOfObjectOrFail( K, T );
+        if dec = fail then
+            return fail;
+        fi;
+        dec := List( dec[1], Source );
+    else
+        return fail;
+    fi;
+    if IsEmpty( dec ) then
+        return fail;
+    fi;
+    return IsTiltingComplexOrFail( dec );
 end );

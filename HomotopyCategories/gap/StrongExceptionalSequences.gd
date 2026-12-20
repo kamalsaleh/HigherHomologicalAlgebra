@@ -5,7 +5,43 @@
 #
 DeclareCategory( "IsStrongExceptionalSequence", IsCapFullSubcategory );
 
+#! @Chapter Homotopy categories
+#! @Section Strong exceptional sequences and tilting
+#! @Description
+#! Check the given order on a nonempty list of bounded cochain complexes
+#! over a field. Each endomorphism space must be one-dimensional, with
+#! no shifted self maps and no maps backwards in any degree.
+#! @Arguments objects
+DeclareOperation( "IsExceptionalSequenceOfObjects", [ IsList ] );
+
+#! @Description
+#! Additionally require all nonzero shifted Hom spaces to vanish.
+#! @Arguments objects
+DeclareOperation( "IsStrongExceptionalSequenceOfObjects", [ IsList ] );
+
+#! @Description
+#! Construct the full subcategory in the given order after checking
+#! strong exceptionality of bounded cochain complexes. Fullness is separate.
+#! For ordinary objects (e.g. copresheaves), only the degree-zero conditions
+#! are checked. The caller must ensure Ext vanishing in positive degrees.
+#! Such inputs do not receive the strong exceptional sequence filter.
+#! @Arguments objects
 DeclareGlobalFunction( "CreateStrongExceptionalSequence" );
+
+#! @Description
+#! Test generation of the bounded homotopy category by computing remainders
+#! of stalks of additive generators. Return fail if generators are unavailable.
+#! @Arguments seq
+DeclareAttribute( "IsFullStrongExceptionalSequenceOrFail", IsStrongExceptionalSequence );
+
+#! @Description
+#! Test a bounded cochain complex or a list of its summands for tilting.
+#! Nonzero shifted morphisms disprove rigidity. For generation use a full
+#! strong exceptional ordering of the distinct summands. Return fail if
+#! this criterion does not apply or a required decomposition is unavailable.
+#! @Arguments T
+DeclareOperation( "IsTiltingComplexOrFail", [ IsHomotopyCategoryByCochainsObject ] );
+DeclareOperation( "IsTiltingComplexOrFail", [ IsList ] );
 
 KeyDependentOperation( "IrreducibleMorphisms", IsCapFullSubcategory, IsList, ReturnTrue );
 KeyDependentOperation( "CompositeMorphisms", IsCapFullSubcategory, IsList, ReturnTrue );
