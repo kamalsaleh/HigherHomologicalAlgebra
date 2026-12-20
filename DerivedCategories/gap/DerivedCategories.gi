@@ -36,6 +36,7 @@ InstallMethod( DerivedCategoryByCochains,
   [
     [ "overhead", true ],
     [ "GlobalDimensionBound", fail ],
+    [ "ARResolutionBound", fail ],
   ],
   function ( CAP_NAMED_ARGUMENTS, cat )
     local name, homotopy_cat, derived_cat;
@@ -161,7 +162,7 @@ InstallMethod( DerivedCategoryByCochains,
 
     if IsBoundGlobal( "INSTALL_DERIVED_AR_TRIANGLES" ) then
         CallFuncList( ValueGlobal( "INSTALL_DERIVED_AR_TRIANGLES" ),
-            [ derived_cat, cat, CAP_NAMED_ARGUMENTS.GlobalDimensionBound ] );
+            [ derived_cat, cat, CAP_NAMED_ARGUMENTS.GlobalDimensionBound, CAP_NAMED_ARGUMENTS.ARResolutionBound ] );
     fi;
 
     Finalize( derived_cat );

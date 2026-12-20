@@ -49,8 +49,45 @@ BindGlobal( "DERIVED_AR_BOUNDARY", function( D, X, Y, ending )
     return solutions[1][1];
 end );
 
-BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound )
-    local K, image, triangle;
+# In a good truncation of the lazy projective resolution only the
+# bottom term can fail to be projective. Its projectivity certifies
+# a bounded projective representative. Dualize for a starting triangle.
+# Failure at a finite cutoff says nothing about larger cutoffs.
+BindGlobal( "DERIVED_AR_MODEL_OR_FAIL", function( K, X, ending, depth )
+    local C, test, l, u, Y, opposite, T;
+    C := DefiningCategory( K );
+    l := LowerBound( X );
+    u := UpperBound( X );
+    if not IsInt( l ) or not IsInt( u ) then
+        return fail;
+    fi;
+    if ending then
+        test := IsProjective;
+    else
+        test := IsInjective;
+    fi;
+    if ForAll( [ l .. u ], i -> test( C, X[i] ) ) then
+        return X;
+    fi;
+    if ending then
+        T := Source( DERIVED_FINITE_AUGMENTATION( X, l - depth ) );
+        if IsProjective( C, T[l - depth] ) then
+            return T;
+        fi;
+    else
+        Y := AsComplexOverOppositeCategory( UnderlyingCell( X ) );
+        opposite := HomotopyCategoryByCochains( UnderlyingCategory( CapCategory( Y ) ) );
+        T := Source( DERIVED_FINITE_AUGMENTATION( ObjectConstructor( opposite, Y ), -u - depth ) );
+        T := ObjectConstructor( K, AsComplexOverOppositeCategory( UnderlyingCell( T ) ) );
+        if IsInjective( C, T[u + depth] ) then
+            return T;
+        fi;
+    fi;
+    return fail;
+end );
+
+BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound, depth )
+    local K, finite, image, triangle;
     K := UnderlyingCategory( D );
     if not FC_AR_PRESHEAVES( C ) or not D!.is_computable or
        not ( HasIsKrullSchmidtCategory( D ) and IsKrullSchmidtCategory( D ) ) or
@@ -58,29 +95,55 @@ BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound )
        not CanCompute( K, "BasisOfJacobsonRadicalOfEndomorphismAlgebra" ) or
        not CanCompute( K, "BasisOfSolutionsOfHomogeneousLinearSystemInLinearCategory" ) or
        not CanCompute( C, "EpimorphismFromProjectiveCoverObject" ) or
-       not CanCompute( C, "MonomorphismIntoInjectiveEnvelopeObject" ) or
-       not DERIVED_AR_FINITE_DIMENSION( C, bound ) then
+       not CanCompute( C, "MonomorphismIntoInjectiveEnvelopeObject" ) then
         return;
     fi;
 
-    # Derive the two Nakayama functors only on demand.
+    finite := DERIVED_AR_FINITE_DIMENSION( C, bound );
+    if not finite then
+        if not CanCompute( C, "IsProjective" ) or not CanCompute( C, "IsInjective" ) then
+            return;
+        fi;
+        if depth = fail then
+            depth := Length( SimpleObjects( C ) );
+        elif not IsPosInt( depth ) then
+            Error( "ARResolutionBound must be a positive integer" );
+        fi;
+    fi;
+
+    # On a certified representative apply Nakayama degreewise.
+    # Only use the unrestricted resolution functors after a global certificate.
     image := FunctionWithCache( function( ending )
-        local B;
+        local B, F;
         B := AssociatedCategoryOfCoPreSheaves( C );
         if ending then
-            return LeftDerivedFunctorByCochains( PreCompose(
-                IsbellLeftAdjoint( C, B ), NakayamaRightAdjoint( B, C ) ) );
+            F := PreCompose( IsbellLeftAdjoint( C, B ), NakayamaRightAdjoint( B, C ) );
+        else
+            F := PreCompose( NakayamaLeftAdjoint( C, B ), IsbellRightAdjoint( B, C ) );
         fi;
-        return RightDerivedFunctorByCochains( PreCompose(
-            NakayamaLeftAdjoint( C, B ), IsbellRightAdjoint( B, C ) ) );
+        if not finite then
+            return ExtendFunctorToHomotopyCategoriesByCochains( F );
+        elif ending then
+            return LeftDerivedFunctorByCochains( F );
+        fi;
+        return RightDerivedFunctorByCochains( F );
     end );
 
     triangle := function( X, ending )
-        local delta, T;
+        local Y, model, delta, T;
         if IsZeroForObjects( D, X ) or IsIndecomposableObjectOrFail( D, X ) <> true then
             return fail;
         fi;
-        delta := DERIVED_AR_BOUNDARY( D, X, ApplyFunctor( image( ending ), X ), ending );
+        if finite then
+            Y := ApplyFunctor( image( ending ), X );
+        else
+            model := DERIVED_AR_MODEL_OR_FAIL( K, UnderlyingCell( X ), ending, depth );
+            if IsIdenticalObj( model, fail ) then
+                return fail;
+            fi;
+            Y := ObjectConstructor( D, ApplyFunctor( image( ending ), model ) );
+        fi;
+        delta := DERIVED_AR_BOUNDARY( D, X, Y, ending );
         if IsIdenticalObj( delta, fail ) then
             return fail;
         fi;
@@ -90,11 +153,13 @@ BindGlobal( "INSTALL_DERIVED_AR_TRIANGLES", function( D, C, bound )
         fi;
         return [ T^0, T^1, T^2 ];
     end;
-    SetIsCategoryWithRightSerreDuality( D, true );
-    SetIsCategoryWithLeftSerreDuality( D, true );
+    if finite then
+        SetIsCategoryWithRightSerreDuality( D, true );
+        SetIsCategoryWithLeftSerreDuality( D, true );
+    fi;
     # The unqualified minimal almost split operations require a
     # total indecomposability test. Keep the partial route otherwise.
-    if CanCompute( K, "IsIndecomposableObject" ) then
+    if finite and CanCompute( K, "IsIndecomposableObject" ) then
         SetIsCategoryWithRightAlmostSplitMorphisms( D, true );
         SetIsCategoryWithLeftAlmostSplitMorphisms( D, true );
     fi;

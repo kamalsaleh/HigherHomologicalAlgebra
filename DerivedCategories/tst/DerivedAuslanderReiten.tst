@@ -56,9 +56,4 @@ gap> not IsZero( r[3] ) and IsZero( PreCompose( rad[1], r[3] ) );
 true
 gap> not IsZero( l[1] ) and IsZero( PreCompose( l[1], rad[1] ) );
 true
-gap> B := k[PathCategory( FinQuiver( "dual(o)[x:o->o]" ) )];;
-gap> C := PreSheaves( AlgebroidFromDataTables( B / [ B.x^2 ] ) : check_admissibility := true );;
-gap> D := DerivedCategoryByCochains( C );;
-gap> not CanCompute( D, "AuslanderReitenTriangleEndingInOrFail" ) and not CanCompute( D, "AuslanderReitenTriangleStartingInOrFail" );
-true
 gap> STOP_TEST( "DerivedAuslanderReiten", 1 );

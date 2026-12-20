@@ -5,7 +5,7 @@
 #! of the simple presheaves. By default it checks up to the number of
 #! vertices. The optional GlobalDimensionBound changes the search limit
 #! on first construction. Reaching the limit without a certificate
-#! leaves the triangle operations unavailable.
+#! switches to bounded, object-specific checks for the two orientations.
 #! @Example
 LoadPackage( "FunctorCategories", false );;
 LoadPackage( "DerivedCategories", false );;
@@ -76,13 +76,5 @@ l := AuslanderReitenTriangleStartingInOrFail( x );;
 not IsZero( r[3] ) and IsZero( PreCompose( rad[1], r[3] ) );
 #! true
 not IsZero( l[1] ) and IsZero( PreCompose( l[1], rad[1] ) );
-#! true
-#! @EndExample
-#! The simple over the dual numbers has infinite projective dimension.
-#! @Example
-B := k[PathCategory( FinQuiver( "dual(o)[x:o->o]" ) )];;
-C := PreSheaves( AlgebroidFromDataTables( B / [ B.x^2 ] ) : check_admissibility := true );;
-D := DerivedCategoryByCochains( C );;
-not CanCompute( D, "AuslanderReitenTriangleEndingInOrFail" ) and not CanCompute( D, "AuslanderReitenTriangleStartingInOrFail" );
 #! true
 #! @EndExample
