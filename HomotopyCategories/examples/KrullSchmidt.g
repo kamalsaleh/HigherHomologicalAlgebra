@@ -18,8 +18,9 @@ r := UniversalMorphismIntoDirectSum( D, [ u, v, v ], u,
 M := CreateComplex( K, [ r ], 0 );;
 DimensionOfExternalHom( K, M, M );
 #! 5
-dec := KrullSchmidtDecompositionOfObject( K, M );;
-summands := IndecomposableSummandsOfObject( K, M );;
+dec := KrullSchmidtDecompositionOfObjectOrFail( K, M );;
+Assert( 0, dec <> fail );;
+summands := List( dec[1], Source );;
 projectors := ListN( dec[2], dec[1], { p, i } -> PreCompose( K, p, i ) );;
 [ Length( summands ), IsCompleteFamilyOfPrimitiveOrthogonalIdempotentsOrFail( M, projectors ) ];
 #! [ 3, true ]
@@ -44,9 +45,9 @@ SortedList( List( models, x -> PositionProperty( summands, y -> retract( x, y ) 
 #! [ 1, 2, 3 ]
 # A contractible disk contributes no indecomposable summand.
 disk := CreateComplex( K, [ IdentityMorphism( D, u ) ], 0 );;
-IndecomposableSummandsOfObject( disk );
+KrullSchmidtDecompositionOfObjectOrFail( disk )[1];
 #! [ ]
-Length( IndecomposableSummandsOfObject( DirectSum( K, [ models[3], disk, models[3] ] ) ) );
+Length( KrullSchmidtDecompositionOfObjectOrFail( DirectSum( K, [ models[3], disk, models[3] ] ) )[1] );
 #! 2
 #! @EndExample
 #! @EndChunk

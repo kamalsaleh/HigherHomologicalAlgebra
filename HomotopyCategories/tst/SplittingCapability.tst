@@ -2,7 +2,9 @@
 #@local k, A, D, K, u, X, T, d, C, B, E, L, a, b, l, e, s
 gap> LoadPackage( "HomotopyCategories", false );;
 gap> START_TEST( "SplittingCapability.tst" );
-gap> k := HomalgFieldOfRationals( );;
+
+# Over a finite field the total decomposition uses the ambient cache.
+gap> k := HomalgRingOfIntegers( 5 );;
 gap> A := AlgebroidFromDataTables( k[PathCategory( FinQuiver( "q(u,v)[a:u->v]" ) )] );;
 gap> D := AdditiveClosure( A );;
 gap> K := HomotopyCategoryByCochains( D );;
@@ -13,6 +15,21 @@ true
 gap> d := KrullSchmidtDecompositionOfObject( K, X );;
 gap> [ HasKrullSchmidtDecompositionOfObject( UnderlyingCell( X ) ), Length( d[1] ) ];
 [ true, 2 ]
+gap> IsCongruentForMorphisms( K, Sum( ListN( d[2], d[1], { p, i } -> PreCompose( K, p, i ) ) ), IdentityMorphism( X ) );
+true
+
+# Over the rationals verify the partial operation on the same input.
+gap> k := HomalgFieldOfRationals( );;
+gap> A := AlgebroidFromDataTables( k[PathCategory( FinQuiver( "q(u,v)[a:u->v]" ) )] );;
+gap> D := AdditiveClosure( A );;
+gap> K := HomotopyCategoryByCochains( D );;
+gap> u := CreateComplex( K, AsAdditiveClosureObject( A.u ), 1 );;
+gap> X := DirectSum( K, [ u, u ] );; T := UnderlyingCell( X );;
+gap> CanCompute( CapCategory( T ), "IdempotentSplitting" );
+true
+gap> d := KrullSchmidtDecompositionOfObjectOrFail( K, X );;
+gap> d <> fail and Length( d[1] ) = 2;
+true
 gap> IsCongruentForMorphisms( K, Sum( ListN( d[2], d[1], { p, i } -> PreCompose( K, p, i ) ) ), IdentityMorphism( X ) );
 true
 
