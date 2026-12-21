@@ -163,7 +163,7 @@ BindGlobal( "_dgcomplexes_NormalPathsOrFail", function ( vertices, E, labels, re
         return ListN( CoefficientsList( normal ), SupportMorphisms( normal ),
             { c, p } -> [ c, decode( p ) ] );
     end;
-    return rec( paths := paths, reduce := reduce );
+    return rec( paths := paths, reduce := reduce, quotient := Q );
 end );
 
 BindGlobal( "_dgcomplexes_PathModelOrFail", function ( vertices, E, labels, relations )
@@ -339,7 +339,7 @@ InstallMethod( FaithfulDgRealization, [ IsGeneratedDgSubcategory ],
     return _dgcomplexes_RealizePaths( names{[1..m]}, arrows, data[2], DgPathModel( S ) );
 end );
 
-BindGlobal( "_dgcomplexes_WithPathModelOrFail", function ( names, arrows, relations, realize )
+BindGlobal( "_dgcomplexes_WithChosenPathModel", function ( names, arrows, relations, choose, realize )
     local vertices, index, E, model;
     vertices := [1..Length( names )];
     index := function ( x )
@@ -359,13 +359,16 @@ BindGlobal( "_dgcomplexes_WithPathModelOrFail", function ( names, arrows, relati
         Error( "expected distinct generator names" );
     fi;
     E := List( arrows, a -> [ index( a[2][1] ), index( a[2][2] ), a[3] ] );
-    model := _dgcomplexes_PathModelOrFail( vertices, E, List( arrows, a -> a[1] ), relations );
+    model := choose( vertices, E, List( arrows, a -> a[1] ), relations );
     if model = fail then
         return fail;
     fi;
     arrows := List( arrows, a -> [ a[1], List( a[2], index ), a[3] ] );
     return realize( names, arrows, relations, model );
 end );
+
+BindGlobal( "_dgcomplexes_WithPathModelOrFail", { names, arrows, relations, realize } ->
+    _dgcomplexes_WithChosenPathModel( names, arrows, relations, _dgcomplexes_PathModelOrFail, realize ) );
 
 InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelationsOrFail, [ IsList, IsList, IsList ],
     { names, arrows, relations } -> _dgcomplexes_WithPathModelOrFail( names, arrows, relations,

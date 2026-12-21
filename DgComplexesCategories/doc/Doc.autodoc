@@ -1046,3 +1046,52 @@ The enveloping category of this two-object example has four objects.
 The upper path gives $b\otimes a$. The lower path crosses two odd
 arrows and gives $-b\otimes a$. The example TensorVertices checks
 both paths, the degree of the product and the empty reverse basis.
+
+@Chapter Faithful DG realizations
+@Section From normal paths to complexes and back
+<C>PresentedDgCategory</C> doubles the quiver by adjoining a formal
+$Da$ of degree $|a|+1$ to each arrow $a$. It imposes each relation
+$r$ together with $Dr$. Since $D^2=0$, the Leibniz rule makes this
+ideal stable under $D$. Omitting a differential leaves it free.
+An explicit empty right hand side makes the arrow closed.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+X&\stackrel{a}{\longrightarrow}&Y\\
+{\scriptstyle h}\big\downarrow&&\big\downarrow{\scriptstyle b}\\
+Z&\stackrel{1_Z}{\longrightarrow}&Z
+\end{array}
+\qquad D(h)=ab,\quad |h|=-1
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The path from X through Y to Z is the differential of the direct arrow h from X to Z.</Alt>
+The two routes have different degrees. The arrow $h$ witnesses that
+$ab$ vanishes in cohomology. The path itself survives in degree zero.
+
+The CAP wrapper delegates composition, equality, bases and coordinates to
+<C>FpLinearCategories</C>. Compute in this model before choosing bounds.
+For evaluation, each vertex receives the interval from the smallest to
+the largest degree of a normal path ending there, including the identity.
+The realization checks every Hom complex degree by degree.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+P^n(X,Y)&\stackrel{D}{\longrightarrow}&P^{n+1}(X,Y)\\
+{\scriptstyle F_n}\big\downarrow&&\big\downarrow{\scriptstyle F_{n+1}}\\
+S^n(FX,FY)&\stackrel{D}{\longrightarrow}&S^{n+1}(FX,FY)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Evaluation identifies each path space with the generated maps of the same degree and commutes with the differential.</Alt>
+Here $S$ contains the generated maps. The ambient category of complexes
+may have additional maps. For example, a single closed loop of degree
+one with square zero has only scalar degree-zero endomorphisms.
+Any complex supporting a nonzero degree-one endomorphism has at least
+two nonzero terms. Its full graded endomorphism algebra contains
+independent degree-zero projections onto those terms.
+
+<C>InverseDgRealizationFunctor</C> inverts the matrix whose rows are
+the coordinates of evaluated basis paths. This also handles bases
+ordered differently on the two sides. The construction requires a
+finite computable normal basis over the rationals. A computation of
+a Groebner basis need not terminate for an arbitrary presentation.
