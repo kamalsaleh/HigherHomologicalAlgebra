@@ -118,3 +118,37 @@ a finite bound for the pair and the external Homs are finite free,
 to each term in ascending degree order. <C>CoefficientsOfMorphism</C>
 concatenates coordinates in exactly this order, including zero blocks.
 The basis spans all maps, including noncycles.
+
+@Chapter DG functors and transformations
+@Section Strict functors
+A strict DG functor is an additive CAP functor commuting with every
+degree projection and with the differential. The identity functor
+of a DG category has these properties. For two certified functors,
+<C>PreCompose( F, G )</C> delegates the object and morphism actions
+to CAP and records the property on the composite. A test on a single
+map cannot establish these laws on an arbitrary category.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+{\cal A}^n(X,Y)&\stackrel{F}{\longrightarrow}&
+{\cal B}^n(FX,FY)\\
+{\scriptstyle D}\big\downarrow&&\big\downarrow{\scriptstyle D}\\
+{\cal A}^{n+1}(X,Y)&\stackrel{F}{\longrightarrow}&
+{\cal B}^{n+1}(FX,FY)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Applying F and then the differential agrees with applying the differential and then F.</Alt>
+
+@Section The signed naturality equation
+Write $fg$ for first $f$, then $g$. For parallel strict functors
+$F,G$ and a family of degree $n$, graded naturality on an arrow
+$a:X\to Y$ of degree $p$ means
+$$F(a)\eta_Y=(-1)^{np}\eta_XG(a).$$
+For an arrow with several degrees, use the grading involution on
+$G(a)$ when $n$ is odd. For a mixed family, test this equation
+separately on every degree in the union of the two component hulls.
+This is the local test in <C>IsDgNaturalOnMorphism</C>.
+A complete test on a DG presentation must also account for the
+differentials of the generators.
