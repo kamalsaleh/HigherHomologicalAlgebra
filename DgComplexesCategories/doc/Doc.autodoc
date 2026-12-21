@@ -96,27 +96,6 @@ $\deg(p)+\deg(q)$.
 
 @Chapter Categories and constructors
 @Section The ambient category
-@Section Presentations by generators and relations
-<C>DgCochainComplexCategoryFromGeneratorsAndRelations( objects, morphisms, relations )</C>
-builds a quiver over the rationals, imposes the complex identities and
-the specified zero relations, and returns the DG category over the
-additive closure of the resulting algebroid. The three arguments may
-also be supplied as one triple.
-
-An object entry <C>[ "A", [ 0, 2 ], "A" ]</C> gives a name, inclusive
-term bounds and a display label. A morphism entry
-<C>[ "f", [ "A", "B" ], 1, [ 0, 1 ], "f" ]</C> gives a name, endpoints,
-degree, source bounds and a display label. Use <C>fail</C> for the bounds
-to take the whole overlap with the shifted target. Labels are optional.
-Each relation is a one-element list containing a GAP expression
-whose components must vanish. For example,
-<C>[ "Differential( f )" ]</C> imposes closedness.
-
-<Emph>Use trusted expressions and fresh names.</Emph> This constructor
-evaluates the expressions as GAP code, modifies the input lists and
-binds the generated objects and maps to global variables. Existing
-bindings with the same names can be replaced. The final chapter gives
-a worked presentation with maps of degrees zero and one.
 
 @Chapter DG cochain complexes
 @Chapter Homogeneous morphisms
@@ -551,5 +530,70 @@ that obstruction.
 
 @Section The two canonical maps
 @Section Algebra structures on the two new complexes
+
+@Chapter Generated DG subcategories
+@Section Generated Hom complexes
+Fix bounded complexes and homogeneous arrows in one ambient DG category.
+For each pair $X,Y$ and degree $n$, take the span of paths in the arrows
+and their differentials, including the empty paths. The Leibniz rule and
+$D^2=0$ make these spaces a subcomplex $G$ of the ambient Hom complex $H$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+G^n(X,Y)&\stackrel{D_G}{\longrightarrow}&G^{n+1}(X,Y)\\
+\downarrow j^n &&\downarrow j^{n+1}\\
+H^n(X,Y)&\stackrel{D_H}{\longrightarrow}&H^{n+1}(X,Y)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The inclusions j commute with the generated and ambient Hom differentials.</Alt>
+Extend a path only when its coordinate vector is independent of the
+previous paths in its block. This terminates for bounded, finite-dimensional
+Hom complexes over a field with computable coordinates and lifts.
+<C>EmbeddingOfGeneratedDgHom</C> gives $j$. Lifting along the next
+inclusion computes $D_G$. Consequently the exactness test and its
+witness use only primitives in $G$. Use <C>UnderlyingCell</C> to compare
+with the ambient category.
+
+@Section Presentations by generators and relations
+<C>DgCochainComplexCategoryFromGeneratorsAndRelations</C> constructs a
+component quiver over the rationals. It imposes the complex identities
+and the given equations componentwise, then generates a DG subcategory
+in the additive closure model. The component quotient must admit a
+finite-dimensional algebroid computation. The result is the concrete
+image. Prescribed supports can force additional vanishing, so faithfulness
+to an abstract DG presentation needs a separate proof.
+
+An object entry <C>[ "A", [ 0, 2 ], "A" ]</C> gives a local name, inclusive
+bounds and an optional display label. An arrow entry
+<C>[ "f", [ "A", "B" ], 1, [ 0, 1 ], "f" ]</C> gives a name, endpoints
+(names or one-based indices), degree, source interval and optional label.
+Use <C>fail</C> for the full nonempty overlap with the shifted target.
+
+A term is a rational coefficient paired with a nonempty path written in
+composition order. All summands must be parallel and of the same degree.
+<C>[ "zero", terms ]</C> sets the sum to zero.
+<C>[ "d", "h", [ [ 1, [ "a", "b" ] ] ] ]</C> imposes $D(h)=ab$.
+Here $ab$ means <C>PreCompose( a, b )</C>.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+X^0 &\stackrel{a^0}{\longrightarrow}&Y^0\\
+\downarrow h^0 &&\downarrow b^0\\
+Z^{-1}&\stackrel{d_Z^{-1}}{\longrightarrow}&Z^0
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">From X in degree zero, a followed by b equals h followed by the differential of Z.</Alt>
+Take $X,Y$ concentrated in degree zero and $Z$ supported in degrees
+$-1,0$. With $h$ the generated Hom from $X$ to $Z$ is the two-term
+complex $k h \to k ab$ with invertible differential. Removing $h$
+leaves $k ab$ concentrated in degree zero.
+
+<Emph>Migration.</Emph> Replace expression strings such as
+<C>[ "Differential( f )" ]</C> with <C>[ "d", "f", [] ]</C>.
+Retrieve cells with <C>DgGenerator( S, "f" )</C>. Names stay local and
+input lists are preserved. The constructor returns the generated category
+$S$, with the ambient category available as <C>AmbientCategory( S )</C>.
 
 @Chapter Examples and Tests

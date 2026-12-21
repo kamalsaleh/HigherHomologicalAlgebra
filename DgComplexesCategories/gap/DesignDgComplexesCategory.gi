@@ -43,7 +43,7 @@ BindGlobal( "_dgcomplexes_RandomDirectedCollectionDatum",
         latex := Concatenation( "f_{", String( info[1][1] ), ",", String( info[1][2] ), ",", String( i ), "}" );
         
         Add( morphisms, [ name, [ objects[info[1][1]][1], objects[info[1][2]][1] ], 0, bounds, latex ] );
-        Add( relations, [ Concatenation( "Differential( ", name, " )" ) ] );
+        Add( relations, [ "d", name, [ ] ] );
         
       od;
         
@@ -53,263 +53,183 @@ BindGlobal( "_dgcomplexes_RandomDirectedCollectionDatum",
     
 end );
 
-# objects := [ [ "A", [ 0, 5 ] ],
-#              [ "B", [ 1, 6 ] ] ];
-# 
-# morphisms := [ [ "phi", [ "A", "B" ], 1, [ 0, 5 ], "\\phi" ],
-#           [ "psi", [ "B", "A" ], -1, [ 1, 6 ], "\\psi" ] ];
-# 
-# relations := [ [ "PreCompose( phi, psi )" ] ];
+InstallMethod( DgGenerator, [ IsGeneratedDgSubcategory, IsString ],
+  function ( S, name )
+    local i;
+    if not HasNamesOfDgGenerators( S ) then
+        Error( "the generators have no assigned names" );
+    fi;
+    i := Position( NamesOfDgGenerators( S ), name );
+    if i = fail then
+        Error( "unknown DG generator ", name );
+    fi;
+    return Concatenation( SetOfObjects( S ), GeneratingDgMorphisms( S ) )[i];
+end );
 
-# DgCochainComplexCategoryFromGeneratorsAndRelations( objects, morphisms, relations )
-#
-# Constructs a Dg cochain complex category from a generators-and-relations presentation.
-# The underlying linear category is k-linear (over Q), taken as an additive closure of
-# the path category of the induced quiver modulo the given relations plus d^2 = 0.
-# As a side effect, each object and morphism name is declared as a global synonym
-# for the corresponding DgCochainComplex / DgCochainComplexMorphism.
-#
-# Arguments:
-#   objects: list of entries [ name, [ lower, upper ] ] or [ name, [ lower, upper ], latex ]
-#     - name:  string, label for the object (also declared as a global synonym)
-#     - [lower, upper]: cohomological support interval
-#     - latex: optional LaTeX string (defaults to name)
-#
-#   morphisms: list of entries [ name, [ src_label, tgt_label ], degree, bounds, latex ]
-#     - name:       string, label for the morphism (also declared as a global synonym)
-#     - src_label, tgt_label: labels of source/target objects (strings)
-#     - degree:     integer, the cohomological degree shift
-#     - bounds:     [ lower, upper ] restricting which components exist, or fail for automatic
-#     - latex:      optional LaTeX string (defaults to name)
-#
-#   relations: list of entries [ expr_string ]
-#     - expr_string: GAP expression (string) evaluating to a DgCochainComplexMorphism
-#
-# Returns the Dg cochain complex category dgCh( AdditiveClosure( oid ) )
-# where oid is the algebroid defined by the quiver with objects and morphisms modulo the given relations.
-# Data tables can be accessed via CategoryDatum( oid ).
-BindGlobal( "DgCochainComplexCategoryFromGeneratorsAndRelations",
-        
-  function ( arg )
-    local objects, morphisms, relations, lower_bound, upper_bound, o, d, m, q, F, k, kF, additive_closure, dgCh_additive_closure, i,
-      mat, linear_rels, rel, oid, morphism_info, object_info, obj, relation_info;
+# Evaluate a homogeneous relation in the free component category.
+BindGlobal( "_dgcomplexes_Relation", function ( rel, names, maps )
+    local lookup, word, terms, f;
+    lookup := function ( name )
+        local i;
+        i := Position( names, name );
+        if i = fail then
+            Error( "unknown arrow ", name );
+        fi;
+        return maps[i];
+    end;
+    word := function ( term )
+        local path, f, g;
+        if Length( term ) <> 2 or not IsRat( term[1] ) or IsEmpty( term[2] ) then
+            Error( "expected a rational coefficient and a nonempty path" );
+        fi;
+        path := List( term[2], lookup );
+        f := path[1];
+        for g in path{[2..Length( path )]} do
+            if not IsEqualForObjects( Range( f ), Source( g ) ) then
+                Error( "noncomposable path" );
+            fi;
+            f := PreCompose( f, g );
+        od;
+        return term[1] * f;
+    end;
+    if Length( rel ) = 3 and rel[1] = "d" then
+        terms := Concatenation( [ Differential( lookup( rel[2] ) ) ],
+            List( rel[3], t -> AdditiveInverse( word( t ) ) ) );
+    elif Length( rel ) = 2 and rel[1] = "zero" and not IsEmpty( rel[2] ) then
+        terms := List( rel[2], word );
+    else
+        Error( "expected a structured d or zero relation" );
+    fi;
+    f := terms[1];
+    if not ForAll( terms, g -> DegreeOfDgComplexMorphism( g ) = DegreeOfDgComplexMorphism( f )
+        and IsEqualForObjects( Source( g ), Source( f ) ) and IsEqualForObjects( Range( g ), Range( f ) ) ) then
+        Error( "expected parallel terms of the same degree" );
+    fi;
+    return Iterated( terms, \+ );
+end );
+
+InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, function ( arg... )
+    local objects, arrows, relations, names, labels, bounds, index, vertices, edges, display, edgeLabels,
+        vertex, edge, diffs, components, endpoints, i, j, a, s, t, n, lo, hi, q, k, F,
+        realize, free, equations, X, f, data, S;
 
     if Length( arg ) = 1 then
-        objects := arg[1][1];
-        morphisms := arg[1][2];
-        relations := arg[1][3];
-    else
-        objects := arg[1];
-        morphisms := arg[2];
-        relations := arg[3];
+        arg := arg[1];
     fi;
-    for object_info in objects do
-        
-        if not IsBound( object_info[3] ) then
-            object_info[3] := object_info[1];
+    if Length( arg ) <> 3 or IsEmpty( arg[1] ) then
+        Error( "expected objects, arrows and relations" );
+    fi;
+    objects := arg[1];
+    arrows := arg[2];
+    relations := arg[3];
+    names := List( objects, x -> x[1] );
+    labels := List( arrows, x -> x[1] );
+    if not ForAll( Concatenation( names, labels ), IsString ) or
+        Length( Union( names, labels ) ) <> Length( names ) + Length( labels ) then
+        Error( "expected distinct generator names" );
+    fi;
+    bounds := List( objects, x -> x[2] );
+    if not ForAll( bounds, b -> Length( b ) = 2 and ForAll( b, IsInt ) and b[1] <= b[2] ) then
+        Error( "invalid object bounds" );
+    fi;
+    index := function ( x )
+        if IsString( x ) then
+            return Position( names, x );
         fi;
-        
-    od;
-     
-    for morphism_info in morphisms do
-        
-        if IsString( morphism_info[2][1] ) then
-            morphism_info[2] := [
-                PositionProperty( objects, o -> o[1] = morphism_info[2][1] ),
-                PositionProperty( objects, o -> o[1] = morphism_info[2][2] ) ];
+        return x;
+    end;
+
+    # Internal names are independent of user names and of signed degrees.
+    vertices := Concatenation( List( [1..Length( objects )], i ->
+        List( [bounds[i][1]..bounds[i][2]], j -> [ i, j ] ) ) );
+    vertex := { i, j } -> Position( vertices, [ i, j ] );
+    display := function ( entry, pos )
+        if IsBound( entry[pos] ) then
+            return entry[pos];
         fi;
-        
-        if IsList( morphism_info[4] ) then
-          
-          morphism_info[4][1] := Maximum( objects[morphism_info[2][1]][2][1], objects[morphism_info[2][2]][2][1] - morphism_info[3], morphism_info[4][1] );
-          morphism_info[4][2] := Minimum( objects[morphism_info[2][1]][2][2], objects[morphism_info[2][2]][2][2] - morphism_info[3], morphism_info[4][2] );
-          
-        elif morphism_info[4] = fail then
-          
-          morphism_info[4] := [ ];
-          morphism_info[4][1] := Maximum( objects[morphism_info[2][1]][2][1], objects[morphism_info[2][2]][2][1] - morphism_info[3] );
-          morphism_info[4][2] := Minimum( objects[morphism_info[2][1]][2][2], objects[morphism_info[2][2]][2][2] - morphism_info[3] );
-          
-        else
-          
-          Error( "Wrong input!\n" );
-          
+        return entry[1];
+    end;
+    edges := [ ];
+    edgeLabels := [ ];
+    edge := function ( u, v, label, degree )
+        Add( edgeLabels, Concatenation( label, "^{", String( degree ), "}" ) );
+        Add( edges, [ u, v ] );
+        return Concatenation( "m", String( Length( edges ) ) );
+    end;
+    diffs := List( [1..Length( objects )], i -> List( [bounds[i][1]..bounds[i][2]-1],
+        j -> edge( vertex( i, j ), vertex( i, j+1 ), Concatenation( "d_{", display( objects[i], 3 ), "}" ), j ) ) );
+    components := [ ];
+    endpoints := [ ];
+    for a in arrows do
+        if Length( a[2] ) <> 2 or not ForAll( a[2], x -> index( x ) in [1..Length( objects )] ) or not IsInt( a[3] ) then
+            Error( "invalid endpoints or degree" );
         fi;
-        
-        if not IsBound( morphism_info[5] ) then
-            morphism_info[5] := morphism_info[1];
-        fi;
-        
-    od;
-    
-    o := Concatenation(
-                List( objects, object_info ->
-                        List( [ object_info[2][1] .. object_info[2][2] ],
-                          j -> [ Concatenation( object_info[1], "_", ReplacedString( String(j), "-", "m" ) ),
-                                 Concatenation( object_info[3], "^{", String(j), "}" ) ] ) ) );
-    
-    d := Concatenation(
-                List( objects,
-                 object_info -> List( [ object_info[2][1] .. object_info[2][2] - 1 ],
-                                   i -> [ Concatenation( "d", object_info[1], "_", ReplacedString( String( i ), "-", "m" ),
-                                                         ":",
-                                                         object_info[1], "_", ReplacedString( String( i ), "-", "m" ),
-                                                         "->",
-                                                         object_info[1], "_", ReplacedString( String( i + 1 ), "-", "m"  ) ),
-                                          Concatenation( "\\partial_{", object_info[1], "}^{", String( i ), "}" ) ] ) ) );
-    
-    m := Concatenation(
-                List( morphisms, morphism_info ->
-                        List( [ morphism_info[4][1] .. morphism_info[4][2] ],
-                            j -> [  Concatenation(
-                                            morphism_info[1],
-                                            "_",
-                                            ReplacedString( String( j ), "-", "m" ),
-                                            ":",
-                                            Concatenation( objects[morphism_info[2][1]][1], "_", ReplacedString( String(j), "-", "m" ) ),
-                                            "->",
-                                            Concatenation( objects[morphism_info[2][2]][1], "_", ReplacedString( String(j+morphism_info[3]), "-", "m" ) ) ),
-                                    Concatenation(
-                                            morphism_info[5],
-                                            "^{",
-                                            String( j ),
-                                            "}" ) ] ) ) );
-    
-    q := (function()
-        local o_labels, parse_src, parse_tgt, dm;
-        o_labels := List( o, z -> z[1] );
-        parse_src := function( label )
-            local colon, arrow;
-            colon := Position( label, ':' );
-            arrow := PositionSublist( label, "->", colon );
-            return label{[ colon + 1 .. arrow - 1 ]};
-        end;
-        parse_tgt := function( label )
-            local colon, arrow;
-            colon := Position( label, ':' );
-            arrow := PositionSublist( label, "->", colon );
-            return label{[ arrow + 2 .. Length( label ) ]};
-        end;
-        dm := Concatenation( d, m );
-        return FinQuiver( [
-            "q",
-            [ Length( o ),
-              o_labels,
-              List( o, z -> z[2] ) ],
-            [ Length( dm ),
-              List( dm, z -> Position( o_labels, parse_src( z[1] ) ) ),
-              List( dm, z -> Position( o_labels, parse_tgt( z[1] ) ) ),
-              List( dm, z -> SplitString( z[1], ":" )[1] ),
-              List( dm, z -> z[2] ) ] ] );
-    end)();
-    
-    F := PathCategory( q );
-    
-    k := HomalgFieldOfRationals( );
-    
-    kF := k[ F ];
-    
-    additive_closure := AdditiveClosure( kF );
-    
-    dgCh_additive_closure := DgCochainComplexCategory( additive_closure );
-    
-    for object_info in objects do
-        
-        if IsBoundGlobal( object_info[1] ) then
-            UnbindGlobal( object_info[1] );
-        fi;
-        
-        DeclareSynonym( object_info[1],
-            DgCochainComplex(
-                dgCh_additive_closure,
-                List( [ object_info[2][1] .. object_info[2][2] - 1 ],
-                  i -> kF.( Concatenation( "d", object_info[1], "_", ReplacedString( String(i), "-", "m" ) ) ) / additive_closure ),
-                object_info[2][1] ) );
-        
-        MakeReadWriteGlobal( object_info[1] );
-        
-    od;
-    
-    for morphism_info in morphisms do
-        
-        if IsBoundGlobal( morphism_info[1] ) then
-            UnbindGlobal( morphism_info[1] );
-        fi;
-        
-        DeclareSynonym( morphism_info[1],
-            DgCochainComplexMorphism(
-                dgCh_additive_closure,
-                EvalString( objects[morphism_info[2][1]][1] ),
-                EvalString( objects[morphism_info[2][2]][1] ),
-                morphism_info[3],
-                List( [ morphism_info[4][1] .. morphism_info[4][2] ], i -> kF.( Concatenation( morphism_info[1], "_", ReplacedString( String(i), "-", "m" ) ) ) / additive_closure ),
-                morphism_info[4][1] ) );
-        
-        MakeReadWriteGlobal( morphism_info[1] );
-    
-    od;
-    
-    linear_rels := [ ];
-    
-    for object_info in objects do
-        obj := EvalString( object_info[1] );
-        for i in [ object_info[2][1] .. object_info[2][2] - 2 ] do
-            Add( linear_rels, MorphismMatrix( PreCompose( obj^i, obj^(i+1) ) )[1,1] );
-        od;
-    od;
-    
-    for relation_info in relations do
-        m := EvalString( relation_info[1] );
-        for i in [ LowerBoundOfDgComplex( Source( m ) ) .. UpperBoundOfDgComplex( Source( m ) ) ] do
-            mat := MorphismMatrix( m[i] );
-            if IsBound( mat[1] ) and IsBound( mat[1][1] ) then
-                Add( linear_rels, mat[1,1] );
+        s := index( a[2][1] );
+        t := index( a[2][2] );
+        n := a[3];
+        lo := Maximum( bounds[s][1], bounds[t][1]-n );
+        hi := Minimum( bounds[s][2], bounds[t][2]-n );
+        if a[4] <> fail then
+            if Length( a[4] ) <> 2 or not ForAll( a[4], IsInt ) or a[4][1] < lo or a[4][2] > hi then
+                Error( "component bounds outside overlap" );
             fi;
+            lo := a[4][1];
+            hi := a[4][2];
+        fi;
+        if lo > hi then
+            Error( "empty component interval" );
+        fi;
+        Add( endpoints, [ s, t, n, lo ] );
+        Add( components, List( [lo..hi], j -> edge( vertex( s, j ), vertex( t, j+n ), display( a, 5 ), j ) ) );
+    od;
+    q := FinQuiver( [ "q",
+        [ Length( vertices ), List( [1..Length( vertices )], i -> Concatenation( "v", String( i ) ) ),
+          List( vertices, v -> Concatenation( display( objects[v[1]], 3 ), "^{", String( v[2] ), "}" ) ) ],
+        [ Length( edges ), List( edges, First ), List( edges, Last ),
+          Concatenation( Concatenation( diffs, components ) ), edgeLabels ] ] );
+    k := HomalgFieldOfRationals( );
+    F := k[ PathCategory( q ) ];
+    realize := function ( A )
+        local P, dg, complexes, maps, component;
+        P := AdditiveClosure( A );
+        dg := DgCochainComplexCategory( P );
+        component := name -> A.(name) / P;
+        complexes := List( [1..Length( objects )], function ( i )
+            local l, v;
+            l := bounds[i][1];
+            if IsEmpty( diffs[i] ) then
+                v := component( Concatenation( "v", String( vertex( i, l ) ) ) );
+                return AsDgCochainComplex( CreateComplex( ComplexesCategoryByCochains( P ), v, l ) );
+            fi;
+            return DgCochainComplex( dg, List( diffs[i], component ), l );
+        end );
+        maps := List( [1..Length( arrows )], function ( i )
+            local e;
+            e := endpoints[i];
+            return DgCochainComplexMorphism( complexes[e[1]], complexes[e[2]], e[3],
+                List( components[i], component ), e[4] );
+        end );
+        return [ complexes, maps ];
+    end;
+
+    free := realize( F );
+    equations := [ ];
+    for X in free[1] do
+        for i in [LowerBoundOfDgComplex( X )..UpperBoundOfDgComplex( X )-2] do
+            Add( equations, MorphismMatrix( PreCompose( X^i, X^(i+1) ) )[1,1] );
         od;
     od;
-    
-    oid := AlgebroidFromDataTables( kF / linear_rels );
-    
-    additive_closure := AdditiveClosure( oid );
-    
-    dgCh_additive_closure := DgCochainComplexCategory( additive_closure );
-    
-    for object_info in objects do
-        
-        if IsBoundGlobal( object_info[1] ) then
-            UnbindGlobal( object_info[1] );
-        fi;
-        
-        DeclareSynonym( object_info[1],
-            DgCochainComplex(
-                dgCh_additive_closure,
-                List( [ object_info[2][1] .. object_info[2][2] - 1 ],
-                  i -> oid.( Concatenation( "d", object_info[1], "_", ReplacedString( String(i), "-", "m" ) ) ) / additive_closure ),
-                object_info[2][1] ) );
-        
-        MakeReadWriteGlobal( object_info[1] );
-        
+    for a in relations do
+        f := _dgcomplexes_Relation( a, labels, free[2] );
+        n := DegreeOfDgComplexMorphism( f );
+        lo := Maximum( LowerBoundOfDgComplex( Source( f ) ), LowerBoundOfDgComplex( Range( f ) )-n );
+        hi := Minimum( UpperBoundOfDgComplex( Source( f ) ), UpperBoundOfDgComplex( Range( f ) )-n );
+        for j in [lo..hi] do
+            Add( equations, MorphismMatrix( f[j] )[1,1] );
+        od;
     od;
-    
-    for morphism_info in morphisms do
-        
-        if IsBoundGlobal( morphism_info[1] ) then
-            UnbindGlobal( morphism_info[1] );
-        fi;
-        
-        DeclareSynonym( morphism_info[1],
-            DgCochainComplexMorphism(
-                dgCh_additive_closure,
-                EvalString( objects[morphism_info[2][1]][1] ),
-                EvalString( objects[morphism_info[2][2]][1] ),
-                morphism_info[3],
-                List( [ morphism_info[4][1] .. morphism_info[4][2] ], i -> oid.( Concatenation( morphism_info[1], "_", ReplacedString( String(i), "-", "m" ) ) ) / additive_closure ),
-                morphism_info[4][1] ) );
-        
-        MakeReadWriteGlobal( morphism_info[1] );
-    
-    od;
-    
-    return dgCh_additive_closure;
-    
+    data := realize( AlgebroidFromDataTables( F / equations ) );
+    S := GeneratedDgSubcategory( data[1], data[2] );
+    SetNamesOfDgGenerators( S, Immutable( Concatenation( names, labels ) ) );
+    return S;
 end );

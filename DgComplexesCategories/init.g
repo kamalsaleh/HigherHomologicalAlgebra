@@ -15,3 +15,4 @@ ReadPackage( "DgComplexesCategories", "gap/HomStructure.gd" );
 ReadPackage( "DgComplexesCategories", "gap/Comparisons.gd" );
 ReadPackage( "DgComplexesCategories", "gap/FiniteDgCategories.gd" );
 ReadPackage( "DgComplexesCategories", "gap/Formality.gd" );
+ReadPackage( "DgComplexesCategories", "gap/GeneratedDgCategories.gd" );

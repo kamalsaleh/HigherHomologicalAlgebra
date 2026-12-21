@@ -7,7 +7,6 @@ ReadPackage( "DgComplexesCategories", "gap/Categories.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Complexes.gi" );
 ReadPackage( "DgComplexesCategories", "gap/ChainMaps.gi" );
 ReadPackage( "DgComplexesCategories", "gap/HomStructure.gi" );
-ReadPackage( "DgComplexesCategories", "gap/DesignDgComplexesCategory.gi" );
 
 #if IsPackageMarkedForLoading( "Algebroids", ">= 2022.09.23" ) then
 #    ReadPackage( "DgComplexesCategories", "gap/precompiled_categories/CategoryOfDgComplexesOfAdditiveClosureOfAlgebroidPrecompiled.gi" );
@@ -16,3 +15,5 @@ ReadPackage( "DgComplexesCategories", "gap/DesignDgComplexesCategory.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Comparisons.gi" );
 ReadPackage( "DgComplexesCategories", "gap/FiniteDgCategories.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Formality.gi" );
+ReadPackage( "DgComplexesCategories", "gap/GeneratedDgCategories.gi" );
+ReadPackage( "DgComplexesCategories", "gap/DesignDgComplexesCategory.gi" );

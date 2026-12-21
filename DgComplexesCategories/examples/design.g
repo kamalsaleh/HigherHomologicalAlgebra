@@ -1,42 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 #! @Chapter Examples and Tests
-
 #! @Section Imposing closedness by relations
-
-#! In this example we build a small dg cochain complex category by specifying
-#! two objects $A$ and $B$ supported on $[0,2]$, a degree-$0$ closed morphism
-#! $f \colon A \to B$, and a degree-$1$ closed morphism $g \colon A \to B$.
-#! The relation $\partial(f) = 0$ (resp.\ $\partial(g) = 0$) is imposed
-#! explicitly so that the underlying algebroid is finite-dimensional.
-
-#! @Example
+#! The same pair of complexes admits closed generators of degrees zero and one.
+#! @BeginExample
 LoadPackage( "DgComplexesCategories", false );
 #! true
-objects := [ [ "A", [ 0, 2 ], "A" ],
-             [ "B", [ 0, 2 ], "B" ] ];;
-morphisms := [ [ "f", [ "A", "B" ], 0, [ 0, 2 ], "f" ],
-               [ "g", [ "A", "B" ], 1, [ 0, 1 ], "g" ] ];;
-relations := [ [ "Differential( f )" ],
-               [ "Differential( g )" ] ];;
-dgCh := DgCochainComplexCategoryFromGeneratorsAndRelations(
-            objects, morphisms, relations );;
-IsIdenticalObj( CapCategory( A ), dgCh );
+objects := [ [ "A", [ 0, 2 ], "A" ], [ "B", [ 0, 2 ], "B" ] ];;
+maps := [ [ "f", [ "A", "B" ], 0, [ 0, 2 ], "f" ],
+          [ "g", [ "A", "B" ], 1, [ 0, 1 ], "g" ] ];;
+relations := [ [ "d", "f", [] ], [ "d", "g", [] ] ];;
+datum := [ objects, maps, relations ];;
+copy := StructuralCopy( datum );;
+S := DgCochainComplexCategoryFromGeneratorsAndRelations( datum );;
+datum = copy;
 #! true
-IsIdenticalObj( CapCategory( B ), dgCh );
+f := DgGenerator( S, "f" );;
+g := DgGenerator( S, "g" );;
+Source( f ) = DgGenerator( S, "A" ) and Range( g ) = DgGenerator( S, "B" );
 #! true
-IsIdenticalObj( Source( f ), A );
+DegreeOfDgComplexMorphism( f ) = 0 and IsClosedDgComplexMorphism( f );
 #! true
-IsIdenticalObj( Range( f ), B );
-#! true
-DegreeOfDgComplexMorphism( f );
-#! 0
-IsClosedDgComplexMorphism( f );
-#! true
-DegreeOfDgComplexMorphism( g );
-#! 1
-IsClosedDgComplexMorphism( g );
-#! true
-IsIdenticalObj( Source( g ), A );
-#! true
-IsIdenticalObj( Range( g ), B );
+DegreeOfDgComplexMorphism( g ) = 1 and IsClosedDgComplexMorphism( g );
 #! true
 #! @EndExample
