@@ -12,3 +12,4 @@ ReadPackage( "DgComplexesCategories", "gap/HomStructure.gd" );
 #    ReadPackage( "DgComplexesCategories", "gap/DgComplexesOfAdditiveClosureOfAlgebroid.gd" );
 #fi;
 
+ReadPackage( "DgComplexesCategories", "gap/Comparisons.gd" );

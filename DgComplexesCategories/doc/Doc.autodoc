@@ -120,4 +120,194 @@ a worked presentation with maps of degrees zero and one.
 
 @Chapter DG cochain complexes
 @Chapter Homogeneous morphisms
+
+@Chapter Cycles and homotopy classes
+@Section From DG complexes to the homotopy category
+Recall the disk $X$ from the first chapter. Its identity map is
+nonzero, yet we found a homotopy $h$ with $D(h)=1_X$. So what
+becomes of the identity when we pass to the homotopy category?
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+\mathrm{Hom}_{dg}^{-1}(X,X) & \stackrel{D}{\longrightarrow} &
+\mathrm{Hom}_{dg}^0(X,X) & \stackrel{D}{\longrightarrow} &
+\mathrm{Hom}_{dg}^1(X,X)\\
+h & \longmapsto & 1_X & \longmapsto & 0
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">In the Hom complex of the disk, D sends h to the identity and the identity to zero.</Alt>
+Reading to the right, we see that $1_X$ is a cycle, hence a cochain
+map. Looking to the left, we see that it is also a boundary. Its
+homotopy class is therefore zero.
+
+The same picture tells us when two cochain maps $f,g:X\to Y$ are
+homotopic: their difference must be a boundary, $f-g=D(h)$.
+Let $\mathcal D$ be the DG category of bounded cochain complexes over
+an additive category $\mathcal A$. We get two ordinary categories
+from $\mathcal D$, both with the same objects as $\mathcal D$.
+
+In the <Emph>cycle category</Emph> $Z^0(\mathcal D)$, the morphisms
+from $X$ to $Y$ are the degree-zero cycles in $C=\mathrm{Hom}_{dg}(X,Y)$:
+$$\mathrm{Hom}_{Z^0(\mathcal D)}(X,Y)=\ker(D^0:C^0\to C^1).$$
+In the <Emph>homotopy category</Emph> $H^0(\mathcal D)$, we identify
+two such cycles whenever their difference is a boundary:
+$$\mathrm{Hom}_{H^0(\mathcal D)}(X,Y)
+=\frac{\ker(D^0:C^0\to C^1)}{\mathrm{im}(D^{-1}:C^{-1}\to C^0)}.$$
+Composition in both categories comes from composition in $\mathcal D$.
+The top arrow below sends a cycle to its class.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+Z^0(\mathcal D)&\longrightarrow&H^0(\mathcal D)\\
+\big\downarrow{\scriptstyle \cong}&&\big\downarrow{\scriptstyle \cong}\\
+\mathrm{Ch}^b(\mathcal A)&\stackrel{Q}{\longrightarrow}&K^b(\mathcal A)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Converting a closed map to a cochain map and applying Q gives its class modulo boundaries.</Alt>
+In CAP we follow the bottom row. Starting with a degree-zero cycle,
+<C>AsCochainComplexMorphism</C> takes us down the left side, and
+<C>AsDgCochainComplexMorphism</C> takes us back up. Neither conversion
+changes a single component, so both preserve identities and composition.
+
+The functor $Q$, given by <C>ProjectionOntoDgHomotopyCategory</C>,
+sends a cochain map to its homotopy class. CAP keeps a representative
+of that class. To compare classes, use <C>IsCongruentForMorphisms</C>:
+on the disk, for instance, $1_X$ and $0$ are different representatives
+of the same class.
+
+@Section Two cochain maps with the same nonzero class
+Present two complexes $A$ and $B$ supported in degrees $-2$ through $2$
+by generators and relations. Add a degree-zero generator $f:A\to B$.
+The relation $D(f)=0$ makes all four squares commute.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccccccc}
+A^{-2} & \stackrel{d_A^{-2}}{\longrightarrow} & A^{-1} & \stackrel{d_A^{-1}}{\longrightarrow}
+ & A^0 & \stackrel{d_A^0}{\longrightarrow} & A^1 & \stackrel{d_A^1}{\longrightarrow} & A^2\\
+{\scriptstyle f^{-2}}\downarrow && {\scriptstyle f^{-1}}\downarrow &&
+ {\scriptstyle f^0}\downarrow && {\scriptstyle f^1}\downarrow && {\scriptstyle f^2}\downarrow\\
+B^{-2} & \stackrel{d_B^{-2}}{\longrightarrow} & B^{-1} & \stackrel{d_B^{-1}}{\longrightarrow}
+ & B^0 & \stackrel{d_B^0}{\longrightarrow} & B^1 & \stackrel{d_B^1}{\longrightarrow} & B^2
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The five vertical maps f[j] from A[j] to B[j] commute with the horizontal differentials in degrees -2 through 2.</Alt>
+Passing from $Z^0(\mathcal D)$ to cochain maps leaves all five
+arrows unchanged.
+
+Add a degree-$-1$ generator $h$ with just one component
+$h^{-1}:A^{-1}\to B^{-2}$. We impose no closedness relation on $h$.
+Then $g=f+D(h)$ differs from $f$ only in the first two columns:
+$$g^{-2}=f^{-2}+d_A^{-2}h^{-1},\qquad
+g^{-1}=f^{-1}+h^{-1}d_B^{-2}.$$
+The quotient identifies $f$ and $g$, but their class is nonzero.
+Every term of a boundary contains a differential, and none of the
+relations identifies a single arrow $f^j$ with a sum of paths of
+length at least two.
+@InsertChunk DgCycles
+
+@Section Why the shifted comparison has no extra sign
+What if our cycle $f$ has degree $n$? Its component $f^i$ lands in
+$Y^{i+n}$, so we can line up the degrees simply by writing $Y[n]$
+in place of $Y$. For odd $n$ there is a small puzzle: the squares
+for $f$ anticommute, whereas a cochain map needs commuting squares.
+Look at the bottom arrow after the shift.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ X^i & \stackrel{d_X^i}{\longrightarrow} & X^{i+1}\\
+ {\scriptstyle f^i}\big\downarrow && \big\downarrow{\scriptstyle f^{i+1}}\\
+ Y[n]^i & \stackrel{(-1)^n d_Y^{i+n}}{\longrightarrow} & Y[n]^{i+1}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The square commutes with the signed target differential and the original components of f.</Alt>
+The shift in <C>HomotopyCategories</C> already puts the factor
+$(-1)^n$ on the differential of $Y$. The square therefore commutes
+precisely when $D(f)=0$, with no change to the components of $f$.
+
+Where does a boundary go? A map $h$ of degree $n-1$ now runs one
+step backwards, just as a cochain homotopy should.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+&& X^i & \stackrel{d_X^i}{\longrightarrow} & X^{i+1}\\
+& {\scriptstyle h^i}\swarrow & \big\downarrow{\scriptstyle f^i}
+& {\scriptstyle h^{i+1}}\swarrow &\\
+Y[n]^{i-1} & \stackrel{d_{Y[n]}^{i-1}}{\longrightarrow} & Y[n]^i &&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">From X[i] to Y[n][i], either follow h[i] and then the shifted differential, or follow the source differential and then h[i+1].</Alt>
+Adding the two paths around the vertical arrow gives exactly the
+condition $D(h)=f$:
+$$f^i=d_X^i h^{i+1}+(-1)^n h^i d_Y^{i+n-1}.$$
+So boundaries correspond precisely to null-homotopic maps.
+We can pass to classes in either direction.
+
+For composition, the middle object tells us which shift to use.
+If $g:Y\to Z$ is a cycle of degree $m$, we need $g[n]$ to start
+where $f$ ends:
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+X \stackrel{[f]}{\longrightarrow} Y[n]
+\stackrel{[g[n]]}{\longrightarrow} Z[n+m].
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The class of f maps X to Y[n], then the class of the shifted g maps Y[n] to Z[n+m].</Alt>
+This composite represents the class of $fg$ in degree $n+m$.
+
+@Section Computing the natural isomorphism
+We can also see the comparison directly in the two Hom complexes.
+Write $H=\mathrm{Hom}_{dg}(X,Y)$ and $L=\mathrm{Hom}_{dg}(X,Y[n])$.
+Place degree zero of $L$ just below degree $n$ of $H$:
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+H^{n-1} & \stackrel{D_H^{n-1}}{\longrightarrow} & H^n &
+\stackrel{D_H^n}{\longrightarrow} & H^{n+1}\\
+\big\Vert && \big\Vert && \big\Vert\\
+L^{-1} & \stackrel{D_L^{-1}}{\longrightarrow} & L^0 &
+\stackrel{D_L^0}{\longrightarrow} & L^1
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Degrees n-1, n and n+1 of H agree term by term, including the differentials, with degrees -1, 0 and 1 of L.</Alt>
+Each column has the same summands in the same order. The arrows agree
+too: in degree $r$ of $L$ the two signs multiply to
+$(-1)^r(-1)^n=(-1)^{r+n}$. Thus the identity in the middle identifies
+both the kernels on the right and the images from the left. Taking
+the quotient of cycles by boundaries gives the isomorphism
+$\alpha_{X,Y}^n$ in the top row below.
+
+To see why it is natural, take cochain maps $p:X'\to X$ and $q:Y\to Y'$.
+Starting with $[f]$ in the top left corner, we get $[pfq]$ along
+either route.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+H^n\mathrm{Hom}_{dg}(X,Y)&\stackrel{\alpha_{X,Y}^n}{\longrightarrow}&
+\mathrm{Hom}_{K}(X,Y[n])\\
+{\scriptstyle H^n\mathrm{Hom}(p,q)}\big\downarrow &&
+\big\downarrow{\scriptstyle\mathrm{Hom}(p,q[n])}\\
+H^n\mathrm{Hom}_{dg}(X',Y')&\stackrel{\alpha_{X',Y'}^n}{\longrightarrow}&
+\mathrm{Hom}_{K}(X',Y'[n])
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The comparison commutes with precomposition by p and postcomposition by the shifted q.</Alt>
+To compute these quotients, both Hom structures must take values in
+the same abelian category, where we can compute kernels, images and
+cokernels. If we want an actual cycle rather than its class,
+<C>DgRepresentativeOfCohomologyClass</C> lifts the class to a cycle
+using projectivity of the distinguished object. The square above
+commutes for classes; there is no reason for the chosen representatives
+to agree.
+
+@Section The degree-zero models
+@Section Shifted representatives
+@Section The comparison on Hom objects
+
 @Chapter Examples and Tests

@@ -56,15 +56,12 @@ InstallGlobalFunction( ADD_FUNCTIONS_OF_HOMOMORPHISM_STRUCTURE_TO_DG_COCHAIN_COM
     
     AddHomomorphismStructureOnObjects( dgCh_cat,
       function ( dgCh_cat, B, C )
-        local ch_cat, as_cochain_complex, hom;
+        local ch_cat, hom;
 
         ch_cat := ComplexesCategoryByCochains( UnderlyingCategory( dgCh_cat ) );
-        as_cochain_complex := X -> CreateComplex( ch_cat, Objects( X ), Differentials( X ),
-            LowerBoundOfDgComplex( X ), UpperBoundOfDgComplex( X ) );
-
         # The ordinary Hom structure may take cycles in degree zero.
         # Use the full cochain complex before taking that kernel.
-        hom := _complexes_HomomorphismStructureOnObjects( ch_cat, as_cochain_complex( B ), as_cochain_complex( C ) );
+        hom := _complexes_HomomorphismStructureOnObjects( ch_cat, AsCochainComplex( B ), AsCochainComplex( C ) );
 
         return DgCochainComplex( RangeCategoryOfHomomorphismStructure( dgCh_cat ),
             Differentials( hom ), LowerBound( hom ), UpperBound( hom ) );

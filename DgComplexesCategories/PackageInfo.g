@@ -69,7 +69,8 @@ PackageDoc := rec(
 Dependencies := rec(
   GAP := ">= 4.13.0",
   NeededOtherPackages := [
-                            [ "ComplexesCategories", ">= 2026.07-01" ],
+                            [ "ComplexesCategories", ">= 2026.12-02" ],
+                            [ "HomotopyCategories", ">= 2026.12-02" ],
                             [ "FpLinearCategories", ">= 2026.07-01" ],
                          ],
   SuggestedOtherPackages := [
