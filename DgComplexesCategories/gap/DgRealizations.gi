@@ -116,7 +116,7 @@ BindGlobal( "_dgcomplexes_NormalPathsOrFail", function ( vertices, E, labels, re
     q := FinQuiver( [ "dg", [ Length( vertices ), names, names ],
         [ 2*m, List( Concatenation( E, E ), a -> a[1] ),
           List( Concatenation( E, E ), a -> a[2] ), arrows, arrows ] ] );
-    k := HomalgFieldOfRationals( );
+    k := _dgcomplexes_PresentationField;
     F := k[ PathCategory( q ) ];
     generators := List( arrows, name -> F.(name) );
     polynomial := function ( row )
@@ -215,6 +215,19 @@ BindGlobal( "_dgcomplexes_PathRelations", function ( S, s, t )
     return rows;
 end );
 
+BindGlobal( "_dgcomplexes_EvaluateWord", function ( X, arrows, word )
+    local f, i;
+    f := IdentityMorphism( X );
+    for i in word do
+        if i > 0 then
+            f := PreCompose( f, arrows[i] );
+        else
+            f := PreCompose( f, Differential( arrows[-i] ) );
+        fi;
+    od;
+    return HomStructure( f )[0];
+end );
+
 InstallMethodWithCache( DgRealizationOnHom, [ IsGeneratedDgObject, IsGeneratedDgObject ],
   function ( X, Y )
     local S, objects, s, t, paths, E, rows, H, ch, V, unit, words, vector, quotient,
@@ -271,18 +284,7 @@ InstallMethodWithCache( DgRealizationOnHom, [ IsGeneratedDgObject, IsGeneratedDg
     bounds := Concatenation( [ 0 ], List( paths, p -> p[3] ) );
     C := CreateComplex( ch, ApplyMap( quotient, Range ), differential, Minimum( bounds ), Maximum( bounds ) );
     arrows := GeneratingDgMorphisms( S );
-    evaluate := function ( word )
-        local f, i;
-        f := IdentityMorphism( X );
-        for i in word do
-            if i > 0 then
-                f := PreCompose( f, arrows[i] );
-            else
-                f := PreCompose( f, Differential( arrows[-i] ) );
-            fi;
-        od;
-        return HomStructure( f )[0];
-    end;
+    evaluate := word -> _dgcomplexes_EvaluateWord( X, arrows, word );
     comparison := AsZFunction( n -> ColiftAlongEpimorphism( quotient[n],
         matrix( List( words[n], evaluate ), H[n] ) ) );
     return CreateComplexMorphism( ch, C, comparison, H );

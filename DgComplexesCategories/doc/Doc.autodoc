@@ -720,4 +720,60 @@ component presentation may itself run indefinitely. Invalid input
 raises an error. The constructor without <C>OrFail</C> also raises an
 error when the normal basis is infinite.
 
+@Chapter DG functors
+@Section Specifying a strict DG functor
+Use <C>DgFunctorByImages( S, T, objects, arrows )</C> for a rational
+linear DG functor. List the images in the order of <C>SetOfObjects( S )</C>
+and <C>GeneratingDgMorphisms( S )</C>. Vertices may have the same image.
+An arrow of degree $n$ must go to a homogeneous map of degree $n$ with
+the specified endpoints. The empty path goes to the identity and the
+formal letter $Da$ goes to $D(Fa)$.
+
+The source needs a finite free or normal path model from the preceding
+chapter. The target can be any generated DG subcategory sharing the
+same CAP Hom range. The presentation constructors share a category
+of rational rows for this purpose. The constructor checks every defining
+equation. For example, take $D(h)=ab$ with $a,b$ closed of degree zero.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+h&\stackrel{D}{\longmapsto}&ab\\
+\downarrow F&&\downarrow F\\
+6h&\stackrel{D}{\longmapsto}&(2a)(3b)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Scaling a by two and b by three requires the differential of the image of h to be six times ab.</Alt>
+Sending $h$ to itself fails if $ab$ is nonzero. An image satisfying the
+equation can still be changed by adding a closed degree minus one map.
+
+@Section Descent and cohomology
+Fix $X,Y$ and degree $n$. Let $W$ have one basis vector per free or
+normal word in this block. Evaluate each word in the concrete source
+to get $p$ and at the proposed images to get $q$. The map $p$ is onto
+by generation. The assignment descends exactly when $q$ kills its kernel.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+\ker p &\longrightarrow&W&\stackrel{p}{\longrightarrow}&
+  S^n(X,Y)\\
+&&\downarrow q&&\downarrow F^n_{X,Y}\\
+&&T^n(FX,FY)&\stackrel{\mathrm{id}}{\longrightarrow}&T^n(FX,FY)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Evaluation q factors through source evaluation p via the induced map on homogeneous morphisms.</Alt>
+This check also catches paths lost through restricted supports.
+<C>KernelEmbedding</C> tests the obstruction and
+<C>ColiftAlongEpimorphism</C> computes the unique factor. Evaluation on
+words preserves composition. Checking that the factors form a cochain
+map verifies compatibility with the differentials.
+
+Use <C>ApplyFunctor</C> on objects and homogeneous maps, including
+linear combinations. Use <C>PreCompose( F, G )</C> to apply $F$ and
+then $G$. For functors constructed by images, <C>DgFunctorOnHom</C>
+returns the stored cochain map and <C>DgFunctorOnCohomology</C> applies
+<C>CohomologyFunctorialAt</C>. To compute the induced map of a composite,
+compose the two induced maps with <C>PreCompose</C>.
+
 @Chapter Examples and Tests

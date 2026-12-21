@@ -18,3 +18,4 @@ ReadPackage( "DgComplexesCategories", "gap/Formality.gi" );
 ReadPackage( "DgComplexesCategories", "gap/GeneratedDgCategories.gi" );
 ReadPackage( "DgComplexesCategories", "gap/DesignDgComplexesCategory.gi" );
 ReadPackage( "DgComplexesCategories", "gap/DgRealizations.gi" );
+ReadPackage( "DgComplexesCategories", "gap/DgFunctors.gi" );

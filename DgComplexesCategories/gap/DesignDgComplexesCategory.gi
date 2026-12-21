@@ -4,6 +4,10 @@
 # Implementations
 #
 
+# All presentations must share the same CAP category of rational rows.
+BindGlobal( "_dgcomplexes_PresentationField", HomalgFieldOfRationals( ) );
+BindGlobal( "_dgcomplexes_PresentationRows", CategoryOfRows( _dgcomplexes_PresentationField ) );
+
 # _dgcomplexes_RandomDirectedCollectionDatum( objects_infos, nr_generating_morphisms )
 #
 # Randomly generates a directed collection datum suitable for
@@ -187,7 +191,7 @@ InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, funct
           List( vertices, v -> Concatenation( display( objects[v[1]], 3 ), "^{", String( v[2] ), "}" ) ) ],
         [ Length( edges ), List( edges, First ), List( edges, Last ),
           Concatenation( Concatenation( diffs, components ) ), edgeLabels ] ] );
-    k := HomalgFieldOfRationals( );
+    k := _dgcomplexes_PresentationField;
     F := k[ PathCategory( q ) ];
     realize := function ( A )
         local P, dg, complexes, maps, component;
@@ -229,7 +233,7 @@ InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, funct
             Add( equations, MorphismMatrix( f[j] )[1,1] );
         od;
     od;
-    data := realize( AlgebroidFromDataTables( F / equations ) );
+    data := realize( AlgebroidFromDataTables( F / equations : range_of_HomStructure := _dgcomplexes_PresentationRows ) );
     S := GeneratedDgSubcategory( data[1], data[2] );
     SetNamesOfDgGenerators( S, Immutable( Concatenation( names, labels ) ) );
     SetDgPresentationData( S, Immutable( [ endpoints, relations ] ) );
