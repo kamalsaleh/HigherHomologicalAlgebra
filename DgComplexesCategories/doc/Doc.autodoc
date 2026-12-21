@@ -1288,3 +1288,84 @@ boundaries using CAP. <C>DgHochschildPrimitiveOrFail</C> solves the
 incoming differential equation at the chosen stage. A primitive at
 an uncertified stage need not extend to the full bar complex.
 The number of strings can grow exponentially with the length.
+
+@Chapter Hochschild products and brackets
+@Section Signs in total degree
+Use the coordinate order of <C>DgHochschildBasisLabels</C>. A cochain
+is a map from the row unit into the indicated term of the cochain
+complex. In a homogeneous pair of total degrees $m,n$ the individual
+terms can have different arities $r,s$. Their internal degrees are
+$u=m-r$ and $v=n-s$. Write $P_i$ for the sum of the degrees of the
+first $i$ inputs. Compose outputs in diagrammatic order.
+
+The cup product splits the input after the first $r$ letters.
+The factor $(-1)^{vP_r}$ moves the second map past that prefix.
+The factor $(-1)^{rn}$ comes from the bar totalization.
+<Display><![CDATA[
+ (f\smile g)(a_1,\ldots,a_{r+s})
+ =(-1)^{rn+vP_r} f(a_1,\ldots,a_r)g(a_{r+1},\ldots,a_{r+s}).
+]]></Display>
+In particular the ordinary ungraded formula in these coordinates
+has the factor $(-1)^{rs}$. This agrees with the differential used
+by <C>DgHochschildCochains</C>, whose length-raising part is
+$(-1)^{m+1}$ times the graded Hochschild coboundary.
+
+Insert $g$ after $i$ inputs of $f$ for $0\leq i\leq r-1$. The sign is
+$(-1)^{(s-1)i+v(r-1+P_i)}$. Identity outputs give zero in an interior
+slot. An arity-zero cochain can be inserted but has no slots of its own.
+Sum over the slots to obtain $f\circ g$. Then
+<Display><![CDATA[
+ [f,g]=f\circ g-(-1)^{(m-1)(n-1)}g\circ f .
+]]></Display>
+Thus for a degree-one derivation $E$ and a central element $x$,
+$[E,x]=E(x)$. The differential acts by the Leibniz rule with sign
+$(-1)^m$ on the product and $(-1)^{m-1}$ on the bracket.
+
+@Section From representatives to classes
+Both cohomology operations use CAP lifts through the projection
+from cycles, followed by the cochain operation and projection.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ Z^m\otimes Z^n&\stackrel{\star}{\longrightarrow}&Z^{m+n+k}\\
+ {\scriptstyle\pi\otimes\pi}\big\downarrow&&\big\downarrow{\scriptstyle\pi}\\
+ HH^m\otimes HH^n&\stackrel{\star}{\longrightarrow}&HH^{m+n+k}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Projecting the operation on cocycles gives the same class as applying the operation to the projected inputs.</Alt>
+Here $k=0$ for the cup product and $k=-1$ for the bracket.
+For example, on the dual numbers the product of the loop with the
+degree-two constant-output cocycle is a nonzero boundary.
+
+The cochain operations use zero extension and discard output terms
+above the selected bar length. Inserting a zero-input cochain can
+lower the arity by one, so truncation alone need not preserve the
+bracket identities. The class operations require the certificates
+of <C>DgHochschildCohomologyAtOrFail</C> in both input degrees and
+the output degree. This ensures the cochains in these degrees and
+their adjacent differentials are all available.
+
+@Section The two Kronecker actions
+On the tensor square of the Kronecker algebra, an infinitesimal
+change of arrows in either factor acts on the two parallel edges
+in that direction. Extend it to paths by Leibniz. The example
+<C>KroneckerCups</C> checks two commuting triples in degree one.
+Their nine mixed products form a basis in degree two.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ \mathfrak{sl}_2\otimes\mathfrak{sl}_2&
+ \stackrel{\smile}{\longrightarrow}& HH^2\\
+ {\scriptstyle {\rm ad}(x)\otimes 1}\big\downarrow&&
+ \big\downarrow{\scriptstyle [x,-]}\\
+ \mathfrak{sl}_2\otimes\mathfrak{sl}_2&
+ \stackrel{\smile}{\longrightarrow}& HH^2
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The bracket of a first-factor class with a mixed product acts on the first input. A second-factor class acts on the second input.</Alt>
+The example checks both action squares on all basis elements.
+Over the rationals the adjoint representation has highest weight
+two, so this gives the external tensor product of the two
+three-dimensional adjoint representations.

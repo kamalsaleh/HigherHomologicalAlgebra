@@ -28,3 +28,4 @@ ReadPackage( "DgComplexesCategories", "gap/Presented.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Modules.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Bimodules.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Bar.gi" );
+ReadPackage( "DgComplexesCategories", "gap/Gerstenhaber.gi" );

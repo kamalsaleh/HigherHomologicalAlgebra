@@ -28,7 +28,7 @@ DeclareOperationWithCache( "DgHochschildCochains", [ IsCapCategory, IsInt ] );
 #! Ordered coordinate labels for degree n. Each triple gives the initial
 #! vertex, list of interior arrows and output basis arrow.
 #! @Arguments C, p, n
-DeclareOperation( "DgHochschildBasisLabels", [ IsCapCategory, IsInt, IsInt ] );
+DeclareOperationWithCache( "DgHochschildBasisLabels", [ IsCapCategory, IsInt, IsInt ] );
 
 #! @Description
 #! Return the degree n cohomology object only when the bar length

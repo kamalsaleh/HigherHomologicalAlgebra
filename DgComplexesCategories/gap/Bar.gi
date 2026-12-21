@@ -164,7 +164,7 @@ BindGlobal( "_DG_HH_DEGREE", t -> Length( t[2] ) - _DG_BAR_DEGREE( t[2] ) +
 BindGlobal( "_DG_HH_LABELS", data -> Concatenation( List( data.strings, s ->
     List( BasisOfExternalHom( s[1], s[3] ), b -> [ s[1], s[2], b ] ) ) ) );
 
-InstallMethod( DgHochschildBasisLabels, [ IsCapCategory, IsInt, IsInt ],
+InstallMethodWithCache( DgHochschildBasisLabels, [ IsCapCategory, IsInt, IsInt ],
     { C, p, n } -> Filtered( _DG_HH_LABELS( DgBarData( C, p ) ), t -> _DG_HH_DEGREE( t ) = n ) );
 
 # Evaluate d phi - (-1)^n phi d_bar on free generators. Moving a
@@ -226,6 +226,9 @@ InstallMethod( DgHochschildCohomologyAtOrFail, [ IsCapCategory, IsInt, IsInt ],
     return CohomologyAt( DgHochschildCochains( C, p ), n );
 end );
 
+BindGlobal( "_DG_HH_PROJECTION", { K, n } ->
+    CokernelProjection( LiftAlongMonomorphism( CocyclesEmbeddingAt( K, n ), CoboundariesEmbeddingAt( K, n ) ) ) );
+
 InstallMethod( DgHochschildRepresentativesOrFail, [ IsCapCategory, IsInt, IsInt ],
   function ( C, p, n )
     local H, K, Z, projection, unit;
@@ -235,7 +238,7 @@ InstallMethod( DgHochschildRepresentativesOrFail, [ IsCapCategory, IsInt, IsInt 
     fi;
     K := DgHochschildCochains( C, p );
     Z := CocyclesEmbeddingAt( K, n );
-    projection := CokernelProjection( LiftAlongMonomorphism( Z, CoboundariesEmbeddingAt( K, n ) ) );
+    projection := _DG_HH_PROJECTION( K, n );
     unit := CategoryOfRowsObject( _dgcomplexes_PresentationRows, 1 );
     return List( BasisOfExternalHom( unit, H ), b -> PreCompose( Lift( b, projection ), Z ) );
 end );
