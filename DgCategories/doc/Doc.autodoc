@@ -152,3 +152,50 @@ separately on every degree in the union of the two component hulls.
 This is the local test in <C>IsDgNaturalOnMorphism</C>.
 A complete test on a DG presentation must also account for the
 differentials of the generators.
+
+@Chapter DG opposites and tensor products
+@Section Why a signed opposite
+Write $fg$ for <C>PreCompose( f, g )</C>. Suppose that
+$f:Y\to X$ has degree $p$ and $g:Z\to Y$ has degree $q$.
+An ordinary opposite reverses composition. To keep the differential
+unchanged we also have to account for the interchange of two degrees.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+X & \stackrel{f^{op}}{\longrightarrow} & Y & \stackrel{g^{op}}{\longrightarrow} & Z\\
+\Vert &&\Vert&&\Vert\\
+X & \stackrel{f}{\longleftarrow} & Y & \stackrel{g}{\longleftarrow} & Z
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">In the signed opposite the path from X to Z is the reversal of the path from Z to X with the Koszul sign.</Alt>
+Thus $f^{op}g^{op}=(-1)^{pq}(gf)^{op}$ and $D(f^{op})=(Df)^{op}$.
+Indeed $D(gf)=(Dg)f+(-1)^q g(Df)$. Multiplying by the sign gives
+the two terms of the Leibniz rule in the opposite, including the
+shift of degree when the differential hits a factor.
+
+For example, let $h$ have degree minus one and $a$ degree one, with
+$Dh=1$ and $Da=0$. Unsigned reversal gives $D(ah)=-a$ whereas
+Leibniz on $h^{op}a^{op}$ requires $a^{op}$. The additional minus
+sign resolves this discrepancy. This matters when modeling right
+DG modules by functors out of the opposite. CAP's ordinary
+<C>Opposite</C> remains available with its usual composition.
+
+@Section Computing with tensor products
+For homogeneous maps, the composition and differential are
+$$(f\otimes g)(h\otimes k)=(-1)^{|g||h|}(fh)\otimes(gk),$$
+$$D(f\otimes g)=Df\otimes g+(-1)^{|f|}f\otimes Dg.$$
+To exchange the factors the functor sends $f\otimes g$ to
+$(-1)^{|f||g|}g\otimes f$. For mixed maps all formulas extend
+by linearity. An odd projection of the first crossing factor acts
+on the other factor by its grading involution.
+
+The implementation requires finite free external Hom groups with
+<C>BasisOfExternalHom</C> and <C>CoefficientsOfMorphism</C> over
+the same commutative ring object. It assumes linear degree projections
+and differential. Use <C>DgTensorProduct</C> on objects and arrows.
+General morphisms are linear combinations of pure tensors, with the
+right basis index varying fastest. Passing a list of coordinates to
+<C>MorphismConstructor</C> uses this order. The chosen bases need
+not consist of homogeneous elements. <C>DgEnvelopingCategory</C>
+uses the convention $\mathcal A^{op}\otimes\mathcal A$.

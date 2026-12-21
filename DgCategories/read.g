@@ -5,3 +5,5 @@ ReadPackage( "DgCategories", "gap/DerivedMethods.gi" );
 ReadPackage( "DgCategories", "gap/Cubic.gi" );
 ReadPackage( "DgCategories", "gap/DgHom.gi" );
 ReadPackage( "DgCategories", "gap/Functors.gi" );
+ReadPackage( "DgCategories", "gap/Opposite.gi" );
+ReadPackage( "DgCategories", "gap/Tensor.gi" );

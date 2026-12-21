@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-InstallMethod( CubicGradedCategory, [ IsBool ],
-  function ( with_differential )
-    local C, mul, project, arrow;
+BindGlobal( "_DG_CUBIC_CATEGORY", function ( with_differential, basis )
+    local C, mul, project, arrow, inverse;
     C := CreateCapCategory( "Cubic algebra" );
     if with_differential then
         SetIsDgCategory( C, true );
@@ -47,6 +46,23 @@ InstallMethod( CubicGradedCategory, [ IsBool ],
         AddDifferentialOfMorphism( C, { C, f } ->
             arrow( Source( f ), [ 0, 0, MorphismDatum( f )[2] ] ) );
     fi;
+    if basis <> fail then
+        if Length( basis ) <> 3 or not ForAll( basis, v -> IsDenseList( v ) and
+            Length( v ) = 3 and ForAll( v, IsRat ) ) or RankMat( basis ) <> 3 then
+            Error( "expected a rational basis of the cubic algebra" );
+        fi;
+        basis := Immutable( basis );
+        inverse := Inverse( basis );
+        SetCommutativeSemiringOfLinearCategory( C, Rationals );
+        SetIsLinearCategoryOverCommutativeRingWithFinitelyGeneratedFreeExternalHoms( C, true );
+        AddMultiplyWithElementOfCommutativeSemiringForMorphisms( C,
+            { C, r, f } -> arrow( Source( f ), r * MorphismDatum( f ) ) );
+        AddBasisOfExternalHom( C, { C, a, b } -> List( basis, v -> arrow( a, v ) ) );
+        AddCoefficientsOfMorphism( C, { C, f } -> MorphismDatum( f ) * inverse );
+    fi;
     Finalize( C );
     return C;
 end );
+
+InstallMethod( CubicGradedCategory, [ IsBool ], d -> _DG_CUBIC_CATEGORY( d, fail ) );
+InstallMethod( CubicGradedCategory, [ IsBool, IsList ], _DG_CUBIC_CATEGORY );

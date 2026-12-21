@@ -12,3 +12,10 @@ DeclareAttribute( "CubicExampleCoordinates", IsCapCategoryMorphism );
 #! morphism data are triples of rational coefficients in ascending degree.
 #! @Arguments with_differential
 DeclareOperation( "CubicGradedCategory", [ IsBool ] );
+
+#! @Description
+#! Supply an invertible rational matrix whose three rows are the
+#! desired basis in the original coordinates. This enables external
+#! bases, coordinates and tensor products, even for mixed basis vectors.
+#! @Arguments with_differential, basis
+DeclareOperation( "CubicGradedCategory", [ IsBool, IsList ] );
