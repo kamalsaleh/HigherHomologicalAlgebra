@@ -4,20 +4,9 @@
 # Declarations
 #
 
-####################
-
 DeclareCategory( "IsDgChainOrCochainComplexCategory", IsCapCategory );
-DeclareCategory( "IsBoundedDgChainOrCochainComplexCategory", IsDgChainOrCochainComplexCategory );
-
-DeclareCategory( "IsDgChainComplexCategory", IsDgChainOrCochainComplexCategory );
-DeclareCategory( "IsDgBoundedChainComplexCategory", IsBoundedDgChainOrCochainComplexCategory );
 
 DeclareCategory( "IsDgCochainComplexCategory", IsDgChainOrCochainComplexCategory );
-DeclareCategory( "IsDgBoundedCochainComplexCategory", IsBoundedDgChainOrCochainComplexCategory );
-
-####################
-
-DeclareAttribute( "DgChainComplexCategory", IsCapCategory );
 
 DeclareAttribute( "DgCochainComplexCategory", IsCapCategory );
 
