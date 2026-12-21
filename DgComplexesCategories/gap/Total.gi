@@ -110,6 +110,7 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
         Pair( DegreeHullOfMorphism( C, f ), ApplyMap( HomogeneousComponentsOfMorphism( f ),
             a -> (-1)^DegreeOfDgComplexMorphism( a ) * a ) ), Range( f ) ) );
 
+    _DG_INSTALL_TOTAL_HOM( C );
     Finalize( C );
     return C;
 end );

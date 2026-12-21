@@ -963,3 +963,26 @@ f_n & \stackrel{D}{\longrightarrow} & D(f_n)
 <Alt Only="HTML noMathJax Text">Projecting to degree n before D gives the same result as projecting to degree n+1 after D.</Alt>
 For mixed maps the grading involution $\sigma$ implements the Leibniz sign
 separately on each component, so $D(fg)=D(f)g+\sigma(f)D(g)$.
+
+@Chapter Finitely supported graded morphisms
+@Section Reading a disk in the external basis
+For the disk $k\to k$ with identity differential, the full endomorphism
+complex has dimensions $1,2,1$ in degrees $-1,0,1$.
+The four elements returned by <C>BasisOfExternalHom</C> are the
+backward arrow, the two diagonal projections and the forward arrow.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+ && B_2 && \\
+ & \nearrow && \searrow^{\scriptstyle -1} &\\
+ B_1 &&&& B_4\\
+ & \searrow && \nearrow_{\scriptstyle +1} &\\
+ && B_3 &&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The differential of B1 is B2 plus B3. B2 maps to minus B4 and B3 maps to B4.</Alt>
+Thus the identity has coordinates $[0,1,1,0]$ and is a boundary.
+All cohomology groups vanish despite the four-dimensional external Hom.
+The examples TotalBasis, TotalHom, TotalCohomology and TotalObstruction
+compare coordinate reconstruction, witnesses and nonzero classes.
