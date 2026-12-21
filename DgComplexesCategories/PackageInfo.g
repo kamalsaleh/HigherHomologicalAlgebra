@@ -69,6 +69,7 @@ PackageDoc := rec(
 Dependencies := rec(
   GAP := ">= 4.13.0",
   NeededOtherPackages := [
+                            [ "DgCategories", ">= 2026.12-01" ],
                             [ "ComplexesCategories", ">= 2026.12-02" ],
                             [ "HomotopyCategories", ">= 2026.12-02" ],
                             [ "SubcategoriesForCAP", ">= 2026.04-01" ],

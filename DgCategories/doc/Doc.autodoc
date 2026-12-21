@@ -1,0 +1,57 @@
+@Chapter Graded and differential graded categories
+@Section Implementing the doctrines
+
+A morphism is a finite sum $f=\sum_n f_n$. All components are arrows
+in the same CAP category. The zero arrow has empty support and no unique
+degree. Use the existing <C>PreCompose</C> for composition, with $fg$
+meaning first $f$, then $g$. For homogeneous arrows the degrees add.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+{\cal A}^p(X,Y)\times{\cal A}^q(Y,Z)&\stackrel{\circ}{\longrightarrow}&
+{\cal A}^{p+q}(X,Z)\\
+\big\downarrow && \big\downarrow\\
+{\cal A}(X,Y)\times{\cal A}(Y,Z)&\stackrel{\circ}{\longrightarrow}&
+{\cal A}(X,Z)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Compose in degrees p and q and include the result in the total Hom group, or include both arrows first and compose there.</Alt>
+
+Start with a CAP Ab-category. Before finalizing, set
+<C>SetIsZGradedCategory( C, true )</C> and install
+<C>AddDegreeHullOfMorphism</C> and <C>AddHomogeneousComponentOfMorphism</C>.
+The projections must be additive, orthogonal and idempotent.
+Their sum over the finite hull must recover the input.
+CAP derives support by testing the projections for zero. It derives
+homogeneity from support and the grading involution from the signed sum
+of projections. For a morphism with many zero projections a category
+can install faster methods directly.
+
+For the DG doctrine set <C>SetIsDgCategory( C, true )</C>, which also
+implies the graded property. Install <C>AddDifferentialOfMorphism</C>.
+The differential is additive, has square zero, kills identities and
+raises degree by one. Writing $\pi_n$ for projection onto degree $n$,
+the square below commutes.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+f & \stackrel{D}{\longrightarrow} & Df\\
+{\scriptstyle \pi_n}\big\downarrow && \big\downarrow{\scriptstyle \pi_{n+1}}\\
+f_n & \stackrel{D}{\longrightarrow} & D(f_n)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Project before applying D in degree n or after applying D in degree n+1.</Alt>
+For $\sigma(f)=\sum_n(-1)^n f_n$, require
+$$D(fg)=D(f)g+\sigma(f)D(g),\qquad D\sigma=-\sigma D.$$
+The ordinary opposite preserves grading. The DG opposite needs the
+additional sign $(-1)^{pq}$ on reversed homogeneous products, so the
+ordinary opposite does not inherit the DG property.
+
+Use <C>MissingOperationsForConstructivenessOfCategory</C> to check that
+the defining operations are available. The implementer must verify the
+identities separately. The cubic example checks these laws on a finite
+set of test inputs. Vanishing products can hide a sign error. The disk
+example in DgComplexesCategories gives a complementary test in degree
+minus one with two nonzero Leibniz terms that cancel.

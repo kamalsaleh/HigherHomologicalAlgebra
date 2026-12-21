@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+ReadPackage( "DgCategories", "gap/MethodRecord.gi" );
+ReadPackage( "DgCategories", "gap/MethodRecordInstallations.autogen.gi" );
+ReadPackage( "DgCategories", "gap/DerivedMethods.gi" );
+ReadPackage( "DgCategories", "gap/Cubic.gi" );

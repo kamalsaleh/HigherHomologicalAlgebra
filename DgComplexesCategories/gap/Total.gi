@@ -7,7 +7,7 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
     C := CreateCapCategory( Concatenation( "TotalDgCategory( ", Name( D ), " )" ),
         IsTotalDgCategory, IsTotalDgObject, IsTotalDgMorphism, IsCapCategoryTwoCell );
     SetUnderlyingCategory( C, D );
-    SetIsAbCategory( C, true );
+    SetIsDgCategory( C, true );
 
     AddObjectConstructor( C, function ( C, X )
         if not IsIdenticalObj( CapCategory( X ), D ) or
@@ -33,7 +33,7 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
         fi;
         z := data[2];
         return CreateCapCategoryMorphismWithAttributes( C, X, Y,
-            DegreeHullOfMorphism, hull,
+            DegreeHullOfTotalDgMorphism, hull,
             HomogeneousComponentsOfMorphism, AsZFunction( function ( n )
                 if n in hull then
                     return z[n];
@@ -91,6 +91,25 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
                     a -> scale( r, a ) ) ), Range( f ) ) );
     fi;
 
+    AddDegreeHullOfMorphism( C, { C, f } -> DegreeHullOfTotalDgMorphism( f ) );
+    AddHomogeneousComponentOfMorphism( C, { C, f, n } -> MorphismConstructor( C, Source( f ),
+        Pair( Intersection( [ n ], DegreeHullOfMorphism( C, f ) ), HomogeneousComponentsOfMorphism( f ) ), Range( f ) ) );
+    AddDifferentialOfMorphism( C, { C, f } -> MorphismConstructor( C, Source( f ),
+        Pair( List( DegreeHullOfMorphism( C, f ), n -> n + 1 ),
+            ApplyShift( ApplyMap( HomogeneousComponentsOfMorphism( f ), Differential ), -1 ) ), Range( f ) ) );
+    # Testing the inner maps directly avoids a cycle through IsZeroForMorphisms.
+    AddNonZeroDegreesOfMorphism( C, function ( C, f )
+        local X;
+        X := ObjectDatum( Source( f ) );
+        return Filtered( DegreeHullOfMorphism( C, f ), n -> not ForAll(
+            [ LowerBoundOfDgComplex( X ) .. UpperBoundOfDgComplex( X ) ],
+            i -> IsZeroForMorphisms( HomogeneousComponentsOfMorphism( f )[n][i] ) ) );
+    end );
+    # Keep the sparse implementation lazy, even for large degree hulls.
+    AddGradingInvolution( C, { C, f } -> MorphismConstructor( C, Source( f ),
+        Pair( DegreeHullOfMorphism( C, f ), ApplyMap( HomogeneousComponentsOfMorphism( f ),
+            a -> (-1)^DegreeOfDgComplexMorphism( a ) * a ) ), Range( f ) ) );
+
     Finalize( C );
     return C;
 end );
@@ -110,34 +129,4 @@ InstallMethod( TotalDgMorphism, [ IsTotalDgObject, IsList, IsTotalDgObject ],
         AsZFunction( n -> Sum( Filtered( terms, f -> degree( f ) = n ) ) ) ), Y );
 end );
 
-InstallMethod( NonZeroDegreesOfMorphism, [ IsTotalDgMorphism ],
-  function ( f )
-    local X;
-    X := ObjectDatum( Source( f ) );
-    return Filtered( DegreeHullOfMorphism( f ), n -> not ForAll(
-        [ LowerBoundOfDgComplex( X ) .. UpperBoundOfDgComplex( X ) ],
-        i -> IsZeroForMorphisms( HomogeneousComponentsOfMorphism( f )[n][i] ) ) );
-end );
-
-InstallMethod( IsHomogeneousMorphism, [ IsTotalDgMorphism ], f -> Length( NonZeroDegreesOfMorphism( f ) ) <= 1 );
-InstallMethod( DegreeOfHomogeneousMorphismOrFail, [ IsTotalDgMorphism ],
-  function ( f )
-    if Length( NonZeroDegreesOfMorphism( f ) ) = 1 then
-        return NonZeroDegreesOfMorphism( f )[1];
-    fi;
-    return fail;
-end );
-
-InstallMethod( HomogeneousComponentOfMorphism, [ IsTotalDgMorphism, IsInt ],
-    { f, n } -> MorphismConstructor( CapCategory( f ), Source( f ),
-        Pair( Intersection( [ n ], DegreeHullOfMorphism( f ) ), HomogeneousComponentsOfMorphism( f ) ), Range( f ) ) );
-
-InstallMethod( Differential, [ IsTotalDgMorphism ],
-    f -> MorphismConstructor( CapCategory( f ), Source( f ),
-        Pair( List( DegreeHullOfMorphism( f ), n -> n + 1 ),
-            ApplyShift( ApplyMap( HomogeneousComponentsOfMorphism( f ), Differential ), -1 ) ), Range( f ) ) );
-
-InstallMethod( GradingInvolution, [ IsTotalDgMorphism ],
-    f -> MorphismConstructor( CapCategory( f ), Source( f ),
-        Pair( DegreeHullOfMorphism( f ), ApplyMap( HomogeneousComponentsOfMorphism( f ),
-            a -> (-1)^DegreeOfDgComplexMorphism( a ) * a ) ), Range( f ) ) );
+InstallMethod( Differential, [ IsTotalDgMorphism ], f -> DifferentialOfMorphism( f ) );
