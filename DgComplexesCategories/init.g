@@ -18,3 +18,4 @@ ReadPackage( "DgComplexesCategories", "gap/Formality.gd" );
 ReadPackage( "DgComplexesCategories", "gap/GeneratedDgCategories.gd" );
 ReadPackage( "DgComplexesCategories", "gap/DgRealizations.gd" );
 ReadPackage( "DgComplexesCategories", "gap/DgFunctors.gd" );
+ReadPackage( "DgComplexesCategories", "gap/MinimalDgRealizations.gd" );

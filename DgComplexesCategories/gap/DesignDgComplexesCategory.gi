@@ -180,7 +180,7 @@ InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, funct
             lo := a[4][1];
             hi := a[4][2];
         fi;
-        if lo > hi then
+        if lo > hi and a[4] <> fail then
             Error( "empty component interval" );
         fi;
         Add( endpoints, [ s, t, n, lo ] );
@@ -211,6 +211,10 @@ InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, funct
         maps := List( [1..Length( arrows )], function ( i )
             local e;
             e := endpoints[i];
+            if IsEmpty( components[i] ) then
+                return DgCochainComplexMorphism( complexes[e[1]], complexes[e[2]], e[3],
+                    AsZFunction( j -> ZeroMorphism( complexes[e[1]][j], complexes[e[2]][j+e[3]] ) ) );
+            fi;
             return DgCochainComplexMorphism( complexes[e[1]], complexes[e[2]], e[3],
                 List( components[i], component ), e[4] );
         end );
@@ -233,7 +237,8 @@ InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, funct
             Add( equations, MorphismMatrix( f[j] )[1,1] );
         od;
     od;
-    data := realize( AlgebroidFromDataTables( F / equations : range_of_HomStructure := _dgcomplexes_PresentationRows ) );
+    data := realize( AlgebroidFromDataTables( F / equations :
+        keep_zero_generating_morphisms := true, range_of_HomStructure := _dgcomplexes_PresentationRows ) );
     S := GeneratedDgSubcategory( data[1], data[2] );
     SetNamesOfDgGenerators( S, Immutable( Concatenation( names, labels ) ) );
     SetDgPresentationData( S, Immutable( [ endpoints, relations ] ) );

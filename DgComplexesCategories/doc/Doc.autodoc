@@ -568,7 +568,8 @@ An object entry <C>[ "A", [ 0, 2 ], "A" ]</C> gives a local name, inclusive
 bounds and an optional display label. An arrow entry
 <C>[ "f", [ "A", "B" ], 1, [ 0, 1 ], "f" ]</C> gives a name, endpoints
 (names or one-based indices), degree, source interval and optional label.
-Use <C>fail</C> for the full nonempty overlap with the shifted target.
+Use <C>fail</C> for the full overlap with the shifted target.
+An empty automatic overlap gives the zero map of the specified degree.
 
 A term is a rational coefficient paired with a nonempty path written in
 composition order. All summands must be parallel and of the same degree.
@@ -692,9 +693,8 @@ p &\stackrel{D}{\longmapsto}& Dp\\
 For each normal word, differentiate with the signed Leibniz rule and
 apply <C>ReductionOfMorphism</C> using the same basis. Since the relations
 are homogeneous, reduction preserves total degree. Normal paths ending
-at each vertex supply the regular action bounds. Include the degrees of
-incoming generators as well, so even an arrow killed by the ideal has
-a slot in the component model. The same cochain comparison checks
+at each vertex supply the regular action bounds. An arrow killed by
+the ideal needs no component slot. The same cochain comparison checks
 faithfulness as in the acyclic case.
 
 For instance, take one loop $x$ of degree one, $Dx=x^2$ and $x^3=0$.
@@ -775,5 +775,81 @@ then $G$. For functors constructed by images, <C>DgFunctorOnHom</C>
 returns the stored cochain map and <C>DgFunctorOnCohomology</C> applies
 <C>CohomologyFunctorialAt</C>. To compute the induced map of a composite,
 compose the two induced maps with <C>PreCompose</C>.
+
+@Chapter Minimal faithful realizations
+@Section Which degrees must survive?
+For a finite path model let $P_{ij}$ be the degrees in which the
+presented Hom from vertex $i$ to vertex $j$ is nonzero. Read the
+terms of the source of <C>DgRealizationOnHom</C> after quotienting.
+This retains nonzero boundaries, including $ab$ when $D(h)=ab$.
+It also detects morphisms already lost in the current component model.
+
+For example, let $a,b$ be closed degree-one arrows with no further
+relations. The following table shows the possible components when
+all three intervals are $[0,1]$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{c|ccccc}
+1 & X^1 && Y^1 && Z^1\\
+  & &\nearrow a^0 &&\nearrow b^0&\\
+0 & X^0 && Y^0 && Z^0
+\end{array}
+\qquad\qquad
+\begin{array}{c|ccccc}
+2 &&&&&Z^2\\
+  &&&&\nearrow b^1&\\
+1 &&&Y^1&&\\
+  &&\nearrow a^0&&&\\
+0 &X^0&&&&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">In the first model a ends at Y in degree one but b starts at Y in degree zero. In the second, a and b meet in degree one.</Alt>
+On the left the composite vanishes. On the right three stalks in
+degrees zero, one and two suffice. The regular representation gives
+the larger intervals $[0,0],[0,1],[0,2]$ by taking the interval hull
+of the union of each column of $P$.
+
+@Section Why the minimum is global
+Minimize $\sum_i(u_i-l_i+1)$ over nonempty integer intervals
+$I_i=[l_i,u_i]$ with full component overlaps. This counts component
+objects, regardless of their dimensions. For a nonzero degree $d$
+map from $i$ to $j$ we must have
+$$l_i+d\leq u_j,\qquad l_j\leq u_i+d.$$
+In particular a degree $d$ endomorphism needs at least $1+|d|$ terms.
+The identity ensures every diagonal support contains zero.
+
+Join vertices with a nonzero Hom in either direction. A common shift
+in each connected component leaves the equations unchanged, so the
+first interval there can start at zero. For each new vertex $j$ of
+width $w$ with a placed neighbor $i$, every degree $d$ from $i$ to $j$
+restricts the new start to
+$$l_i+d-w+1\leq l_j\leq u_i+d.$$
+Use the negative degree for arrows in the reverse direction. Intersect
+all these finite ranges. The search visits increasing total widths up
+to the regular bound or a smaller known faithful cost. It tests each
+surviving candidate on all Hom complexes. The first success therefore
+has minimum total width. Ties need not be unique. Exhaustive search
+can be expensive and assumes the underlying quotient computations
+terminate. A cyclic presentation reuses its finite normal path model.
+
+@Section Inspecting a lost morphism
+For a nonfaithful model $S$, evaluate a faithful model $T$ on the same
+named generators in $S$. The DG functor $F$ so obtained gives a
+computable kernel in each degree.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+k &\stackrel{v}{\longrightarrow}&\ker F^n_{XY}&&\\
+&&\downarrow\iota&&\\
+&&T^n(X,Y)&\stackrel{F^n_{XY}}{\longrightarrow}&S^n(FX,FY)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">A nonzero vector in the kernel embeds into the faithful Hom space and maps to zero under evaluation.</Alt>
+<C>ObstructionToFaithfulDgRealization</C> decodes the first such vector
+as <C>w.morphism</C>. Apply <C>w.evaluation</C> to check that it
+vanishes. The operation uses an already computed minimum if available,
+otherwise the regular bounds suffice.
 
 @Chapter Examples and Tests

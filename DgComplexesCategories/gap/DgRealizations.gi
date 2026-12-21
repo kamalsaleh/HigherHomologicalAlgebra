@@ -314,8 +314,6 @@ BindGlobal( "_dgcomplexes_RealizePaths", function ( names, arrows, relations, mo
     objects := List( [1..Length( names )], function ( i )
         local degrees;
         degrees := List( Filtered( model.paths, p -> p[2] = i ), p -> p[3] );
-        # Even a killed arrow needs a component slot in the presentation.
-        Append( degrees, List( Filtered( arrows, a -> a[2][2] = i ), a -> a[3] ) );
         return [ names[i], [ Minimum( degrees ), Maximum( degrees ) ] ];
     end );
     T := DgCochainComplexCategoryFromGeneratorsAndRelations( objects,
@@ -341,8 +339,7 @@ InstallMethod( FaithfulDgRealization, [ IsGeneratedDgSubcategory ],
     return _dgcomplexes_RealizePaths( names{[1..m]}, arrows, data[2], DgPathModel( S ) );
 end );
 
-InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelationsOrFail, [ IsList, IsList, IsList ],
-  function ( names, arrows, relations )
+BindGlobal( "_dgcomplexes_WithPathModelOrFail", function ( names, arrows, relations, realize )
     local vertices, index, E, model;
     vertices := [1..Length( names )];
     index := function ( x )
@@ -367,8 +364,12 @@ InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelationsOrFail, [ IsList, 
         return fail;
     fi;
     arrows := List( arrows, a -> [ a[1], List( a[2], index ), a[3] ] );
-    return _dgcomplexes_RealizePaths( names, arrows, relations, model );
+    return realize( names, arrows, relations, model );
 end );
+
+InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelationsOrFail, [ IsList, IsList, IsList ],
+    { names, arrows, relations } -> _dgcomplexes_WithPathModelOrFail( names, arrows, relations,
+        _dgcomplexes_RealizePaths ) );
 
 InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelations, [ IsList, IsList, IsList ],
   function ( names, arrows, relations )
