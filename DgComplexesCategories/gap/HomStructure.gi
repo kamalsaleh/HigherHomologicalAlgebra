@@ -250,7 +250,7 @@ InstallGlobalFunction( ADD_FUNCTIONS_OF_HOMOMORPHISM_STRUCTURE_TO_DG_COCHAIN_COM
                         C,
                         degree_eta,
                         maps,
-                        indices[ 1 ] - degree_eta
+                        Maximum( l_B, l_C - degree_eta )
                     );
       
       end );
