@@ -596,4 +596,80 @@ Retrieve cells with <C>DgGenerator( S, "f" )</C>. Names stay local and
 input lists are preserved. The constructor returns the generated category
 $S$, with the ambient category available as <C>AmbientCategory( S )</C>.
 
+@Chapter Faithful DG realizations
+@Section From paths to a comparison of complexes
+For a finite acyclic graded quiver over the rationals, give each arrow
+$a$ a parallel formal letter $Da$ of degree $|a|+1$. Set $D(Da)=0$
+and extend by the graded Leibniz rule. Omitted differential equations
+therefore leave the corresponding letters free. Include one empty path
+at each vertex. Acyclicity bounds path length by the number of vertices
+minus one. Enumeration can still grow exponentially.
+
+Write $P$ for the resulting path category and $I$ for the DG ideal of
+the supplied homogeneous relations. Read an equation $Dh=ab$ as
+$r=ab-Dh$. For each relation $r$ the implementation takes all composable
+$p r q$ and $p (Dr) q$. Their span is closed under $D$ by Leibniz and
+$D^2=0$. Taking its cokernel in each block gives the presented Hom
+complex $A=P/I$. This computation is independent of the component bounds.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+P^n(X,Y)&\stackrel{\pi^n}{\longrightarrow}&A^n(X,Y)
+ &\stackrel{e^n}{\longrightarrow}&G^n(X,Y)\\
+\downarrow D&&\downarrow D&&\downarrow D\\
+P^{n+1}(X,Y)&\stackrel{\pi^{n+1}}{\longrightarrow}&A^{n+1}(X,Y)
+ &\stackrel{e^{n+1}}{\longrightarrow}&G^{n+1}(X,Y)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Projection from paths to the quotient and evaluation into the generated Hom commute with both differentials.</Alt>
+Evaluation sends formal letters to actual differentials and paths to
+composites. It descends along the cokernel projection by
+<C>ColiftAlongEpimorphism</C>. Its image spans the generated Hom complex
+$G$ by construction. For <C>f := DgRealizationOnHom( X, Y )</C>,
+<C>Source( f )</C> is the presented complex and <C>Range( f )</C>
+the generated one. A nonzero <C>KernelObject( f[n] )</C> detects lost
+morphisms. When evaluation is faithful, <C>InverseForMorphisms( f[n] )</C>
+recovers abstract coordinates. Checking only cohomology could miss the
+loss of an entire contractible summand.
+
+@Section Choosing supports
+Suppose $X$ lives in degree zero, $Y$ in degrees zero and one and $Z$
+in degree one. Two degree-zero arrows can then have the following
+components.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+X^0&\stackrel{a^0}{\longrightarrow}&Y^0&\longrightarrow&0\\
+\downarrow&&\downarrow d_Y&&\downarrow\\
+0&\longrightarrow&Y^1&\stackrel{b^1}{\longrightarrow}&Z^1
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The only possible components of a and b lie in different rows, so their composite vanishes.</Alt>
+With no relations the path $ab$ survives in $A$, but evaluates to zero.
+<C>FaithfulDgRealization</C> keeps an already faithful model or rebuilds
+it using full component overlaps. The new interval at $Y$ runs from
+the least to the greatest degree of a free path ending at $Y$, including
+the empty path. These bounds need not be minimal.
+
+To see why these bounds suffice, take the regular complexes
+$R_Y=\bigoplus_U A(U,Y)$ with differential $D$. For $f$ of degree $n$
+and $x$ of degree $p$, the package sign convention gives the action
+$$R(f)(x)=(-1)^{np+n(n+1)/2}xf.$$
+The cross term in the exponent for a composite gives precisely the
+sign from applying the second map in the shifted degree. Substituting
+the Leibniz rule gives $D(R(f))=R(Df)$. Evaluating at the identity of
+the source recovers $f$ up to sign. This faithful action fits the chosen
+intervals and satisfies the component equations. Hence any path combination
+killed by the universal component model also vanishes in the regular action.
+The constructor additionally verifies every comparison in CAP.
+
+Use <C>FaithfulDgRealizationFromGeneratorsAndRelations</C> to start with
+vertex names and triples <C>[ "a", [ "X", "Y" ], 0 ]</C> without specifying
+supports. Relations have the same syntax as in the previous chapter.
+These operations require acyclicity even when a cyclic quiver would
+have a finite-dimensional quotient.
+
 @Chapter Examples and Tests

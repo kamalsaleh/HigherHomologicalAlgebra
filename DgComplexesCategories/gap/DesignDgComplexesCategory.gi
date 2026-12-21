@@ -231,5 +231,6 @@ InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, funct
     data := realize( AlgebroidFromDataTables( F / equations ) );
     S := GeneratedDgSubcategory( data[1], data[2] );
     SetNamesOfDgGenerators( S, Immutable( Concatenation( names, labels ) ) );
+    SetDgPresentationData( S, Immutable( [ endpoints, relations ] ) );
     return S;
 end );
