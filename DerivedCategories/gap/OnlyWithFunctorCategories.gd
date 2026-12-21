@@ -101,3 +101,22 @@ DeclareOperation( "SecondOrderDeformationObstructionOrFail", [ IsFpAlgebroidFrom
 #! lifted linear correction added to multiplication. Return fail
 #! if that product requires higher corrections to be associative.
 DeclareOperation( "LinearDeformationAlgebroidOrFail", [ IsFpAlgebroidFromDataTables, IsCapCategoryMorphism ] );
+
+#! @Description
+#! Restrict normalized cochains along a fully faithful linear functor
+#! between split directed data-table algebroids with a common Hom range.
+DeclareAttribute( "HochschildRestrictionOrFail", IsCapFunctor );
+#! @Description
+#! For two full embeddings into the same algebroid, return the two
+#! restriction quasi-isomorphisms and induced maps from the first
+#! source to the second, indexed by degree plus one. Return fail
+#! if either restriction is not a quasi-isomorphism.
+DeclareOperation( "HochschildComparisonOrFail", [ IsCapFunctor, IsCapFunctor ] );
+#! @Description
+#! Compare A with the endomorphism algebroid of a left mutation of
+#! its ordered projective stalks. Requires a tilting module and a
+#! common directed full subcategory giving two restriction
+#! quasi-isomorphisms. The result includes mutation, target, ambient,
+#! embeddings, left, right and maps in degrees starting at zero.
+DeclareOperation( "HochschildComparisonForLeftTiltingMutationOrFail",
+    [ IsFpAlgebroidFromDataTables, IsPosInt ] );

@@ -62,7 +62,7 @@ end );
 # Restrict a bilinear cochain operation to cocycles, then check its
 # factorization through the tensor product of the two quotients.
 BindGlobal( "HH_BAR_DESCEND", function( A, p, q, n, operation )
-    local data, C, R, H, projection, cycles, value, quotient, result;
+    local data, C, R, H, projection, value, quotient, result;
     data := HH_BAR_DATA( A );
     if IsIdenticalObj( data, fail ) then
         return fail;
@@ -74,8 +74,9 @@ BindGlobal( "HH_BAR_DESCEND", function( A, p, q, n, operation )
         return ZeroMorphism( H, CohomologyAt( C, n ) );
     fi;
     projection := HH_BAR_STRING_PROJECTION( data, R );
-    cycles := TensorProductOnMorphisms( CocyclesEmbeddingAt( C, p ), CocyclesEmbeddingAt( C, q ) );
-    value := PreCompose( cycles, operation( data, R, projection, Range( cycles ) ) );
+    # Restrict before tensoring. In particular the braiding now swaps
+    # cocycles and never builds the permutation of all cochain pairs.
+    value := operation( data, R, projection, CocyclesEmbeddingAt( C, p ), CocyclesEmbeddingAt( C, q ) );
     value := HochschildCohomologyClassOrFail( A, n, value );
     if IsIdenticalObj( value, fail ) then
         return fail;
@@ -90,7 +91,7 @@ end );
 
 InstallMethod( HochschildCupProductOrFail,
     [ IsFpAlgebroidFromDataTables, IsInt, IsInt ], function( A, p, q )
-    return HH_BAR_DESCEND( A, p, q, p+q, function( data, R, projection, source )
+    return HH_BAR_DESCEND( A, p, q, p+q, function( data, R, projection, left, right )
         local V, k, n, component;
         n := p + q;
         V := SetOfObjects( A );
@@ -99,7 +100,8 @@ InstallMethod( HochschildCupProductOrFail,
         # two values in the basis order of the tensor product of rows.
         component := function( s )
             local f, X, Y, Z, rows, T;
-            f := TensorProductOnMorphisms( projection( s, 1, p+1 ), projection( s, p+1, n+1 ) );
+            f := TensorProductOnMorphisms( PreCompose( left, projection( s, 1, p+1 ) ),
+                PreCompose( right, projection( s, p+1, n+1 ) ) );
             X := V[s.v[1]];
             Y := V[s.v[p+1]];
             Z := V[Last( s.v )];
@@ -113,28 +115,27 @@ InstallMethod( HochschildCupProductOrFail,
                 HomalgMatrix( rows, Length( rows ), DimensionOfExternalHom( X, Z ), k ), T ) );
         end;
         return UniversalMorphismIntoDirectSum( R, data.terms[n+1],
-            source, List( data.paths[n+1], component ) );
+            TensorProductOnObjects( Source( left ), Source( right ) ), List( data.paths[n+1], component ) );
     end );
 end );
 
 # Insert the value of the inner cochain into slot i. Each coordinate
 # selects the corresponding basis arrow in the shortened outer string.
-BindGlobal( "HH_BAR_INSERTIONS", function( data, R, projection, p, q )
-    local C, n, source, component;
-    C := data.complex;
+BindGlobal( "HH_BAR_INSERTIONS", function( data, R, projection, p, q, left, right )
+    local n, source, component;
     n := p + q - 1;
-    source := TensorProductOnObjects( C[p], C[q] );
+    source := TensorProductOnObjects( Source( left ), Source( right ) );
     component := function( s, T )
         local total, i, inner, units, j, vertices, edges, index, outer, coordinate;
         total := ZeroMorphism( source, T );
         for i in [ 1 .. p ] do
-            inner := projection( s, i, i+q );
+            inner := PreCompose( right, projection( s, i, i+q ) );
             units := ListWithIdenticalEntries( RankOfObject( Range( inner ) ), TensorUnit( R ) );
             vertices := Concatenation( s.v{[ 1 .. i ]}, s.v{[ i+q .. n+1 ]} );
             for j in [ 1 .. Length( units ) ] do
                 edges := Concatenation( s.e{[ 1 .. i-1 ]}, [ j ], s.e{[ i+q .. n ]} );
                 index := PositionProperty( data.paths[p+1], t -> t.v = vertices and t.e = edges );
-                outer := ProjectionInFactorOfDirectSum( R, data.terms[p+1], index );
+                outer := PreCompose( left, ProjectionInFactorOfDirectSum( R, data.terms[p+1], index ) );
                 coordinate := PreCompose( inner, ProjectionInFactorOfDirectSum( R, units, j ) );
                 total := total + (-1)^((i-1)*(q-1)) * PreCompose(
                     TensorProductOnMorphisms( outer, coordinate ), RightUnitor( T ) );
@@ -148,21 +149,21 @@ end );
 
 InstallMethod( GerstenhaberBracketOrFail,
     [ IsFpAlgebroidFromDataTables, IsInt, IsInt ], function( A, p, q )
-    return HH_BAR_DESCEND( A, p, q, p+q-1, function( data, R, projection, source )
+    return HH_BAR_DESCEND( A, p, q, p+q-1, function( data, R, projection, left, right )
         local f, g, C;
         C := data.complex;
         # Degree-zero values are scalar identities at the vertices.
         # They vanish in the normalized input of any positive arity.
         if p = 0 or q = 0 then
-            return ZeroMorphism( source, C[p+q-1] );
+            return ZeroMorphism( TensorProductOnObjects( Source( left ), Source( right ) ), C[p+q-1] );
         fi;
-        f := HH_BAR_INSERTIONS( data, R, projection, p, q );
+        f := HH_BAR_INSERTIONS( data, R, projection, p, q, left, right );
         if p = q then
             g := f;
         else
-            g := HH_BAR_INSERTIONS( data, R, projection, q, p );
+            g := HH_BAR_INSERTIONS( data, R, projection, q, p, right, left );
         fi;
-        return f - (-1)^((p-1)*(q-1)) * PreCompose( Braiding( C[p], C[q] ), g );
+        return f - (-1)^((p-1)*(q-1)) * PreCompose( Braiding( Source( left ), Source( right ) ), g );
     end );
 end );
 
@@ -289,8 +290,8 @@ BindGlobal( "HH_LINEAR_DEFORMATION", function( A, point )
         family.square := ZeroMorphism( Source( f ), data.complex[3] );
     else
         family.square := PreCompose( [ LeftUnitorInverse( Source( f ) ),
-            TensorProductOnMorphisms( f, f ), HH_BAR_INSERTIONS( data, R,
-                HH_BAR_STRING_PROJECTION( data, R ), 2, 2 ) ] );
+            HH_BAR_INSERTIONS( data, R,
+                HH_BAR_STRING_PROJECTION( data, R ), 2, 2, f, f ) ] );
     fi;
     return family;
 end );
@@ -333,4 +334,158 @@ InstallMethod( LinearDeformationAlgebroidOrFail,
             family.constantTerms[pos] + family.linearTerms[pos] ) )[1];
     end;
     return AlgebroidFromDataTables( FP_LINEAR_TABLES_FOR_HOMS( A, homs, product ) );
+end );
+
+# Pull back each input along F and transport the output along the
+# inverse Hom map. A basis arrow can map to a linear combination.
+InstallMethod( HochschildRestrictionOrFail, [ IsCapFunctor ], function( F )
+    local A, B, small, big, R, k, V, W, indices, block, blocks, degree, maps, phi;
+    A := SourceOfFunctor( F );
+    B := RangeOfFunctor( F );
+    if not IsFpAlgebroidFromDataTables( A ) or not IsFpAlgebroidFromDataTables( B ) then
+        return fail;
+    fi;
+    R := RangeCategoryOfHomomorphismStructure( A );
+    if not IsIdenticalObj( R, RangeCategoryOfHomomorphismStructure( B ) ) then
+        return fail;
+    fi;
+    small := HH_BAR_DATA( A );
+    big := HH_BAR_DATA( B );
+    if IsIdenticalObj( small, fail ) or IsIdenticalObj( big, fail ) then
+        return fail;
+    fi;
+    k := CommutativeSemiringOfLinearCategory( A );
+    V := SetOfObjects( A );
+    W := List( V, x -> ApplyFunctor( F, x ) );
+    indices := List( W, ObjectIndex );
+    if Length( Set( indices ) ) <> Length( V ) then
+        return fail;
+    fi;
+    block := function( i, j )
+        local S, T, rows, f;
+        S := HomomorphismStructureOnObjects( V[i], V[j] );
+        T := HomomorphismStructureOnObjects( W[i], W[j] );
+        if not IsEqualForObjects( S, T ) then
+            return fail;
+        fi;
+        rows := List( BasisOfExternalHom( V[i], V[j] ), a ->
+            CoefficientsOfMorphism( ApplyFunctor( F, a ) ) );
+        if IsEmpty( rows ) then
+            f := ZeroMorphism( S, T );
+        else
+            f := MorphismConstructor( R, S, HomalgMatrix( rows, k ), T );
+        fi;
+        if not IsIsomorphism( f ) then
+            return fail;
+        fi;
+        return rec( rows := rows, inverse := InverseForMorphisms( f ) );
+    end;
+    blocks := List( [ 1 .. Length( V ) ], i -> List( [ 1 .. Length( V ) ], j -> block( i, j ) ) );
+    if ForAny( blocks, row -> fail in row ) then
+        return fail;
+    fi;
+    degree := function( n )
+        local component;
+        if n >= Length( small.paths ) then
+            return ZeroMorphism( big.complex[n], small.complex[n] );
+        fi;
+        component := function( s )
+            local v, output, total, j, t, c, r;
+            v := indices{s.v};
+            output := blocks[s.v[1]][Last( s.v )].inverse;
+            total := ZeroMorphism( big.complex[n], Range( output ) );
+            for j in [ 1 .. Length( big.paths[n+1] ) ] do
+                t := big.paths[n+1][j];
+                if t.v = v then
+                    c := One( k );
+                    for r in [ 1 .. n ] do
+                        c := c * blocks[s.v[r]][s.v[r+1]].rows[s.e[r]][t.e[r]];
+                    od;
+                    if not IsZero( c ) then
+                        total := total + c * PreCompose(
+                            ProjectionInFactorOfDirectSum( R, big.terms[n+1], j ), output );
+                    fi;
+                fi;
+            od;
+            return total;
+        end;
+        return UniversalMorphismIntoDirectSum( R, small.terms[n+1], big.complex[n],
+            List( small.paths[n+1], component ) );
+    end;
+    maps := List( [ 0 .. UpperBound( big.complex ) ], degree );
+    phi := CreateComplexMorphism( CapCategory( big.complex ), big.complex, maps, 0, small.complex );
+    if not IsWellDefined( phi ) then
+        return fail;
+    fi;
+    return phi;
+end );
+
+InstallMethod( HochschildComparisonOrFail, [ IsCapFunctor, IsCapFunctor ], function( F, G )
+    local f, g, degrees;
+    if not IsIdenticalObj( RangeOfFunctor( F ), RangeOfFunctor( G ) ) then
+        return fail;
+    fi;
+    f := HochschildRestrictionOrFail( F );
+    g := HochschildRestrictionOrFail( G );
+    if IsIdenticalObj( f, fail ) or IsIdenticalObj( g, fail )
+        or not IsQuasiIsomorphism( f ) or not IsQuasiIsomorphism( g ) then
+        return fail;
+    fi;
+    degrees := [ 0 .. UpperBound( Source( f ) ) ];
+    return rec( left := f, right := g, maps := List( degrees, i ->
+        PreCompose( InverseForMorphisms( CohomologyFunctorialAt( f, i ) ), CohomologyFunctorialAt( g, i ) ) ) );
+end );
+
+# Use the full subcategory on the union of the two collections. The
+# cross Homs from projectives to the tilted objects are the tilting
+# bimodule. Require its projective presentation to be injective so
+# that taking degree-zero cross Homs loses no shifted terms there.
+InstallMethod( HochschildComparisonForLeftTiltingMutationOrFail,
+    [ IsFpAlgebroidFromDataTables, IsPosInt ], function( A, index )
+    local D, H, stalk, P, mutation, objects, tables, ambient, B, realize,
+          embedding, left, right, comparison;
+    if index > Length( SetOfObjects( A ) ) or IsIdenticalObj( TENSOR_BAR_DATA( A ), fail ) then
+        return fail;
+    fi;
+    D := AdditiveClosure( A );
+    H := HomotopyCategoryByCochains( D );
+    stalk := StalkFunctor( H, 0 );
+    P := List( SetOfObjects( A ), x -> ApplyFunctor( stalk, x / D ) );
+    if not IsStrongExceptionalSequenceOfObjects( P ) then
+        return fail;
+    fi;
+    mutation := LeftTiltingMutation( P, index );
+    if not IsIdenticalObj( mutation.is_tilting, true ) or IsIdenticalObj( mutation.sequence, fail )
+        or not ForAll( P, x -> IsMonomorphism( HomomorphismStructureOnMorphisms(
+            IdentityMorphism( x ), mutation.approximation ) ) ) then
+        return fail;
+    fi;
+    objects := Concatenation( P, [ mutation.replacement ] );
+    tables := DataTablesOfLinearCategory( H, objects );
+    ambient := AlgebroidFromDataTables( tables{[ 1 .. 7 ]} :
+        range_of_HomStructure := RangeCategoryOfHomomorphismStructure( A ) );
+    B := AbstractionAlgebroid( mutation.sequence );
+    realize := IsomorphismFromAbstractionAlgebroid( mutation.sequence );
+    embedding := function( T, positions, lift )
+        local F;
+        F := CapFunctor( "Embedding into the union of the two collections", T, ambient );
+        AddObjectFunction( F, x -> SetOfObjects( ambient )[positions[ObjectIndex( x )]] );
+        AddMorphismFunction( F, { s, f, t } -> MorphismConstructor( ambient, s,
+            tables[8].inverse_on_morphisms( ObjectIndex( s ), lift( f ), ObjectIndex( t ) ), t ) );
+        return F;
+    end;
+    left := embedding( A, [ 1 .. Length( P ) ],
+        f -> ApplyFunctor( stalk, AsAdditiveClosureMorphism( f ) ) );
+    right := embedding( B, List( SetOfObjects( mutation.sequence ), x ->
+        tables[8].inverse_on_objects( UnderlyingCell( x ) ) ),
+        f -> UnderlyingCell( ApplyFunctor( realize, f ) ) );
+    comparison := HochschildComparisonOrFail( left, right );
+    if IsIdenticalObj( comparison, fail ) then
+        return fail;
+    fi;
+    comparison.mutation := mutation;
+    comparison.target := B;
+    comparison.ambient := ambient;
+    comparison.embeddings := [ left, right ];
+    return comparison;
 end );
