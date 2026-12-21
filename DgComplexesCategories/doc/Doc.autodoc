@@ -1,4 +1,123 @@
-@Chapter Complexes categories
-@Chapter Complexes
-@Chapter Complexes morphisms
-@Chapter Functors
+@Chapter Working with DG cochain complexes
+@Section From a graded map to a cochain map
+A cochain complex $X$ in an additive category $\mathcal A$ has differentials
+$d_X^i:X^i\to X^{i+1}$ with $d_X^i d_X^{i+1}=0$.
+In GAP, <C>X[i]</C> is the object and <C>X^i</C> is the differential
+leaving it. Throughout this manual $fg$ means <C>PreCompose( f, g )</C>,
+first $f$, then $g$.
+
+A homogeneous map $f:X\to Y$ of degree $n$ consists of components
+$f^i:X^i\to Y^{i+n}$. The square below shows the two paths compared
+by <C>Differential( f )</C>. The constructor accepts a family of
+components before any commutativity condition is imposed.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+X^i & \stackrel{d_X^i}{\longrightarrow} & X^{i+1}\\
+{\scriptstyle f^i}\big\downarrow && \big\downarrow{\scriptstyle f^{i+1}}\\
+Y^{i+n} & \stackrel{d_Y^{i+n}}{\longrightarrow} & Y^{i+n+1}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">From X[i] to Y[i+n+1], go across by the source differential and then down by f[i+1], or down by f[i] and then across by the target differential.</Alt>
+The package uses the sign convention
+$$D(f)^i=d_X^i f^{i+1}-(-1)^n f^i d_Y^{i+n}.$$
+Thus a closed map has commuting squares in even degree and
+anticommuting squares in odd degree. Closed degree-zero maps are
+ordinary cochain maps. A degree-zero map is null-homotopic precisely
+when it is a boundary.
+
+@Section A contracting homotopy by hand
+Let $U$ be a one-dimensional rational vector space. The disk $X$
+has $U$ in degrees $-1$ and $0$ and the identity as its only nonzero
+differential. Choose the reverse arrow $h^0=1_U$ of degree $-1$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+ & & X^{-1} && X^0 &&\\
+0 & \longrightarrow & U & \stackrel{d^{-1}=1_U}{\longrightarrow} & U & \longrightarrow & 0\\
+ & & & \stackrel{h^0=1_U}{\longleftarrow} &&&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The differential maps degree -1 to degree 0 by the identity. The homotopy maps degree 0 back to degree -1 by the identity.</Alt>
+In degree $-1$ the first path gives $d^{-1}h^0=1_U$.
+In degree $0$ the second gives $h^0d^{-1}=1_U$.
+The odd degree changes the minus sign to a plus, so $D(h)=1_X$.
+The two list constructors start at different indices because the
+differential starts at $-1$ and the homotopy starts at $0$.
+@InsertChunk DgDisk
+
+@Section Composition and arithmetic
+For $f:X\to Y$ of degree $n$ and $g:Y\to Z$ of degree $m$,
+<C>PreCompose( f, g )</C> has degree $n+m$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+X^i \stackrel{f^i}{\longrightarrow} Y^{i+n}
+\stackrel{g^{i+n}}{\longrightarrow} Z^{i+n+m}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Component i of the composite uses f[i] followed by g[i+n].</Alt>
+The differential satisfies $D^2=0$ and the graded Leibniz rule
+$$D(fg)=D(f)g+(-1)^n fD(g).$$
+<C>IdentityMorphism( X )</C> is closed of degree zero.
+Add or subtract parallel homogeneous maps of the same degree componentwise.
+Use <C>r * f</C> for a rational scalar when the base supports that action.
+<C>IsWellDefinedForMorphisms</C> checks the shifted sources and targets.
+Use <C>IsClosedDgComplexMorphism</C> separately to test the signed squares.
+Equality and congruence compare degrees and components in the base
+category. In particular, the disk identity is exact but is still a nonzero map.
+
+@Section The Hom complex
+For bounded $X,Y$ and a compatible Hom structure on the base,
+<C>HomStructure( X, Y )</C> constructs the full complex $H$ with
+$$H^n=\bigoplus_i \mathrm{Hom}_{\mathcal A}(X^i,Y^{i+n}).$$
+If the respective bounds are $[a,b]$ and $[c,d]$, then $H$ has bounds
+$[c-b,d-a]$. In degree $n$ the contributing source indices run from
+$\max(a,c-n)$ to $\min(b,d-n)$. An empty interval gives the zero object.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+H^{n-1} & \stackrel{D^{n-1}}{\longrightarrow} & H^n &
+\stackrel{D^n}{\longrightarrow} & H^{n+1}\\
+h & \longmapsto & f & \longmapsto & 0
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">A witness h in degree n-1 maps to f in degree n, and f maps to zero in degree n+1.</Alt>
+<C>HomStructure( f )</C> represents $f$ by a homogeneous map from the
+distinguished complex concentrated in degree zero. Its component at
+zero is a map into $H^n$. Use <C>HomStructure( X, Y, HomStructure( f ) )</C>
+to recover $f$. To apply the Hom differential to this component,
+use <C>PreCompose( HomStructure( f )[0], H^n )</C> with <C>n</C> the degree of $f$.
+For $p:A\to X$ and $q:Y\to B$, <C>HomStructure( p, q )</C>
+acts on a homogeneous map $f$ by $pfq$ and shifts its degree by
+$\deg(p)+\deg(q)$.
+
+@Chapter Categories and constructors
+@Section The ambient category
+@Section Presentations by generators and relations
+<C>DgCochainComplexCategoryFromGeneratorsAndRelations( objects, morphisms, relations )</C>
+builds a quiver over the rationals, imposes the complex identities and
+the specified zero relations, and returns the DG category over the
+additive closure of the resulting algebroid. The three arguments may
+also be supplied as one triple.
+
+An object entry <C>[ "A", [ 0, 2 ], "A" ]</C> gives a name, inclusive
+term bounds and a display label. A morphism entry
+<C>[ "f", [ "A", "B" ], 1, [ 0, 1 ], "f" ]</C> gives a name, endpoints,
+degree, source bounds and a display label. Use <C>fail</C> for the bounds
+to take the whole overlap with the shifted target. Labels are optional.
+Each relation is a one-element list containing a GAP expression
+whose components must vanish. For example,
+<C>[ "Differential( f )" ]</C> imposes closedness.
+
+<Emph>Use trusted expressions and fresh names.</Emph> This constructor
+evaluates the expressions as GAP code, modifies the input lists and
+binds the generated objects and maps to global variables. Existing
+bindings with the same names can be replaced. The final chapter gives
+a worked presentation with maps of degrees zero and one.
+
+@Chapter DG cochain complexes
+@Chapter Homogeneous morphisms
+@Chapter Examples and Tests

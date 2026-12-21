@@ -1,6 +1,6 @@
 #! @Chapter Examples and Tests
 
-#! @Section DgCochainComplexCategoryFromGeneratorsAndRelations
+#! @Section Imposing closedness by relations
 
 #! In this example we build a small dg cochain complex category by specifying
 #! two objects $A$ and $B$ supported on $[0,2]$, a degree-$0$ closed morphism

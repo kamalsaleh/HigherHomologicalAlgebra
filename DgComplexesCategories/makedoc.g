@@ -25,6 +25,8 @@ AutoDoc( rec(
                 \usepackage{tikz}
                 \usetikzlibrary{shapes,arrows,matrix}
                 \usepackage{tikz-cd}
+                \IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+                \renewcommand{\maintitlesize}{\fontsize{30}{35}\selectfont}
             """,
         ),
     ),
