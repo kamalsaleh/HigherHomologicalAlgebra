@@ -178,38 +178,56 @@ InstallMethodWithCache( DgHochschildBasisLabels, [ IsCapCategory, IsInt, IsInt ]
 # Evaluate d phi - (-1)^n phi d_bar on free generators. Moving a
 # left coefficient past a cochain of internal degree n-p costs a sign.
 BindGlobal( "_DG_HH_DIFFERENTIAL", function ( data, rows, cols, n, action )
-    local generators, inputs, terms;
-    generators := Filtered( data.strings, s -> ForAny( cols, t -> t[1] = s[1] and t[2] = s[2] ) );
-    inputs := List( generators, s -> _DG_BAR_DIFFERENTIAL( Concatenation(
-        [ IdentityMorphism( s[1] ) ], s[2], [ IdentityMorphism( s[3] ) ] ) ) );
+    local vertices, number, key, words, inputs, columns, i, s, t, k, pair, w, terms;
+    # A nonempty string determines its source. For empty strings the
+    # vertex is essential. Number letters locally within each Hom basis.
+    vertices := List( Filtered( data.strings, s -> IsEmpty( s[2] ) ), s -> s[1] );
+    number := a -> [ Position( vertices, Range( a ) ),
+        Position( BasisOfExternalHom( Source( a ), Range( a ) ), a ) ];
+    key := { X, word } -> [ Position( vertices, X ), List( word, number ) ];
+    words := Set( data.strings, s -> key( s[1], s[2] ) );
+    inputs := List( words, w -> [] );
+    columns := List( words, w -> [] );
+    for i in [1..Length( cols )] do
+        t := cols[i];
+        k := Position( words, key( t[1], t[2] ) );
+        columns[k][Position( BasisOfExternalHom( Source( t[3] ), Range( t[3] ) ), t[3] )] := i;
+    od;
+    for s in data.strings do
+        if not IsEmpty( columns[Position( words, key( s[1], s[2] ) )] ) then
+            for pair in _DG_BAR_DIFFERENTIAL( Concatenation(
+                [ IdentityMorphism( s[1] ) ], s[2], [ IdentityMorphism( s[3] ) ] ) ) do
+                w := pair[2];
+                k := Position( words, key( Range( w[1] ), w{[2..Length( w )-1]} ) );
+                Add( inputs[k], [ s, pair[1], w[1], Last( w ) ] );
+            od;
+        fi;
+    od;
     terms := function ( t )
-        local result, expand, i, pair, w, a, sign, output;
+        local result, expand, k, pair, a, sign, output;
         result := [];
         expand := function ( X, word, f, scalar )
-            local B, c, j;
+            local B, c, j, indices;
+            indices := columns[Position( words, key( X, word ) )];
             B := BasisOfExternalHom( Source( f ), Range( f ) );
             c := CoefficientsOfMorphism( f );
             for j in [1..Length( B )] do
                 if not IsZero( c[j] ) then
-                    Add( result, [ scalar*c[j], [ X, word, B[j] ] ] );
+                    Add( result, [ scalar*c[j], indices[j] ] );
                 fi;
             od;
         end;
         expand( t[1], t[2], DifferentialOfMorphism( t[3] ), 1 );
-        for i in [1..Length( generators )] do
-            for pair in inputs[i] do
-                w := pair[2];
-                a := w[1];
-                if Range( a ) = t[1] and w{[2..Length( w )-1]} = t[2] then
-                    sign := (-1)^(n+1+(n-Length( t[2] ))*DegreeOfHomogeneousMorphismOrFail( a ));
-                    output := PreCompose( PreCompose( action( a ), t[3] ), action( Last( w ) ) );
-                    expand( generators[i][1], generators[i][2], output, sign*pair[1] );
-                fi;
-            od;
+        k := Position( words, key( t[1], t[2] ) );
+        for pair in inputs[k] do
+            a := pair[3];
+            sign := (-1)^(n+1+(n-Length( t[2] ))*DegreeOfHomogeneousMorphismOrFail( a ));
+            output := PreCompose( PreCompose( action( a ), t[3] ), action( pair[4] ) );
+            expand( pair[1][1], pair[1][2], output, sign*pair[2] );
         od;
         return result;
     end;
-    return _DG_BAR_MATRIX( rows, cols, terms );
+    return _DG_BAR_MATRIX( rows, [1..Length( cols )], terms );
 end );
 
 BindGlobal( "_DG_HH_COMPLEX", function ( data, labels, action )

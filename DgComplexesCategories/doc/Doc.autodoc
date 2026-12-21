@@ -1654,3 +1654,52 @@ The ordinary target is the range of <C>DgH0ProjectionFunctorOrFail</C>
 on the tilted block. Generation by the tilting collection remains a
 hypothesis. As for the other bar operations, use finite homogeneous
 rational bases containing the identities.
+
+@Chapter Derived Morita comparison
+@Section Eight objects for the Kronecker square
+Write $L=(P,Q)$ for the projectives and $R=(T,S)$ for the shifted
+simples in the four-object triangular category $C$. Keep the full
+subcategory $D$ of the DG tensor product on the following vertices.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc@{\qquad}ccc}
+ PP&\longrightarrow&PQ&TT&\longrightarrow&TS\\
+ \downarrow&&\downarrow&\downarrow&&\downarrow\scriptstyle{-}\\
+ QP&\longrightarrow&QQ&ST&\longrightarrow&SS
+\end{array}
+\qquad
+D=\begin{pmatrix}
+ L\otimes L & M\otimes M\\
+ 0 & R\otimes R
+\end{pmatrix}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Order the vertices PP, PQ, QP, QQ, TT, TS, ST, SS. The upper right block is the tensor square of the mixed bimodule.</Alt>
+Each arrow in the diagram stands for two parallel arrows. Negate
+both arrows from $TS$ to $SS$ to identify the right block with
+the anticommuting presentation. The mixed complex
+$M(X,Y)=C(X,Y)$ for $X$ in $L$ and $Y$ in $R$ retains its
+differential. In particular its tensor square uses
+$d(f\otimes g)=df\otimes g+(-1)^{|f|}f\otimes dg$.
+There are no vertices from the two mixed Cartesian products.
+
+Let $A$ and $B$ denote the commuting and anticommuting presentations.
+The example compares two maps in the same CAP coordinates.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ &HH^n(D)&\\
+ {\scriptstyle i^*}\swarrow&&\searrow{\scriptstyle j^*}\\
+ HH^n(A)&\xrightarrow{\quad\Phi_n\quad}&HH^n(B)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Restrict from D to A and B. Compare the inverse of the first restriction followed by the second with the factorwise map.</Alt>
+The lower arrow takes the unit to the unit, acts on the two slices
+in degree one and uses mixed cup products in degree two.
+The upper route computes both restrictions independently on the full
+normalized bar complex through length five. The example checks the
+two restrictions are invertible via <C>DgMoritaComparisonAtOrFail</C>
+and compares the resulting maps on spaces of dimensions $1,6,9$.
+Since the endpoint bars end at length two and the endpoints are
+ordinary, these degrees exhaust their Hochschild cohomology.

@@ -44,3 +44,17 @@ DeclareAttribute( "DgTiltingRealization", IsDgTiltingBlockCategory );
 #! through normalized bar length p.
 #! @Arguments C, p, n
 DeclareOperation( "DgTiltingComparisonAtOrFail", [ IsDgTiltingBlockCategory, IsInt, IsInt ] );
+
+#! @Chapter Derived Morita comparison
+#! @Section Tensor squares of triangular categories
+#! @Description
+#! Take the full rational DG block on the two Cartesian squares of
+#! disjoint vertex lists in one triangular category. The second index
+#! varies fastest. Supply the two presented diagonal squares and
+#! the images of their arrows in the ambient tensor product in
+#! presentation order. Return the two checked full embeddings, or
+#! fail for incompatible bases or relations. Each vertex identity
+#! must belong to the ambient homogeneous basis.
+#! @Arguments left, right, P, Q, arrowsP, arrowsQ
+DeclareOperation( "DgTriangularSquareEmbeddingsOrFail",
+    [ IsList, IsList, IsPresentedDgCategory, IsPresentedDgCategory, IsList, IsList ] );

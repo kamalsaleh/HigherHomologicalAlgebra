@@ -230,3 +230,68 @@ InstallMethod( DgTiltingComparisonAtOrFail, [ IsDgTiltingBlockCategory, IsInt, I
     pair := DgTiltingEmbeddings( C );
     return DgMoritaComparisonAtOrFail( pair[1], pair[2], p, n );
 end );
+
+InstallMethod( DgTriangularSquareEmbeddingsOrFail,
+    [ IsList, IsList, IsPresentedDgCategory, IsPresentedDgCategory, IsList, IsList ],
+  function ( left, right, P, Q, arrowsP, arrowsQ )
+    local square, L, R, objects, diagonal, A, B, bases, C, vertices, F, G, i, j, block;
+    if IsEmpty( left ) or IsEmpty( right ) or not IsDuplicateFreeList( Concatenation( left, right ) )
+        or not ForAll( Concatenation( left, right ), X -> IsIdenticalObj( CapCategory( X ), CapCategory( left[1] ) ) )
+        or ForAny( Cartesian( right, left ), t -> not IsEmpty( BasisOfExternalHom( t[1], t[2] ) ) ) then
+        return fail;
+    fi;
+    square := V -> List( Cartesian( V, V ), t -> DgTensorProduct( t[1], t[2] ) );
+    L := square( left );
+    R := square( right );
+    objects := Concatenation( L, R );
+    # Choose the normal path coordinates on each diagonal. This absorbs
+    # permutations and signs before computing any Hochschild restriction.
+    diagonal := function ( D, V, arrows )
+        local data, vertices, derivatives, basis, i, a;
+        data := DgPresentationData( D )[2];
+        vertices := SetOfObjects( D );
+        if Length( V ) <> Length( vertices ) or Length( data ) <> Length( arrows ) then
+            return fail;
+        fi;
+        for i in [1..Length( data )] do
+            a := arrows[i];
+            if not IsIdenticalObj( CapCategory( a ), CapCategory( V[1] ) ) or
+                [ Source( a ), Range( a ) ] <> V{data[i][2]} then
+                return fail;
+            fi;
+        od;
+        derivatives := List( arrows, DifferentialOfMorphism );
+        basis := { i, j } -> List( _DG_PATH_BLOCK( D, vertices[i], vertices[j] ),
+            p -> _DG_EVALUATE_PATH( V[i], arrows, derivatives, p[4] ) );
+        return List( [1..Length( V )], i -> List( [1..Length( V )], j -> basis( i, j ) ) );
+    end;
+    A := diagonal( P, L, arrowsP );
+    B := diagonal( Q, R, arrowsQ );
+    if A = fail or B = fail then
+        return fail;
+    fi;
+    bases := Concatenation(
+        List( [1..Length( L )], i -> Concatenation( A[i], List( R, Y -> BasisOfExternalHom( L[i], Y ) ) ) ),
+        List( [1..Length( R )], i -> Concatenation( List( L, X -> [] ), B[i] ) ) );
+    for i in [1..Length( objects )] do
+        if IsEmpty( bases[i][i] ) or bases[i][i][1] <> IdentityMorphism( objects[i] ) then
+            return fail;
+        fi;
+        for j in [1..Length( objects )] do
+            block := bases[i][j];
+            if Length( block ) <> Length( BasisOfExternalHom( objects[i], objects[j] ) ) or
+               ( not IsEmpty( block ) and ( RankMat( List( block, CoefficientsOfMorphism ) ) <> Length( block )
+                 or ForAny( block, a -> DegreeOfHomogeneousMorphismOrFail( a ) = fail ) ) ) then
+                return fail;
+            fi;
+        od;
+    od;
+    C := _DG_TILTING_BLOCK( "Triangular DG tensor square", objects, bases );
+    vertices := SetOfObjectsOfCategory( C );
+    F := DgFullEmbeddingByBasisOrFail( P, C, vertices{[1..Length( L )]} );
+    G := DgFullEmbeddingByBasisOrFail( Q, C, vertices{[Length( L )+1..Length( objects )]} );
+    if F = fail or G = fail then
+        return fail;
+    fi;
+    return [ F, G ];
+end );
