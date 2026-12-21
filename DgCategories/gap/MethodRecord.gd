@@ -67,3 +67,38 @@ DeclareAttribute( "DifferentialOfMorphism", IsCapCategoryMorphism );
 #! Test whether the differential vanishes in every degree.
 #! @Arguments f
 DeclareProperty( "IsClosedDgMorphism", IsCapCategoryMorphism );
+
+#! @Section Constructive DG Hom structures
+
+#! @Description
+#! The CAP Hom objects are full cochain complexes in a graded range.
+#! Degree n arrows correspond to maps from the ground unit to term n.
+#! @Arguments C
+DeclareProperty( "IsEquippedWithDgHomomorphismStructure", IsCapCategory );
+AddCategoricalProperty( [ "IsEquippedWithDgHomomorphismStructure", fail ] );
+InstallTrueMethod( IsDgCategory, IsEquippedWithDgHomomorphismStructure );
+InstallTrueMethod( IsEquippedWithHomomorphismStructure, IsEquippedWithDgHomomorphismStructure );
+CAP_INTERNAL_CONSTRUCTIVE_CATEGORIES_RECORD.IsEquippedWithDgHomomorphismStructure :=
+    DuplicateFreeList( Concatenation( ListOfDefiningOperations( "IsDgCategory" ),
+        ListOfDefiningOperations( "IsEquippedWithHomomorphismStructure" ) ) );
+
+#! @Description
+#! The category containing terms of the Hom complexes, where lifts are computed.
+#! @Arguments C
+DeclareAttribute( "GroundCategoryOfDgHomomorphismStructure", IsCapCategory );
+
+#! @Description
+#! Test whether every nonzero component of f lifts through the preceding differential.
+#! @Arguments f
+DeclareProperty( "IsExactDgMorphism", IsCapCategoryMorphism );
+
+#! @Description
+#! Return a primitive h with D(h) equal to f, or fail if no primitive exists.
+#! @Arguments f
+DeclareAttribute( "WitnessForExactnessOfDgMorphismOrFail", IsCapCategoryMorphism );
+
+#! @Description
+#! A sorted finite set containing the degrees of the entire Hom complex.
+#! This optional operation requires a uniform bound for the pair of objects.
+#! @Arguments X, Y
+DeclareOperation( "DegreeHullOfDgHom", [ IsCapCategoryObject, IsCapCategoryObject ] );

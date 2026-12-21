@@ -55,3 +55,66 @@ identities separately. The cubic example checks these laws on a finite
 set of test inputs. Vanishing products can hide a sign error. The disk
 example in DgComplexesCategories gives a complementary test in degree
 minus one with two nonzero Leibniz terms that cancel.
+
+@Section From a Hom structure to lifts
+Let $H$ be the full Hom complex returned by <C>HomStructure( X, Y )</C>.
+The distinguished object is concentrated in degree zero with term $U$.
+The image of a total arrow $f$ under <C>HomStructure( f )</C>
+has coordinates $v_n:U\to H^n$. They must recover the degree projections
+of $f$ under the inverse interpretation. Postcomposition with $d^n$
+must correspond to the differential of the degree n projection.
+
+To implement this interface, install the ordinary CAP Hom operations,
+set <C>GroundCategoryOfDgHomomorphismStructure</C> to the category
+of terms, and provide <C>DgHomDifferentialAt</C>, <C>DgHomCoordinateAt</C>
+and <C>DgHomCoordinateMorphism</C> on the range objects and arrows.
+Set <C>IsEquippedWithDgHomomorphismStructure</C> before finalization.
+When using scalar coordinates, the interpretations must be linear
+over the same ring. The Hom action on total maps extends the ordinary
+two-sided composition action by bilinearity.
+
+A primitive is obtained by solving the following triangle for each
+nonzero coordinate and decoding the lifts in degrees $n-1$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ & U &\\
+{\scriptstyle h_{n-1}}\swarrow && \searrow{\scriptstyle v_n}\\
+H^{n-1}&\stackrel{d^{n-1}}{\longrightarrow}&H^n
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The map from U to term n must factor through the differential from term n minus one.</Alt>
+<C>IsExactDgMorphism</C> needs decidable liftability.
+<C>WitnessForExactnessOfDgMorphismOrFail</C> also requires lifts.
+The witness for the zero arrow is zero. Use <C>CanCompute</C> to
+distinguish an unavailable operation from a failed lift.
+
+@Section Classes and representatives
+In an abelian ground category set $Z^n=\ker d^n$ and
+$B^n=\mathrm{im}\,d^{n-1}$. The projection onto cohomology is
+the cokernel of the induced inclusion of boundaries into cycles.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+B^n&\hookrightarrow&Z^n&\stackrel{q}{\longrightarrow}&H^n(H)\\
+\big\downarrow&&\big\downarrow&&\\
+H^n&\stackrel{\mathrm{id}}{\longrightarrow}&H^n&\stackrel{d^n}{\longrightarrow}&H^{n+1}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Boundaries include into cycles, cycles include into term n, and the quotient of cycles by boundaries is cohomology.</Alt>
+A cycle coordinate factors through the kernel. Compose this factor
+with $q$ to get its class. To choose a representative, lift the
+generalized element through $q$ and include it back into the Hom term.
+A nonprojective unit can obstruct a lift. A zero class alone therefore
+does not certify a primitive. Exactness tests the differential directly.
+
+@Section External bases and coordinates
+A finite support for each individual arrow does not give a basis of
+the whole Hom group. When <C>DegreeHullOfDgHom( X, Y )</C> supplies
+a finite bound for the pair and the external Homs are finite free,
+<C>BasisOfExternalHom</C> decodes bases of the ground maps from $U$
+to each term in ascending degree order. <C>CoefficientsOfMorphism</C>
+concatenates coordinates in exactly this order, including zero blocks.
+The basis spans all maps, including noncycles.
