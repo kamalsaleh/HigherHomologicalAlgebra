@@ -193,12 +193,16 @@ InstallMethod( AdditiveInverse,
 InstallMethod( \+,
             [ IsDgCochainComplexMorphism, IsDgCochainComplexMorphism ],
 
-    { phi, psi } -> DgCochainComplexMorphism(
-                            CapCategory( phi ),
-                            Source( phi ),
-                            Range( phi ),
-                            [ DegreeOfDgComplexMorphism( phi ), AsZFunction( i -> phi[i] + psi[i] ) ]
-                        )
+    function ( phi, psi )
+        if not IsIdenticalObj( CapCategory( phi ), CapCategory( psi ) )
+           or DegreeOfDgComplexMorphism( phi ) <> DegreeOfDgComplexMorphism( psi )
+           or Source( phi ) <> Source( psi ) or Range( phi ) <> Range( psi ) then
+            Error( "expected parallel maps of equal degree, use TotalDgMorphism for mixed sums" );
+        fi;
+        return DgCochainComplexMorphism( CapCategory( phi ), Source( phi ), Range( phi ),
+            Pair( DegreeOfDgComplexMorphism( phi ), ApplyMap( [ Morphisms( phi ), Morphisms( psi ) ],
+                { a, b } -> a + b ) ) );
+    end
 );
 
 ##

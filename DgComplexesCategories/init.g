@@ -20,3 +20,4 @@ ReadPackage( "DgComplexesCategories", "gap/DgRealizations.gd" );
 ReadPackage( "DgComplexesCategories", "gap/DgFunctors.gd" );
 ReadPackage( "DgComplexesCategories", "gap/MinimalDgRealizations.gd" );
 ReadPackage( "DgComplexesCategories", "gap/DgNaturalTransformations.gd" );
+ReadPackage( "DgComplexesCategories", "gap/Total.gd" );

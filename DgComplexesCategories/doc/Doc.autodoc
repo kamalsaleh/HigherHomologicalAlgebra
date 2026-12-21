@@ -919,3 +919,47 @@ represents a nonzero class of degree two in the complex of natural
 endomorphisms even though its component is exact.
 
 @Chapter Examples and Tests
+
+@Chapter Finitely supported graded morphisms
+@Section From diagonals to convolution
+A total arrow $f:X\to Y$ is a finite sum of homogeneous maps.
+The outer Z-function indexes diagonals by degree $n$.
+The inner Z-function indexes entries by complex position $i$.
+The two paths in this diagram have the same endpoints.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+&& Y^i &&\\
+&\nearrow^{f_0^i}&&\searrow^{g_1^i}&\\
+X^i &&&& Z^{i+1}\\
+&\searrow_{f_1^i}&&\nearrow_{g_0^{i+1}}&\\
+&&Y^{i+1}&&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">From X[i] to Z[i+1], go through Y[i] with degrees (0,1) or through Y[i+1] with degrees (1,0).</Alt>
+Add the paths in each degree. With the convention that $fg$ means
+<C>PreCompose( f, g )</C>, this gives
+$$(fg)_n^i=\sum_{p+q=n} f_p^i g_q^{i+p}.$$
+<C>DegreeHullOfMorphism</C> gives a finite set of candidate degrees.
+Addition uses union and composition uses sums of pairs of degrees.
+<C>NonZeroDegreesOfMorphism</C> tests the candidates for cancellation.
+The zero morphism has empty support and is homogeneous in every degree.
+Use <C>TotalDgMorphism</C> to combine maps of different degrees.
+Addition of the underlying homogeneous coefficients requires equal degrees.
+
+@Section Differential and signs
+The differential sends the degree n projection to the degree n+1 projection
+of the differential. Write $\pi_n$ for <C>HomogeneousComponentOfMorphism</C>.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+f & \stackrel{D}{\longrightarrow} & Df\\
+{\scriptstyle \pi_n}\big\downarrow && \big\downarrow{\scriptstyle \pi_{n+1}}\\
+f_n & \stackrel{D}{\longrightarrow} & D(f_n)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Projecting to degree n before D gives the same result as projecting to degree n+1 after D.</Alt>
+For mixed maps the grading involution $\sigma$ implements the Leibniz sign
+separately on each component, so $D(fg)=D(f)g+\sigma(f)D(g)$.
