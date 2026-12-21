@@ -458,4 +458,98 @@ maps $T\to T[n]$ in that category for $n\ne 0$.
 @Section Full DG subcategories
 @Section The one-object case
 
+@Chapter Constructive formality
+@Section Why keep the negative degrees?
+Let $T$ be a bounded complex and $E=\mathrm{End}_{dg}(T)$. Suppose
+$H^n(E)=0$ for every $n\ne 0$. This holds for a tilting complex by
+the comparison with shifted homotopy classes. Generation is a separate
+condition and is not needed here.
+
+The projection from cycles to cohomology need not admit a multiplicative
+section. Instead of choosing representatives, use the canonical span
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+ E \stackrel{\iota}{\longleftarrow}
+ B=\tau_{\leq 0}E
+ \stackrel{\pi}{\longrightarrow} H^0(E)[0].
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The nonpositive truncation B includes into E and projects onto the stalk of degree-zero cohomology.</Alt>
+For <C>alg := DgEndomorphismAlgebra( T )</C>, call
+<C>zig := DgFormalityZigzagOrFail( alg )</C>.
+On success <C>zig[1]</C> and <C>zig[2]</C> are cochain morphisms
+with the same source. The operations below supply the units and
+multiplications. Use <C>IsQuasiIsomorphism</C> on either arrow
+to compute an independent check.
+
+@Section The good truncation
+Write $Z^0=\ker D^0$. Replace the degree-zero term by $Z^0$,
+retain every negative term and set the positive terms to zero.
+The incoming differential factors uniquely through the kernel
+because $D^{-1}D^0=0$ in left-to-right composition order.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{rccccccc}
+ E: & \cdots &\longrightarrow& E^{-1}&\stackrel{D^{-1}}{\longrightarrow}&E^0&
+ \stackrel{D^0}{\longrightarrow}&E^1\\
+ \iota: &&&\big\uparrow{\scriptstyle 1}&&\big\uparrow{\scriptstyle j}&&\big\uparrow\\
+ B: &\cdots &\longrightarrow& E^{-1}&\stackrel{\bar D^{-1}}{\longrightarrow}& Z^0&\longrightarrow&0\\
+ \pi: &&&\big\downarrow&&\big\downarrow{\scriptstyle q}&&\big\downarrow\\
+ H^0(E)[0]:&\cdots &\longrightarrow&0&\longrightarrow&H^0(E)&\longrightarrow&0
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">In degree zero the inclusion is the kernel embedding j and the projection is the quotient q. Below zero the inclusion is the identity and the projection is zero.</Alt>
+Here $j$ is the cycle embedding and $q$ is the cokernel projection of
+the boundaries inside the cycles. In particular $B$ has exactly the
+same boundaries at zero as $E$. Dropping the negative terms would
+lose those boundaries. The inclusion induces isomorphisms in all
+nonpositive degrees and the projection does so in degree zero.
+Concentration therefore makes both arrows quasi-isomorphisms.
+
+@Section Restricting and descending multiplication
+The Leibniz rule makes cycles a subalgebra and boundaries a two-sided
+ideal in the cycles. The product of two nonpositive degrees is negative
+unless both are zero. In that case restrict multiplication along $j$
+and descend it along $q$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ E^0\otimes E^0 &\stackrel{\mu_{0,0}}{\longrightarrow}& E^0\\
+ {\scriptstyle j\otimes j}\big\uparrow && \big\uparrow{\scriptstyle j}\\
+ Z^0\otimes Z^0 &\stackrel{\mu_B}{\longrightarrow}& Z^0\\
+ {\scriptstyle q\otimes q}\big\downarrow && \big\downarrow{\scriptstyle q}\\
+ H^0(E)\otimes H^0(E)&\stackrel{\mu_H}{\longrightarrow}&H^0(E)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The product on cycles commutes with the inclusion into E and with the quotient onto cohomology.</Alt>
+The unit is the identity of $T$, first lifted to the cycles and then
+projected to its class. The tensor operations require the hypotheses
+of the previous chapter and a tensor product preserving the quotient
+in each variable, as for finite-dimensional vector spaces.
+The algorithm checks that the tensor square of $q$ is epic and uses
+<C>ColiftAlongEpimorphism</C>. It needs no choice of a section.
+
+@Section A nonminimal tilting complex
+Start with the shifted simples of type $A_2$ and add the disk
+$A\stackrel{1}{\longrightarrow}A$ in degrees $-1,0$.
+This leaves the tilting object unchanged up to homotopy.
+The new complex has terms $A^3$ and $B\oplus A$. Its DG endomorphism
+complex has dimensions $3,12,6$ in degrees $-1,0,1$.
+There are six independent degree-zero cycles and three independent
+boundaries. Consequently $q$ has a nonzero kernel and the resulting
+algebra has dimension three. The example compares its multiplication
+with products of lifted classes and with composition in the homotopy
+category.
+
+For contrast, the direct sum of two adjacent stalks has a graded
+endomorphism algebra with zero differential. It is already formal,
+yet its cohomology in degrees $-1$ and $1$ prevents a quasi-isomorphism
+to degree zero alone. In this example <C>fail</C> records exactly
+that obstruction.
+
+@Section The two canonical maps
+@Section Algebra structures on the two new complexes
+
 @Chapter Examples and Tests

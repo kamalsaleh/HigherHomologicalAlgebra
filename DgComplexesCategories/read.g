@@ -15,3 +15,4 @@ ReadPackage( "DgComplexesCategories", "gap/DesignDgComplexesCategory.gi" );
 #fi;
 ReadPackage( "DgComplexesCategories", "gap/Comparisons.gi" );
 ReadPackage( "DgComplexesCategories", "gap/FiniteDgCategories.gi" );
+ReadPackage( "DgComplexesCategories", "gap/Formality.gi" );
