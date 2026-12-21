@@ -852,4 +852,70 @@ as <C>w.morphism</C>. Apply <C>w.evaluation</C> to check that it
 vanishes. The operation uses an already computed minimum if available,
 otherwise the regular bounds suffice.
 
+@Chapter DG functor categories
+@Section Graded naturality
+Let $F,G$ be strict DG functors by images from a presented category
+$S$ to a generated category $T$. Use <C>DgFunctorObject</C> to regard
+each functor as an object of <C>DgFunctorCategory( S, T )</C>.
+A degree $n$ transformation $\eta$ consists of homogeneous components
+$\eta_X$ of degree $n$. For each degree $p$ arrow $a$ the two routes
+in the following square agree up to the sign $(-1)^{np}$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+F(X)&\stackrel{F(a)}{\longrightarrow}&F(Y)\\
+\downarrow\eta_X&&\downarrow\eta_Y\\
+G(X)&\stackrel{G(a)}{\longrightarrow}&G(Y)
+\end{array}
+\qquad F(a)\eta_Y=(-1)^{np}\eta_X G(a).
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">F(a) followed by the component at Y equals the component at X followed by G(a), multiplied by the Koszul sign.</Alt>
+Components are listed in the order of <C>SetOfObjects( S )</C>.
+Access component number $i$ by <C>eta[i]</C>. This index selects a
+vertex. The common degree is <C>DegreeOfDgComplexMorphism( eta )</C>.
+
+Check the square on every generating arrow and on its differential.
+Composition and linearity then imply it for all homogeneous maps.
+Differentiating the equation cancels the terms involving $Da$ by
+naturality for $Da$. The remaining equation gives naturality of
+$D\eta$ in degree $n+1$. The example with $ab=0$ shows how testing
+only the original arrows can admit an invalid family.
+
+@Section The complex of transformations
+Put $B^n=\bigoplus_X T^n(FX,GX)$. Stack the differences of the two
+signed routes into one linear map $L_n$ out of $B^n$. Its kernel
+is the space $N^n$ of degree $n$ transformations.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+N^n&\stackrel{j_n}{\longrightarrow}&B^n&
+  \stackrel{L_n}{\longrightarrow}&\displaystyle\bigoplus_{a:X\to Y}T^{n+|a|}(FX,GY)\\
+\downarrow D_N&&\downarrow D_B&&\\
+N^{n+1}&\stackrel{j_{n+1}}{\longrightarrow}&B^{n+1}&&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The kernel embeds into the component sum. Its differential is the lift of the component differential through the next kernel embedding.</Alt>
+<C>HomStructure( F, G )</C> gives this DG complex.
+<C>EmbeddingOfDgNaturalTransformations</C> gives the cochain embedding
+$j$. The identity, differential and vertical composition
+<C>PreCompose( eta, theta )</C> act componentwise. Closed degree-zero
+transformations can be converted to ordinary CAP natural transformations
+with <C>AsCapNaturalTransformation</C>.
+
+@Section Natural homotopies
+A natural homotopy between closed degree-zero transformations is a
+degree minus one transformation whose differential is their difference.
+Apply <C>IsExactDgComplexMorphism</C> to the difference and, on success,
+<C>WitnessForExactnessOfDgComplexMorphism</C>. Both operations use
+the kernel complex. They also work in arbitrary degrees.
+
+For the identity functor on the one-object DG category with
+$|x|=1$, $Dx=x^2$ and $x^3=0$, the family $x^2$ is closed and natural.
+The sole possible primitive is $x$. Its naturality square at $x$
+would require $x^2=-x^2$, which fails over the rationals. Thus $x^2$
+represents a nonzero class of degree two in the complex of natural
+endomorphisms even though its component is exact.
+
 @Chapter Examples and Tests

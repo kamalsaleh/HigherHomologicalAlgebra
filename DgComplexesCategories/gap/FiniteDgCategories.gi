@@ -31,9 +31,7 @@ InstallMethod( Differential, [ IsMorphismInAFullSubcategory ],
     return AsSubcategoryCell( CapCategory( f ), Differential( UnderlyingCell( f ) ) );
 end );
 
-InstallMethodWithCache( BasisOfHomogeneousDgMorphisms,
-  [ IsDgCochainComplex, IsDgCochainComplex, IsInt ],
-  function ( X, Y, n )
+BindGlobal( "_dgcomplexes_HomogeneousBasis", function ( X, Y, n )
     local H, unit;
 
     H := HomStructure( X, Y );
@@ -41,6 +39,9 @@ InstallMethodWithCache( BasisOfHomogeneousDgMorphisms,
     return List( BasisOfExternalHom( unit[0], H[n] ),
         v -> HomStructure( X, Y, DgCochainComplexMorphism( unit, H, n, [ v ], 0 ) ) );
 end );
+
+InstallMethodWithCache( BasisOfHomogeneousDgMorphisms,
+  [ IsDgCochainComplex, IsDgCochainComplex, IsInt ], _dgcomplexes_HomogeneousBasis );
 
 InstallMethod( BasisOfHomogeneousDgMorphisms,
   [ IsObjectInAFullSubcategory, IsObjectInAFullSubcategory, IsInt ],

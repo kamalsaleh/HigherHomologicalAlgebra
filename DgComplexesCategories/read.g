@@ -20,3 +20,4 @@ ReadPackage( "DgComplexesCategories", "gap/DesignDgComplexesCategory.gi" );
 ReadPackage( "DgComplexesCategories", "gap/DgRealizations.gi" );
 ReadPackage( "DgComplexesCategories", "gap/DgFunctors.gi" );
 ReadPackage( "DgComplexesCategories", "gap/MinimalDgRealizations.gi" );
+ReadPackage( "DgComplexesCategories", "gap/DgNaturalTransformations.gi" );

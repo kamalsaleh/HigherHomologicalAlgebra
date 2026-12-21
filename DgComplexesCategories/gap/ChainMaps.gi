@@ -115,10 +115,10 @@ InstallMethod( WitnessForExactnessOfDgComplexMorphism,
             [ IsDgComplexMorphism ],
             
   function( phi )
-    local cat, range_cat, degree_eta, B, C, h_BC, l, m, eta, zeta;
+    local range_cat, degree_eta, B, C, h_BC, l, m, eta, zeta;
     
-    cat := UnderlyingCategory( CapCategory( phi ) );
-    range_cat := RangeCategoryOfHomomorphismStructure( cat );
+    # The lift takes place in the ground category of the Hom complex.
+    range_cat := UnderlyingCategory( RangeCategoryOfHomomorphismStructure( CapCategory( phi ) ) );
     
     if not ( HasIsAbelianCategoryWithEnoughProjectives( range_cat ) and IsAbelianCategoryWithEnoughProjectives( range_cat ) ) then
         TryNextMethod( );
