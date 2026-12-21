@@ -310,4 +310,116 @@ to agree.
 @Section Shifted representatives
 @Section The comparison on Hom objects
 
+@Chapter Finite DG categories and endomorphism algebras
+@Section What data does a finite DG category retain?
+Take a finite list of bounded complexes. For each ordered pair $X,Y$
+retain the whole Hom complex $H_{XY}=\mathrm{Hom}_{dg}(X,Y)$ from
+Section <Ref Sect="Chapter_Working_with_DG_cochain_complexes_Section_The_Hom_complex"/>.
+Its degree-$p$ term $H_{XY}^p$ consists of homogeneous maps
+$X\to Y$ of degree $p$, not just the closed ones.
+A morphism in the resulting CAP full
+subcategory is homogeneous. Apply <C>Differential</C> or
+<C>DegreeOfDgComplexMorphism</C> directly to it, and
+<C>UnderlyingCell</C> to use the other ambient DG operations.
+The word finite refers to the object list. Even a single Hom space
+over the rationals may contain infinitely many elements.
+
+@Section Composition in bidegree (p,q)
+The pair $(p,q)$ records the degrees of the two inputs, in order.
+Take $f:X\to Y$ of degree $p$ and $g:Y\to Z$ of degree $q$.
+As in Section <Ref Sect="Chapter_Working_with_DG_cochain_complexes_Section_Composition_and_arithmetic"/>,
+$fg$ means <C>PreCompose( f, g )</C>: first $f$, then $g$.
+Start at $X^i$ and follow the arrows.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+X^i & \stackrel{f^i}{\longrightarrow} & Y^{i+p}\\
+ & {\scriptstyle (fg)^i}\searrow & \big\downarrow{\scriptstyle g^{i+p}}\\
+ & & Z^{i+p+q}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">From X[i] follow f[i] to Y[i+p], then g[i+p] to Z[i+p+q]. The diagonal is (fg)[i].</Alt>
+The first arrow ends in degree $i+p$, so the second component is
+<C>g[i+p]</C>, not in general <C>g[i]</C>. Thus
+$(fg)^i=f^i g^{i+p}$ and the output has degree $p+q$.
+
+Now keep $X,Y,Z,p,q$ fixed and let $f$ and $g$ vary. Composition
+is bilinear, so a single linear map, denoted by $\mu_{p,q}$,
+gives all these composites. In GAP this map is
+<C>DgCompositionMorphism( X, Y, Z, p, q )</C>.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+H_{XY}^p\otimes H_{YZ}^q & \stackrel{\mu_{p,q}}{\longrightarrow} & H_{XZ}^{p+q}\\
+f\otimes g & \longmapsto & fg
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The map mu[p,q] from H_XY^p tensor H_YZ^q to H_XZ^(p+q) sends f tensor g to fg.</Alt>
+For example, $\mu_{-1,1}$ takes a map that goes down one degree
+and a map that goes up one degree. Their composite has degree zero:
+its component at $i$ is $f^i g^{i-1}$. On the disk in the next
+section, take $f=h$ and $g=d$. Starting in degree one, $h^1$ takes
+us to $T^0$ and $d$ takes us back, so $h^1d=1_{T^1}$.
+Starting in degree zero we get zero because
+$T^{-1}=0$. Thus $\mu_{-1,1}(h\otimes d)$ is the projection onto $T^1$.
+
+How does $\mu_{p,q}$ interact with the differentials?
+Write $D_{XY}^p:H_{XY}^p\to H_{XY}^{p+1}$ for the differential
+of the Hom complex, and similarly for $Y,Z$ and $X,Z$.
+Across the top and down the right we compose first, then differentiate.
+Down the left we differentiate one factor at a time. The bottom
+arrow composes each pair in its new bidegree and adds the results.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ H_{XY}^p\otimes H_{YZ}^q &\xrightarrow{\mu_{p,q}}& H_{XZ}^{p+q}\\[4pt]
+ \big\downarrow{\scriptstyle (D_{XY}^p\otimes 1,\;(-1)^p 1\otimes D_{YZ}^q)} &&
+ \big\downarrow{\scriptstyle D_{XZ}^{p+q}}\\[4pt]
+ (H_{XY}^{p+1}\otimes H_{YZ}^q)\oplus (H_{XY}^p\otimes H_{YZ}^{q+1})
+ &\xrightarrow{(\mu_{p+1,q},\mu_{p,q+1})}& H_{XZ}^{p+q+1}
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Differentiating a product gives the product with the first factor differentiated plus the signed product with the second factor differentiated.</Alt>
+On $f\otimes g$ the two routes give the graded Leibniz rule
+$$D(fg)=D(f)g+(-1)^p fD(g).$$
+Only the degree of the first factor determines the sign.
+For $p=-1$ and $q=1$, for instance, the two products on the
+bottom are $\mu_{0,1}$ and $\mu_{-1,2}$, and we subtract the second.
+
+Taking $X=Y=Z=T$ turns $\mu_{p,q}$ into multiplication in the DG algebra
+$E=\mathrm{End}_{dg}(T)$. In GAP, use <C>alg := DgEndomorphismAlgebra( T )</C>
+and <C>H := DgAlgebraComplex( alg )</C>. Then <C>H[n]</C> is the degree-$n$
+term, <C>H^n</C> is its outgoing differential and
+<C>DgAlgebraMultiplication( alg, p, q )</C> gives the product.
+The algebra is represented by a one-object CAP category.
+
+@Section The endomorphism algebra of a disk
+@InsertChunk DgAlgebraDisk
+
+@Section Computing products from bases
+For the tensor maps we assume a linear monoidal Hom range with
+finite external bases and distinguished object equal to the tensor unit.
+The pure tensors of basis elements must form a basis. For each pair
+of basis elements the algorithm constructs both its pure tensor
+and its composite. The induced map from the direct sum of copies
+of the unit onto the tensor product is checked for invertibility.
+Its inverse followed by the map of composites gives $\mu_{p,q}$.
+Thus the computation does not depend on a particular ordering of
+tensor coordinates. A zero source or target gives the zero morphism.
+
+For products in cohomology use <C>DgCohomologyCompositionMorphism</C>.
+This requires the cohomology and lift operations of the preceding chapter.
+Lifting two classes, composing and taking the resulting class is independent
+of both lifts by the graded Leibniz rule. In the homotopy category shift
+the second factor by the degree of the first before composing.
+
+@Section Multiplying classes in opposite degrees
+@InsertChunk DgGradedProduct
+
+@Section Full DG subcategories
+@Section The one-object case
+
 @Chapter Examples and Tests

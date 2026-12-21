@@ -71,6 +71,8 @@ Dependencies := rec(
   NeededOtherPackages := [
                             [ "ComplexesCategories", ">= 2026.12-02" ],
                             [ "HomotopyCategories", ">= 2026.12-02" ],
+                            [ "SubcategoriesForCAP", ">= 2026.04-01" ],
+                            [ "MonoidalCategories", ">= 2026.04-01" ],
                             [ "FpLinearCategories", ">= 2026.07-01" ],
                          ],
   SuggestedOtherPackages := [

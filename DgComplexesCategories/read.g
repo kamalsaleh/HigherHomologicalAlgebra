@@ -14,3 +14,4 @@ ReadPackage( "DgComplexesCategories", "gap/DesignDgComplexesCategory.gi" );
 #    ReadPackage( "DgComplexesCategories", "gap/DgComplexesOfAdditiveClosureOfAlgebroid.gi" );
 #fi;
 ReadPackage( "DgComplexesCategories", "gap/Comparisons.gi" );
+ReadPackage( "DgComplexesCategories", "gap/FiniteDgCategories.gi" );

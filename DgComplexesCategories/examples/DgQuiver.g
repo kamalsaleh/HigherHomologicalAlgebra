@@ -29,7 +29,7 @@ PreCompose( eta, alpha ) = HomStructure( phi );
 DgRepresentativeOfCohomologyClass( A, B, 1, eta ) = f;
 #! true
 boundary := Differential( h );;
-not IsZeroForMorphisms( boundary ) and IsExactDgComplexMorphism( boundary );
+not IsZeroForMorphisms( boundary[-1] ) and IsExactDgComplexMorphism( boundary );
 #! true
 IsZeroForObjects( Source( DgHomCohomologyIsomorphism( A, C, 1 ) ) );
 #! true
