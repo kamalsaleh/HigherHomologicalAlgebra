@@ -120,3 +120,10 @@ DeclareOperation( "HochschildComparisonOrFail", [ IsCapFunctor, IsCapFunctor ] )
 #! embeddings, left, right and maps in degrees starting at zero.
 DeclareOperation( "HochschildComparisonForLeftTiltingMutationOrFail",
     [ IsFpAlgebroidFromDataTables, IsPosInt ] );
+
+#! @Description
+#! For full embeddings F and G into C, keep disjoint copies of their
+#! sources and the cross Homs from F to G. Compute the comparison
+#! through this triangular category and the cochain map from C.
+#! Return fail if the two triangular restrictions are not quasi-isomorphisms.
+DeclareOperation( "HochschildTriangularComparisonOrFail", [ IsCapFunctor, IsCapFunctor ] );

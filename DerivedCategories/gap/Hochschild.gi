@@ -338,8 +338,8 @@ end );
 
 # Pull back each input along F and transport the output along the
 # inverse Hom map. A basis arrow can map to a linear combination.
-InstallMethod( HochschildRestrictionOrFail, [ IsCapFunctor ], function( F )
-    local A, B, small, big, R, k, V, W, indices, block, blocks, degree, maps, phi;
+BindGlobal( "HH_RESTRICT_FROM_BAR", function( F, big )
+    local A, B, small, R, k, V, W, indices, block, blocks, degree, maps, phi;
     A := SourceOfFunctor( F );
     B := RangeOfFunctor( F );
     if not IsFpAlgebroidFromDataTables( A ) or not IsFpAlgebroidFromDataTables( B ) then
@@ -350,7 +350,6 @@ InstallMethod( HochschildRestrictionOrFail, [ IsCapFunctor ], function( F )
         return fail;
     fi;
     small := HH_BAR_DATA( A );
-    big := HH_BAR_DATA( B );
     if IsIdenticalObj( small, fail ) or IsIdenticalObj( big, fail ) then
         return fail;
     fi;
@@ -420,13 +419,15 @@ InstallMethod( HochschildRestrictionOrFail, [ IsCapFunctor ], function( F )
     return phi;
 end );
 
-InstallMethod( HochschildComparisonOrFail, [ IsCapFunctor, IsCapFunctor ], function( F, G )
-    local f, g, degrees;
-    if not IsIdenticalObj( RangeOfFunctor( F ), RangeOfFunctor( G ) ) then
+InstallMethod( HochschildRestrictionOrFail, [ IsCapFunctor ], function( F )
+    if not IsFpAlgebroidFromDataTables( RangeOfFunctor( F ) ) then
         return fail;
     fi;
-    f := HochschildRestrictionOrFail( F );
-    g := HochschildRestrictionOrFail( G );
+    return HH_RESTRICT_FROM_BAR( F, HH_BAR_DATA( RangeOfFunctor( F ) ) );
+end );
+
+BindGlobal( "HH_COMPARE_RESTRICTIONS", function( f, g )
+    local degrees;
     if IsIdenticalObj( f, fail ) or IsIdenticalObj( g, fail )
         or not IsQuasiIsomorphism( f ) or not IsQuasiIsomorphism( g ) then
         return fail;
@@ -434,6 +435,13 @@ InstallMethod( HochschildComparisonOrFail, [ IsCapFunctor, IsCapFunctor ], funct
     degrees := [ 0 .. UpperBound( Source( f ) ) ];
     return rec( left := f, right := g, maps := List( degrees, i ->
         PreCompose( InverseForMorphisms( CohomologyFunctorialAt( f, i ) ), CohomologyFunctorialAt( g, i ) ) ) );
+end );
+
+InstallMethod( HochschildComparisonOrFail, [ IsCapFunctor, IsCapFunctor ], function( F, G )
+    if not IsIdenticalObj( RangeOfFunctor( F ), RangeOfFunctor( G ) ) then
+        return fail;
+    fi;
+    return HH_COMPARE_RESTRICTIONS( HochschildRestrictionOrFail( F ), HochschildRestrictionOrFail( G ) );
 end );
 
 # Use the full subcategory on the union of the two collections. The
@@ -488,4 +496,123 @@ InstallMethod( HochschildComparisonForLeftTiltingMutationOrFail,
     comparison.ambient := ambient;
     comparison.embeddings := [ left, right ];
     return comparison;
+end );
+
+# For the disjoint union evaluate the generic bar faces directly in
+# Hom spaces. This avoids forming the enveloping category of the union.
+BindGlobal( "HH_TRIANGULAR_BAR", function( T )
+    local bar, V, R, terms, face, maps;
+    bar := BarResolutionOrFail( T );
+    if IsIdenticalObj( bar, fail ) then
+        return fail;
+    fi;
+    V := bar.vertices;
+    R := RangeCategoryOfHomomorphismStructure( T );
+    terms := List( bar.levels, level -> List( level, s ->
+        HomomorphismStructureOnObjects( V[s.v[1]], V[Last( s.v )] ) ) );
+    face := function( n, i, j )
+        local entry, s;
+        entry := bar.faces[n][j][i];
+        s := bar.levels[n+1][j];
+        if IsIdenticalObj( entry, fail ) then
+            return ZeroMorphism( terms[n][i], terms[n+1][j] );
+        elif entry[1] = 0 then
+            return entry[2] * IdentityMorphism( terms[n][i] );
+        elif entry[1] = 1 then
+            return HomomorphismStructureOnMorphisms( entry[2], IdentityMorphism( V[Last( s.v )] ) );
+        fi;
+        return HomomorphismStructureOnMorphisms( IdentityMorphism( V[s.v[1]] ), entry[2] );
+    end;
+    maps := List( [ 1 .. Length( bar.faces ) ], n -> MorphismBetweenDirectSums( R, terms[n],
+        List( [ 1 .. Length( terms[n] ) ], i -> List( [ 1 .. Length( terms[n+1] ) ], j ->
+            face( n, i, j ) ) ), terms[n+1] ) );
+    if IsEmpty( maps ) then
+        return fail;
+    fi;
+    return rec( complex := CreateComplex( ComplexesCategoryByCochains( R ), maps, 0 ),
+        paths := bar.levels, terms := terms );
+end );
+
+# Forget copy labels on a composable string. A mixed arrow between
+# copies of the same object becomes a scalar identity, on which a
+# normalized cochain vanishes. All other basis indices stay unchanged.
+BindGlobal( "HH_TRIANGULAR_PULLBACK", function( C, small, labels )
+    local big, R, degree, maps, phi;
+    big := HH_BAR_DATA( C );
+    R := RangeCategoryOfHomomorphismStructure( C );
+    degree := function( n )
+        local component;
+        if n >= Length( small.paths ) then
+            return ZeroMorphism( big.complex[n], small.complex[n] );
+        fi;
+        component := function( s, target )
+            local v, j;
+            v := labels{s.v};
+            if Length( Set( v ) ) < Length( v ) then
+                return ZeroMorphism( big.complex[n], target );
+            fi;
+            j := PositionProperty( big.paths[n+1], t -> t.v = v and t.e = s.e );
+            return ProjectionInFactorOfDirectSum( R, big.terms[n+1], j );
+        end;
+        return UniversalMorphismIntoDirectSum( R, small.terms[n+1], big.complex[n],
+            ListN( small.paths[n+1], small.terms[n+1], component ) );
+    end;
+    maps := List( [ 0 .. Maximum( UpperBound( big.complex ), UpperBound( small.complex ) ) ], degree );
+    phi := CreateComplexMorphism( CapCategory( big.complex ), big.complex, maps, 0, small.complex );
+    if not IsWellDefined( phi ) then
+        return fail;
+    fi;
+    return phi;
+end );
+
+# Keller, Derived invariance of higher structures on the Hochschild
+# complex, Sections 4.5-4.6. Our first block is the projective side,
+# so the order of the letters A and B in Keller is reversed here.
+InstallMethod( HochschildTriangularComparisonOrFail, [ IsCapFunctor, IsCapFunctor ], function( F, G )
+    local C, images, first, m, V, indices, homs, tables, T, inclusion, bar, result;
+    C := RangeOfFunctor( F );
+    if not IsIdenticalObj( C, RangeOfFunctor( G ) )
+        or not IsFpAlgebroidFromDataTables( C ) or IsIdenticalObj( HH_BAR_DATA( C ), fail ) then
+        return fail;
+    fi;
+    images := H -> List( SetOfObjects( SourceOfFunctor( H ) ), x -> ApplyFunctor( H, x ) );
+    first := images( F );
+    m := Length( first );
+    V := Concatenation( first, images( G ) );
+    indices := [ 1 .. Length( V ) ];
+    homs := List( indices, i -> List( indices, function( j )
+        if i > m and j <= m then
+            return rec( basis := [ ], pivot := fail );
+        elif i = j then
+            return rec( basis := [ IdentityMorphism( V[i] ) ], pivot := 1 );
+        fi;
+        return rec( basis := BasisOfExternalHom( V[i], V[j] ), pivot := fail );
+    end ) );
+    tables := FP_LINEAR_TABLES_FOR_HOMS( C, homs,
+        { i, f, g, j } -> CoefficientsOfMorphism( PreCompose( f, g ) ) );
+    T := AlgebroidFromDataTables( tables :
+        range_of_HomStructure := RangeCategoryOfHomomorphismStructure( C ) );
+    inclusion := function( H, offset )
+        local I;
+        I := CapFunctor( "Inclusion of a diagonal block", SourceOfFunctor( H ), T );
+        AddObjectFunction( I, x -> SetOfObjects( T )[offset + ObjectIndex( x )] );
+        AddMorphismFunction( I, { s, f, t } -> MorphismConstructor( T, s,
+            CoefficientsOfMorphism( ApplyFunctor( H, f ) ), t ) );
+        return I;
+    end;
+    bar := HH_TRIANGULAR_BAR( T );
+    if IsIdenticalObj( bar, fail ) then
+        return fail;
+    fi;
+    result := HH_COMPARE_RESTRICTIONS( HH_RESTRICT_FROM_BAR( inclusion( F, 0 ), bar ),
+        HH_RESTRICT_FROM_BAR( inclusion( G, m ), bar ) );
+    if IsIdenticalObj( result, fail ) then
+        return fail;
+    fi;
+    result.triangular := T;
+    result.pullback := HH_TRIANGULAR_PULLBACK( C, bar, List( V, ObjectIndex ) );
+    if IsIdenticalObj( result.pullback, fail ) then
+        return fail;
+    fi;
+    return result;
 end );
