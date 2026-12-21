@@ -669,7 +669,55 @@ The constructor additionally verifies every comparison in CAP.
 Use <C>FaithfulDgRealizationFromGeneratorsAndRelations</C> to start with
 vertex names and triples <C>[ "a", [ "X", "Y" ], 0 ]</C> without specifying
 supports. Relations have the same syntax as in the previous chapter.
-These operations require acyclicity even when a cyclic quiver would
-have a finite-dimensional quotient.
+
+@Section Quivers with cycles
+A loop can have arbitrarily long powers even when only finitely many
+survive independently. For a cyclic quiver the constructor uses
+<C>FpLinearCategories</C> on the doubled quiver of arrows and their
+formal differentials. The generators of the ordinary ideal are the
+relations $r$ together with $Dr$. The quotient computes a reduced
+Gröbner basis. Its leading paths determine the normal paths returned
+by <C>BasisOfExternalHom</C> at each pair of vertices.
+
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+p &\stackrel{D}{\longmapsto}& Dp\\
+\downarrow\mathrm{NF} &&\downarrow\mathrm{NF}\\
+\mathrm{NF}(p)&\stackrel{\overline D}{\longmapsto}&\mathrm{NF}(Dp)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Reducing after differentiation gives the same result as applying the quotient differential to the normal form.</Alt>
+For each normal word, differentiate with the signed Leibniz rule and
+apply <C>ReductionOfMorphism</C> using the same basis. Since the relations
+are homogeneous, reduction preserves total degree. Normal paths ending
+at each vertex supply the regular action bounds. Include the degrees of
+incoming generators as well, so even an arrow killed by the ideal has
+a slot in the component model. The same cochain comparison checks
+faithfulness as in the acyclic case.
+
+For instance, take one loop $x$ of degree one, $Dx=x^2$ and $x^3=0$.
+The two terms of $D(x^2)$ cancel. The endomorphism complex is
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+0&\longrightarrow& k\,1 &\stackrel{0}{\longrightarrow}& kx
+&\stackrel{D}{\longrightarrow}& kx^2\longrightarrow 0\\
+&&0&&1&&2
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The basis in degrees zero, one and two is the identity, x and its square. The differential takes x to its square.</Alt>
+Only the identity survives in cohomology. The comparison still has to
+preserve both positive-degree terms.
+
+<C>FaithfulDgRealizationFromGeneratorsAndRelationsOrFail</C> returns
+<C>fail</C> if the completed quotient has no finite normal path basis.
+For example a free closed loop has independent powers of every length.
+No path length cutoff is used. Gröbner completion for the abstract or
+component presentation may itself run indefinitely. Invalid input
+raises an error. The constructor without <C>OrFail</C> also raises an
+error when the normal basis is infinite.
 
 @Chapter Examples and Tests

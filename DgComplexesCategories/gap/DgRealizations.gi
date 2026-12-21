@@ -23,12 +23,11 @@ BindGlobal( "_dgcomplexes_FreePaths", function ( vertices, E )
     return paths;
 end );
 
-InstallMethod( DgPresentationPaths, [ IsGeneratedDgSubcategory ],
-  function ( S )
-    if not HasDgPresentationData( S ) then
-        Error( "expected a DG category constructed from a presentation" );
+BindGlobal( "_dgcomplexes_LetterDegree", function ( E, i )
+    if i < 0 then
+        return E[-i][3]+1;
     fi;
-    return _dgcomplexes_FreePaths( [1..Length( SetOfObjects( S ) )], DgPresentationData( S )[1] );
+    return E[i][3];
 end );
 
 BindGlobal( "_dgcomplexes_DeriveWord", function ( E, word )
@@ -41,40 +40,175 @@ BindGlobal( "_dgcomplexes_DeriveWord", function ( E, word )
             w := ShallowCopy( word );
             w[i] := -a;
             Add( terms, [ sign, w ] );
-            sign := sign * (-1)^E[a][3];
-        else
-            sign := sign * (-1)^( E[-a][3]+1 );
         fi;
+        sign := sign * (-1)^_dgcomplexes_LetterDegree( E, a );
     od;
     return terms;
 end );
 
-# Generate the two-sided ideal by r and Dr. No higher derivatives are
-# needed because the free differential already squares to zero.
-BindGlobal( "_dgcomplexes_PathRelations", function ( S, s, t )
-    local E, paths, names, letter, rows, r, terms, derived, term, u, v, p, q, row;
-    E := DgPresentationData( S )[1];
-    paths := DgPresentationPaths( S );
-    names := NamesOfDgGenerators( S );
-    letter := name -> Position( names, name ) - Length( SetOfObjects( S ) );
+# The differential ideal is generated, as an ordinary ideal, by r and Dr.
+BindGlobal( "_dgcomplexes_IdealRows", function ( E, labels, relations )
+    local letter, rows, r, terms, derived, signature;
+    letter := function ( name )
+        local i;
+        i := Position( labels, name );
+        if i = fail then
+            Error( "unknown DG arrow ", name );
+        fi;
+        return i;
+    end;
+    signature := function ( z )
+        local w;
+        w := z[2];
+        if not IsRat( z[1] ) or IsEmpty( w ) then
+            Error( "expected a rational coefficient and a nonempty path" );
+        fi;
+        if not ForAll( [2..Length( w )], i -> E[AbsInt( w[i-1] )][2] = E[AbsInt( w[i] )][1] ) then
+            Error( "noncomposable path in DG relation" );
+        fi;
+        return [ E[AbsInt( w[1] )][1], E[AbsInt( Last( w ) )][2],
+            Sum( w, i -> _dgcomplexes_LetterDegree( E, i ) ) ];
+    end;
     rows := [];
-    for r in DgPresentationData( S )[2] do
+    for r in relations do
         terms := List( Last( r ), z -> [ z[1], List( z[2], letter ) ] );
         if r[1] = "d" then
             Add( terms, [ -1, [ -letter( r[2] ) ] ] );
+        elif r[1] <> "zero" or IsEmpty( terms ) then
+            Error( "expected a d or zero relation" );
+        fi;
+        if Length( Set( terms, signature ) ) <> 1 then
+            Error( "expected parallel terms of equal degree" );
         fi;
         derived := Concatenation( List( terms, z ->
             List( _dgcomplexes_DeriveWord( E, z[2] ), d -> [ z[1]*d[1], d[2] ] ) ) );
+        Add( rows, terms );
+        if not IsEmpty( derived ) then
+            Add( rows, derived );
+        fi;
+    od;
+    return rows;
+end );
+
+# Remove sources before deciding whether to enumerate free paths.
+BindGlobal( "_dgcomplexes_HasCycles", function ( vertices, E )
+    local remaining;
+    while not IsEmpty( vertices ) do
+        remaining := Intersection( vertices, List( Filtered( E, a -> a[1] in vertices ), a -> a[2] ) );
+        if Length( remaining ) = Length( vertices ) then
+            return true;
+        fi;
+        vertices := remaining;
+    od;
+    return false;
+end );
+
+# In the doubled quiver the second half of the arrows represents Da.
+# Normal paths and normal forms both use the same reduced Groebner basis.
+BindGlobal( "_dgcomplexes_NormalPathsOrFail", function ( vertices, E, labels, relations )
+    local m, indices, names, arrows, q, k, F, generators, polynomial, rows, Q, G,
+          decode, paths, s, t, f, w, reduce;
+
+    m := Length( E );
+    indices := [1..2*m];
+    names := List( vertices, i -> Concatenation( "v", String( i ) ) );
+    arrows := List( indices, i -> Concatenation( "u", String( i ) ) );
+    q := FinQuiver( [ "dg", [ Length( vertices ), names, names ],
+        [ 2*m, List( Concatenation( E, E ), a -> a[1] ),
+          List( Concatenation( E, E ), a -> a[2] ), arrows, arrows ] ] );
+    k := HomalgFieldOfRationals( );
+    F := k[ PathCategory( q ) ];
+    generators := List( arrows, name -> F.(name) );
+    polynomial := function ( row )
+        local term;
+        term := function ( z )
+            local path;
+            path := List( z[2], function ( i )
+                if i < 0 then
+                    return generators[m-i];
+                fi;
+                return generators[i];
+            end );
+            return z[1] * Iterated( path, PreCompose );
+        end;
+        return Iterated( List( row, term ), \+ );
+    end;
+    rows := List( _dgcomplexes_IdealRows( E, labels, relations ), polynomial );
+    Q := F / Filtered( rows, r -> not IsZeroForMorphisms( r ) );
+    if not HasExternalHoms( Q ) then
+        return fail;
+    fi;
+    G := GroebnerBasisOfDefiningRelations( Q );
+    decode := p -> List( MorphismIndices( p ), function ( i )
+        if i > m then
+            return m-i;
+        fi;
+        return i;
+    end );
+    paths := [];
+    for s in vertices do
+        for t in vertices do
+            for f in BasisOfExternalHom( SetOfObjects( Q )[s], SetOfObjects( Q )[t] ) do
+                w := decode( SupportMorphisms( MorphismDatum( Q, f ) )[1] );
+                Add( paths, [ s, t, Sum( w, i -> _dgcomplexes_LetterDegree( E, i ) ), w ] );
+            od;
+        od;
+    od;
+    reduce := function ( terms )
+        local normal;
+        if IsEmpty( terms ) then
+            return [];
+        fi;
+        normal := ReductionOfMorphism( F, polynomial( terms ), G );
+        return ListN( CoefficientsList( normal ), SupportMorphisms( normal ),
+            { c, p } -> [ c, decode( p ) ] );
+    end;
+    return rec( paths := paths, reduce := reduce );
+end );
+
+BindGlobal( "_dgcomplexes_PathModelOrFail", function ( vertices, E, labels, relations )
+    if _dgcomplexes_HasCycles( vertices, E ) then
+        return _dgcomplexes_NormalPathsOrFail( vertices, E, labels, relations );
+    fi;
+    return rec( paths := _dgcomplexes_FreePaths( vertices, E ) );
+end );
+
+InstallMethod( DgPathModel, [ IsGeneratedDgSubcategory ],
+  function ( S )
+    local data, n, labels, model;
+    if not HasDgPresentationData( S ) then
+        Error( "expected a DG category constructed from a presentation" );
+    fi;
+    data := DgPresentationData( S );
+    n := Length( SetOfObjects( S ) );
+    labels := NamesOfDgGenerators( S ){[n+1..n+Length( data[1] )]};
+    model := _dgcomplexes_PathModelOrFail( [1..n], data[1], labels, data[2] );
+    if model = fail then
+        Error( "no finite normal path basis for this DG presentation" );
+    fi;
+    return model;
+end );
+
+InstallMethod( DgPresentationPaths, [ IsGeneratedDgSubcategory ], S -> DgPathModel( S ).paths );
+
+BindGlobal( "_dgcomplexes_PathRelations", function ( S, s, t )
+    local E, paths, n, labels, rows, terms, term, u, v, p, q;
+    if IsBound( DgPathModel( S ).reduce ) then
+        # Normal words are already a quotient basis.
+        return [];
+    fi;
+    E := DgPresentationData( S )[1];
+    paths := DgPresentationPaths( S );
+    n := Length( SetOfObjects( S ) );
+    labels := NamesOfDgGenerators( S ){[n+1..n+Length( E )]};
+    rows := [];
+    for terms in _dgcomplexes_IdealRows( E, labels, DgPresentationData( S )[2] ) do
         term := terms[1][2];
         u := E[AbsInt( term[1] )][1];
         v := E[AbsInt( Last( term ) )][2];
         for p in Filtered( paths, x -> x[1] = s and x[2] = u ) do
             for q in Filtered( paths, x -> x[1] = v and x[2] = t ) do
-                for row in [ terms, derived ] do
-                    if not IsEmpty( row ) then
-                        Add( rows, List( row, z -> [ z[1], Concatenation( p[4], z[2], q[4] ) ] ) );
-                    fi;
-                od;
+                Add( rows, List( terms, z -> [ z[1], Concatenation( p[4], z[2], q[4] ) ] ) );
             od;
         od;
     od;
@@ -103,6 +237,9 @@ InstallMethodWithCache( DgRealizationOnHom, [ IsGeneratedDgObject, IsGeneratedDg
     words := AsZFunction( n -> List( Filtered( paths, p -> p[3] = n ), Last ) );
     vector := function ( n, terms )
         local copies;
+        if IsBound( DgPathModel( S ).reduce ) then
+            terms := DgPathModel( S ).reduce( terms );
+        fi;
         copies := List( words[n], w -> unit );
         if IsEmpty( terms ) then
             if IsEmpty( copies ) then
@@ -170,15 +307,18 @@ InstallMethod( IsFaithfulDgRealization, [ IsGeneratedDgSubcategory ],
     return true;
 end );
 
-BindGlobal( "_dgcomplexes_RealizePaths", function ( names, arrows, relations, paths )
+BindGlobal( "_dgcomplexes_RealizePaths", function ( names, arrows, relations, model )
     local objects, T;
     objects := List( [1..Length( names )], function ( i )
         local degrees;
-        degrees := List( Filtered( paths, p -> p[2] = i ), p -> p[3] );
+        degrees := List( Filtered( model.paths, p -> p[2] = i ), p -> p[3] );
+        # Even a killed arrow needs a component slot in the presentation.
+        Append( degrees, List( Filtered( arrows, a -> a[2][2] = i ), a -> a[3] ) );
         return [ names[i], [ Minimum( degrees ), Maximum( degrees ) ] ];
     end );
     T := DgCochainComplexCategoryFromGeneratorsAndRelations( objects,
         List( arrows, a -> [ a[1], a[2], a[3], fail ] ), relations );
+    SetDgPathModel( T, model );
     if not IsFaithfulDgRealization( T ) then
         Error( "path bounds failed the DG realization comparison" );
     fi;
@@ -196,12 +336,12 @@ InstallMethod( FaithfulDgRealization, [ IsGeneratedDgSubcategory ],
     data := DgPresentationData( S );
     arrows := List( [1..Length( data[1] )], i ->
         [ names[m+i], data[1][i]{[1,2]}, data[1][i][3] ] );
-    return _dgcomplexes_RealizePaths( names{[1..m]}, arrows, data[2], DgPresentationPaths( S ) );
+    return _dgcomplexes_RealizePaths( names{[1..m]}, arrows, data[2], DgPathModel( S ) );
 end );
 
-InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelations, [ IsList, IsList, IsList ],
+InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelationsOrFail, [ IsList, IsList, IsList ],
   function ( names, arrows, relations )
-    local vertices, index, E;
+    local vertices, index, E, model;
     vertices := [1..Length( names )];
     index := function ( x )
         if IsString( x ) then
@@ -209,10 +349,31 @@ InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelations, [ IsList, IsList
         fi;
         return x;
     end;
-    if not ForAll( arrows, a -> Length( a ) = 3 and Length( a[2] ) = 2 and
+    if IsEmpty( names ) or not ForAll( names, IsString ) or Length( Set( names ) ) <> Length( names ) then
+        Error( "expected distinct vertex names" );
+    fi;
+    if not ForAll( arrows, a -> Length( a ) = 3 and IsString( a[1] ) and Length( a[2] ) = 2 and
         ForAll( a[2], x -> index( x ) in vertices ) and IsInt( a[3] ) ) then
         Error( "expected an arrow name, two endpoints and an integer degree" );
     fi;
+    if Length( Union( names, List( arrows, a -> a[1] ) ) ) <> Length( names ) + Length( arrows ) then
+        Error( "expected distinct generator names" );
+    fi;
     E := List( arrows, a -> [ index( a[2][1] ), index( a[2][2] ), a[3] ] );
-    return _dgcomplexes_RealizePaths( names, arrows, relations, _dgcomplexes_FreePaths( vertices, E ) );
+    model := _dgcomplexes_PathModelOrFail( vertices, E, List( arrows, a -> a[1] ), relations );
+    if model = fail then
+        return fail;
+    fi;
+    arrows := List( arrows, a -> [ a[1], List( a[2], index ), a[3] ] );
+    return _dgcomplexes_RealizePaths( names, arrows, relations, model );
+end );
+
+InstallMethod( FaithfulDgRealizationFromGeneratorsAndRelations, [ IsList, IsList, IsList ],
+  function ( names, arrows, relations )
+    local S;
+    S := FaithfulDgRealizationFromGeneratorsAndRelationsOrFail( names, arrows, relations );
+    if S = fail then
+        Error( "no finite normal path basis for this DG presentation" );
+    fi;
+    return S;
 end );

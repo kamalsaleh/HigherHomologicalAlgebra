@@ -199,7 +199,8 @@ InstallGlobalFunction( DgCochainComplexCategoryFromGeneratorsAndRelations, funct
             l := bounds[i][1];
             if IsEmpty( diffs[i] ) then
                 v := component( Concatenation( "v", String( vertex( i, l ) ) ) );
-                return AsDgCochainComplex( CreateComplex( ComplexesCategoryByCochains( P ), v, l ) );
+                return DgCochainComplex( dg, Differentials( DgCochainComplex( dg,
+                    [ UniversalMorphismIntoZeroObject( v ) ], l ) ), l, l );
             fi;
             return DgCochainComplex( dg, List( diffs[i], component ), l );
         end );
