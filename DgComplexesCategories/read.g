@@ -27,3 +27,4 @@ ReadPackage( "DgComplexesCategories", "gap/TotalFunctors.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Presented.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Modules.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Bimodules.gi" );
+ReadPackage( "DgComplexesCategories", "gap/Bar.gi" );

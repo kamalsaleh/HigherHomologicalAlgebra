@@ -1206,3 +1206,85 @@ basis degrees zero and two. The odd element $x$ fails graded
 centrality since $x^2$ is nonzero over the rationals. These are
 strict endomorphisms. Computing derived endomorphisms for Hochschild
 cohomology would additionally require a suitable resolution.
+
+@Chapter The DG bar resolution
+@Section Bar length and the augmentation
+Write a basis tensor as $a_0[a_1|\cdots|a_m]a_{m+1}$ in composition
+order. Its $m$ interior arrows are composable homogeneous basis maps
+other than vertex identities. Both outer arrows are unrestricted.
+The algorithm uses finite rational DG categories with a homogeneous
+external basis containing each identity. Interior products are
+expanded with <C>PreCompose</C> and <C>CoefficientsOfMorphism</C>.
+Identity terms in interior positions vanish by normalization.
+
+The total degree is $r=\sum_i |a_i|-m$. Before conversion to the
+row convention, the differential is
+<Display><![CDATA[
+D_{Bar}=(-1)^m d_{tensor}+\sum_{i=0}^{m}(-1)^i\partial_i .
+]]></Display>
+Here $d_{tensor}$ differentiates each letter with the sign from all
+preceding degrees. For $m>0$ the face $\partial_i$ composes letters
+$i$ and $i+1$. There are no faces at length zero. The internal
+differential commutes with the face sum by Leibniz, so the sign
+$(-1)^m$ makes the two contributions anticommute. At degree $r$
+the row complex uses $(-1)^{r+1}D_{Bar}$.
+
+Let $B_p$ contain all tensors through length $p$. Each inclusion
+preserves the augmentation to the diagonal $\Delta$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ B_p &\stackrel{j_p}{\longrightarrow}& B_{p+1}\\
+ {\scriptstyle\epsilon_p}\big\downarrow&&\big\downarrow{\scriptstyle\epsilon_{p+1}}\\
+ \Delta&\stackrel{1}{\longrightarrow}&\Delta
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Augmenting after inclusion agrees with augmenting at the original stage.</Alt>
+At a vertex pair the section $s$ sends $z$ to $1[]z$.
+Inserting an identity at the left of the tensor gives a homotopy $h$
+with row sign $(-1)^r$. It vanishes when the old first letter becomes
+an interior identity. In diagrammatic order the identities are
+$s\epsilon_{p+1}=1$ and $D(h)=j_p-\epsilon_p s$.
+This proves the augmentation is a pointwise quasi-isomorphism on
+the union of the stages. A single stage can still have extra homology.
+The length filtration has successive quotients generated freely by
+interior strings with their internal differential. Over the field
+these bounded generator complexes split into stalks and disks, giving
+a homotopically projective resolution in the union.
+
+@Section Computing and certifying cohomology
+A coordinate assigns one output basis arrow $b$ to a string of $m$
+interior letters. Its degree is $n=m+|b|-\sum_{i=1}^m|a_i|$.
+At length zero the initial vertex distinguishes empty strings.
+<C>DgHochschildBasisLabels</C> lists these coordinates. To avoid a
+large system of naturality equations, evaluate the Hom differential
+on free generators. Moving the first coefficient past a cochain of
+internal degree $n-m$ costs $(-1)^{(n-m)|a_0|}$.
+<C>DgHochschildBimoduleMap</C> additionally uses the row conversion
+factor $(-1)^{nr}$ on a tensor of degree $r$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ K_p^n&\stackrel{d}{\longrightarrow}&K_p^{n+1}\\
+ {\scriptstyle {\rm extend}}\big\downarrow&&\big\downarrow{\scriptstyle {\rm extend}}\\
+ {\rm Hom}^n(B_p,\Delta)&\stackrel{D}{\longrightarrow}&{\rm Hom}^{n+1}(B_p,\Delta)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Extending a cochain to a bimodule map commutes with the differential.</Alt>
+<C>CohomologyAt</C> on $K_p$ computes the stage result.
+<C>DgHochschildCohomologyAtOrFail</C> certifies the full answer if
+no strings of length $p+1$ exist. It also succeeds if all interior
+degrees are nonpositive and the least output degree $l$ satisfies
+$p+1+l>n+1$. Indeed every omitted cochain then has degree greater
+than $n+1$, so neither neighboring differential changes.
+For ordinary algebras this allows $p=n+1$. Repeated degree-one
+letters can contribute in a fixed degree at arbitrarily large length.
+In such cases failure of the sufficient test leaves the answer open.
+
+Representatives are lifted through the quotient of cycles by
+boundaries using CAP. <C>DgHochschildPrimitiveOrFail</C> solves the
+incoming differential equation at the chosen stage. A primitive at
+an uncertified stage need not extend to the full bar complex.
+The number of strings can grow exponentially with the length.
