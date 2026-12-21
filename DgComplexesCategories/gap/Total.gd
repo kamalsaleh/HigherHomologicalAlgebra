@@ -8,12 +8,16 @@ DeclareCategory( "IsTotalDgMorphism", IsCapCategoryMorphism );
 
 #! @Description
 #! Form the Ab-category of bounded DG cochain complexes with finite sums
-#! of homogeneous maps. Use ObjectConstructor to wrap a complex and
+#! of homogeneous maps. Also accepts generated DG categories and their
+#! categories of DG functors. Use ObjectConstructor to wrap a complex and
 #! ObjectDatum to recover it. The outer degree n of a coefficient is
 #! independent of its position i in the complex.
 #! @Arguments D
 #! @Returns a CAP category
-DeclareOperationWithCache( "TotalDgCategory", [ IsDgCochainComplexCategory ] );
+DeclareAttribute( "TotalDgCategory", IsDgCochainComplexCategory );
+DeclareAttribute( "TotalDgCategory", IsGeneratedDgSubcategory );
+DeclareAttribute( "TotalDgCategory", IsDgFunctorCategory );
+DeclareCategory( "IsTotalDgNaturalTransformation", IsTotalDgMorphism );
 
 #! @Description
 #! Sum parallel homogeneous maps from the underlying complexes of X to Y.

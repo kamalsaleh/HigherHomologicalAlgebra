@@ -23,3 +23,4 @@ ReadPackage( "DgComplexesCategories", "gap/MinimalDgRealizations.gi" );
 ReadPackage( "DgComplexesCategories", "gap/DgNaturalTransformations.gi" );
 ReadPackage( "DgComplexesCategories", "gap/TotalHom.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Total.gi" );
+ReadPackage( "DgComplexesCategories", "gap/TotalFunctors.gi" );

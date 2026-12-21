@@ -986,3 +986,45 @@ Thus the identity has coordinates $[0,1,1,0]$ and is a boundary.
 All cohomology groups vanish despite the four-dimensional external Hom.
 The examples TotalBasis, TotalHom, TotalCohomology and TotalObstruction
 compare coordinate reconstruction, witnesses and nonzero classes.
+
+@Chapter DG functor categories
+@Section Total functors and transformations
+Apply <C>TotalDgCategory</C> to a presented source and a generated
+target. The operations <C>DgGenerator</C> and <C>DgFunctorByImages</C>
+then work directly with total maps. A nonzero image must have the
+degree of its generator. A zero image can have any prescribed degree.
+The homogeneous constructor checks relations and differentials.
+<C>TotalDgFunctor</C> extends an existing functor by images additively.
+
+For two such functors use <C>PreCompose( F, G )</C>. On the pair
+$(X,Y)$ the second Hom map is evaluated at $(FX,FY)$, even when F
+identifies distinct vertices. <C>DgFunctorOnHom</C> returns the
+cochain map and <C>DgFunctorOnCohomology</C> its induced map.
+
+Use <C>DgFunctorObject</C> to regard a functor as an object of
+<C>DgFunctorCategory( S, T )</C>. Its external Hom basis consists
+of homogeneous signed natural families. The differential is computed
+componentwise. To decide exactness one must find a primitive in the
+complex of natural families. Primitives of the individual components
+may fail the naturality equations.
+
+@Section Two paths for horizontal composition
+Let $\eta:F\to G$ and $\theta:H\to K$ have degrees $p$ and $q$.
+<C>HorizontalPreCompose( eta, theta )</C> takes the upper path first.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+H(FX)&\stackrel{H(\eta_X)}{\longrightarrow}&H(GX)\\
+{\scriptstyle\theta_{FX}}\big\downarrow&&\big\downarrow{\scriptstyle\theta_{GX}}\\
+K(FX)&\stackrel{K(\eta_X)}{\longrightarrow}&K(GX)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">First apply H to the component of eta and then apply theta at GX. The other path starts with theta at FX.</Alt>
+The two paths differ by $(-1)^{pq}$. For a pair of odd maps their
+values have opposite signs. For vertical composition use
+<C>PreCompose</C> in the functor category or <C>VerticalPreCompose</C>.
+Use <C>DgComponentAt</C> to evaluate mixed families. Closed degree-zero
+families convert to ordinary CAP natural transformations via
+<C>AsCapNaturalTransformation</C> and can then be evaluated with
+<C>ApplyNaturalTransformation</C>.

@@ -1,27 +1,43 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
+BindGlobal( "_DG_TOTAL_CATEGORY",
   function ( D )
-    local C, zero, compare, A, scale;
+    local C, zero, compare, A, scale, filter;
 
+    filter := IsTotalDgMorphism;
+    if IsDgFunctorCategory( D ) then
+        filter := IsTotalDgNaturalTransformation;
+    fi;
     C := CreateCapCategory( Concatenation( "TotalDgCategory( ", Name( D ), " )" ),
-        IsTotalDgCategory, IsTotalDgObject, IsTotalDgMorphism, IsCapCategoryTwoCell );
+        IsTotalDgCategory, IsTotalDgObject, filter, IsCapCategoryTwoCell );
     SetUnderlyingCategory( C, D );
     SetIsDgCategory( C, true );
 
     AddObjectConstructor( C, function ( C, X )
         if not IsIdenticalObj( CapCategory( X ), D ) or
-           not HasLowerBoundOfDgComplex( X ) or not HasUpperBoundOfDgComplex( X ) then
-            Error( "expected a bounded complex in the underlying DG category" );
+           ( IsDgCochainComplexCategory( D ) and not ( HasLowerBoundOfDgComplex( X ) and HasUpperBoundOfDgComplex( X ) ) ) then
+            Error( "expected an object of the underlying DG category with bounded support" );
         fi;
         return CreateCapCategoryObjectWithAttributes( C, UnderlyingCell, X );
     end );
+    if IsGeneratedDgSubcategory( D ) then
+        SetIsObjectFiniteCategory( C, true );
+        AddSetOfObjectsOfCategory( C, C -> List( SetOfObjects( D ), X -> ObjectConstructor( C, X ) ) );
+    fi;
     AddObjectDatum( C, { C, X } -> UnderlyingCell( X ) );
     AddIsEqualForObjects( C, { C, X, Y } -> IsEqualForObjects( D, ObjectDatum( X ), ObjectDatum( Y ) ) );
     AddIsWellDefinedForObjects( C, { C, X } -> IsWellDefinedForObjects( D, ObjectDatum( X ) ) );
 
-    zero := { X, Y, n } -> DgCochainComplexMorphism( D, X, Y,
-        Pair( n, AsZFunction( i -> ZeroMorphism( X[i], Y[i+n] ) ) ) );
+    zero := function ( X, Y, n )
+        local U, H;
+        if IsDgCochainComplexCategory( D ) then
+            return DgCochainComplexMorphism( D, X, Y,
+                Pair( n, AsZFunction( i -> ZeroMorphism( X[i], Y[i+n] ) ) ) );
+        fi;
+        U := DistinguishedObjectOfHomomorphismStructure( D );
+        H := HomStructure( X, Y );
+        return HomStructure( X, Y, DgCochainComplexMorphism( U, H, n, [ ZeroMorphism( U[0], H[n] ) ], 0 ) );
+    end;
 
     AddMorphismConstructor( C, function ( C, X, data, Y )
         local S, T, hull, z;
@@ -78,6 +94,9 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
     end );
 
     A := UnderlyingCategory( D );
+    if IsDgFunctorCategory( D ) then
+        A := UnderlyingCategory( A );
+    fi;
     if HasIsLinearCategoryOverCommutativeRing( A ) and IsLinearCategoryOverCommutativeRing( A )
        and CanCompute( A, "MultiplyWithElementOfCommutativeSemiringForMorphisms" ) then
         SetIsLinearCategoryOverCommutativeRing( C, true );
@@ -85,6 +104,15 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
         scale := { r, a } -> DgCochainComplexMorphism( D, Source( a ), Range( a ),
             Pair( DegreeOfDgComplexMorphism( a ), ApplyMap( Morphisms( a ),
                 u -> MultiplyWithElementOfCommutativeSemiringForMorphisms( A, r, u ) ) ) );
+        if not IsDgCochainComplexCategory( D ) then
+            scale := function ( r, a )
+                local v, n;
+                v := HomStructure( a );
+                n := DegreeOfDgComplexMorphism( a );
+                return HomStructure( Source( a ), Range( a ),
+                    DgCochainComplexMorphism( Source( v ), Range( v ), n, [ r * v[0] ], 0 ) );
+            end;
+        fi;
         AddMultiplyWithElementOfCommutativeSemiringForMorphisms( C,
             { C, r, f } -> MorphismConstructor( C, Source( f ),
                 Pair( DegreeHullOfMorphism( f ), ApplyMap( HomogeneousComponentsOfMorphism( f ),
@@ -100,6 +128,10 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
     # Testing the inner maps directly avoids a cycle through IsZeroForMorphisms.
     AddNonZeroDegreesOfMorphism( C, function ( C, f )
         local X;
+        if not IsDgCochainComplexCategory( D ) then
+            return Filtered( DegreeHullOfMorphism( C, f ), n ->
+                not IsZeroForMorphisms( HomStructure( HomogeneousComponentsOfMorphism( f )[n] )[0] ) );
+        fi;
         X := ObjectDatum( Source( f ) );
         return Filtered( DegreeHullOfMorphism( C, f ), n -> not ForAll(
             [ LowerBoundOfDgComplex( X ) .. UpperBoundOfDgComplex( X ) ],
@@ -115,12 +147,16 @@ InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ],
     return C;
 end );
 
+InstallMethod( TotalDgCategory, [ IsDgCochainComplexCategory ], _DG_TOTAL_CATEGORY );
+InstallMethod( TotalDgCategory, [ IsGeneratedDgSubcategory ], _DG_TOTAL_CATEGORY );
+InstallMethod( TotalDgCategory, [ IsDgFunctorCategory ], _DG_TOTAL_CATEGORY );
+
 InstallMethod( TotalDgMorphism, [ IsTotalDgObject, IsList, IsTotalDgObject ],
   function ( X, maps, Y )
     local C, terms, degree;
     C := CapCategory( X );
     if not IsIdenticalObj( C, CapCategory( Y ) ) or not ForAll( maps, f ->
-        IsDgCochainComplexMorphism( f ) and IsIdenticalObj( CapCategory( f ), UnderlyingCategory( C ) )
+        IsDgComplexMorphism( f ) and IsIdenticalObj( CapCategory( f ), UnderlyingCategory( C ) )
         and Source( f ) = ObjectDatum( X ) and Range( f ) = ObjectDatum( Y ) ) then
         Error( "expected parallel homogeneous maps between the underlying complexes" );
     fi;
