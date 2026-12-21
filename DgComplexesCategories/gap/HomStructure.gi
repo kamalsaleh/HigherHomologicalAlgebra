@@ -17,12 +17,11 @@ InstallGlobalFunction( ADD_FUNCTIONS_OF_HOMOMORPHISM_STRUCTURE_TO_DG_COCHAIN_COM
     
     range_cat := RangeCategoryOfHomomorphismStructure( cat );
     
-    # recursion depth trap :)
     if IsIdenticalObj( cat, range_cat ) then
-        return;
+        dgCh_range_cat := dgCh_cat;
+    else
+        dgCh_range_cat := DgCochainComplexCategory( range_cat );
     fi;
-    
-    dgCh_range_cat := DgCochainComplexCategory( range_cat );
     
     SetIsEquippedWithHomomorphismStructure( dgCh_cat, true );
     
@@ -125,7 +124,7 @@ InstallGlobalFunction( ADD_FUNCTIONS_OF_HOMOMORPHISM_STRUCTURE_TO_DG_COCHAIN_COM
         cat := UnderlyingCategory( dgCh_cat );
         
         range_cat := RangeCategoryOfHomomorphismStructure( cat );
-        dgCh_range_cat := DgCochainComplexCategory( range_cat );
+        dgCh_range_cat := RangeCategoryOfHomomorphismStructure( dgCh_cat );
         
         A := Source( phi );
         l_A := LowerBoundOfDgComplex( A );
