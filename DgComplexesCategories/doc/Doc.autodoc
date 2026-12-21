@@ -1369,3 +1369,116 @@ The example checks both action squares on all basis elements.
 Over the rationals the adjoint representation has highest weight
 two, so this gives the external tensor product of the two
 three-dimensional adjoint representations.
+
+@Chapter Derived Morita comparison
+@Section Restriction through a common DG category
+Let $F:A\to C$ and $G:B\to C$ be full DG embeddings. For each
+ordered pair of objects invert the matrix of the map on the full
+graded Hom space. A cochain restricts by applying the functor to
+each input and the inverse Hom matrix to its output. At length zero
+use the image of the specified vertex. Normalization discards any
+identity component of an input. Full faithfulness identifies the
+intermediate outputs in every insertion. Consequently restriction
+preserves the cup product and insertions, hence the bracket.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ &HH^n(C)&\\
+ {\scriptstyle F^*}\swarrow&&\searrow{\scriptstyle G^*}\\
+ HH^n(A)&\stackrel{\Phi_n}{\longrightarrow}&HH^n(B)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Lift a class from A along restriction from C and restrict the lifted class to B.</Alt>
+<C>DgMoritaComparisonAtOrFail</C> computes the lower arrow as
+<C>PreCompose( InverseForMorphisms( left ), right )</C>.
+All three bar computations must be certified in the requested degree,
+and both restrictions must be invertible. A positive result in one
+degree does not establish a derived equivalence. The tilting or
+generation argument belongs to the application. In particular a
+full embedding alone can miss a connected component.
+
+For explicit representatives, <C>DgHochschildCocycleLiftOrFail</C>
+lifts along <C>CocyclesFunctorialAt</C>. Compose the resulting
+cochain with the other restriction in the same degree. This solves
+an equality on cochains. The class comparison only inverts the maps
+on cohomology. The direct lift is a stage calculation even if that
+stage has no length certificate.
+
+@Section The shifted simples of the Kronecker algebra
+Take projectives $P,Q$ with two arrows $a,b:P\to Q$. Use the
+complex $T$ in degrees zero and one and the stalk $S=P$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccc}
+ T&:&P\oplus P&\stackrel{-(a,b)}{\longrightarrow}&Q\\
+ &&{\scriptstyle u,v}\big\downarrow&&\big\downarrow\\
+ S&:&P&\longrightarrow&0
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The tilted source T has two copies of P in degree zero mapping to Q in degree one. The two projections give maps to the stalk S.</Alt>
+The cone triangle recovers $Q$ from $S,T$. The complex of maps from
+$S$ to $T$ is acyclic since its differential identifies the two
+columns with the two arrows. In the endomorphism complex of $T$, the
+differential from the four matrix entries and a scalar onto the four
+arrow coordinates is surjective with scalar kernel. The other Hom
+spaces have cohomology in degree zero only. Thus $S,T$ generate and
+are tilting. Their endomorphism category is represented by the two
+projections $u,v:T\to S$ and identities.
+
+The example uses a triangular DG category with these two diagonal
+blocks and the actual complexes of maps from projectives to tilted
+objects in its mixed block. Reverse mixed Homs are zero.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ P&\stackrel{a,b}{\longrightarrow}&Q\\
+ {\scriptstyle x,y}\big\downarrow&\swarrow{\scriptstyle j}&\\
+ T&\stackrel{u,v}{\longrightarrow}&S
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The columns x,y go from P to T. The degree-one inclusion j goes from Q to T and the projections go from T to S.</Alt>
+Here $j:Q\to T$ has degree one. The package sign convention gives
+$D(x)=aj$ and $D(y)=bj$. The nonzero column-projection products
+$xu=yv=e$ give the identification $e:P\to S$. This diagram records
+arrows and is not a commutative square. The two restrictions carry
+an infinitesimal arrow matrix to its negative transpose modulo scalar
+matrices, as checked on all four matrix units.
+
+@Section Tensoring the comparison
+The external tensor square of the two-term tilting collection gives
+the four simples with relative shifts $0,1,1,2$ after ordering by
+vertex level and choosing a common shift. Tensor the two projective
+resolutions over the field. The Hom complexes factor, so their
+cohomology is concentrated in degree zero. Tensoring the generating
+triangles recovers all four projectives. This gives the factorwise
+derived equivalence used in the example.
+
+The source presentation has commuting squares. The quadratic dual
+reverses the edges and takes the orthogonal relations, giving
+anticommuting squares. Relabel the opposite vertices by complementary
+levels. Negating the two arrows on the edge from vertex two to vertex
+four changes the commuting tensor presentation to this dual
+presentation without changing either slice at vertex one.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ HH^1(A)\otimes HH^1(A)&\stackrel{\Phi_1\otimes\Phi_1}{\longrightarrow}&
+ HH^1(B)\otimes HH^1(B)\\
+ {\scriptstyle\mu}\big\downarrow&&\big\downarrow{\scriptstyle\nu}\\
+ HH^2(A\otimes A)&\stackrel{\beta}{\longrightarrow}& HH^2((A\otimes A)^!)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Tensor the two factor comparisons, then identify the tensor spaces with degree two by mixed cup products.</Alt>
+The joint slice restriction identifies degree one with two summands.
+The mixed cup maps use their inclusions and the standard row bases
+in Cartesian order. Both vertical maps are checked for invertibility.
+Transport the unit in degree zero, the direct sum in degree one and
+the tensor product in degree two. There are no longer normalized
+strings. The example verifies the cup and bracket on every pair of
+degree-one basis elements and the action on every degree-two basis
+element. This computes the square via the factors without assembling
+the eight-object triangular bar complex.
