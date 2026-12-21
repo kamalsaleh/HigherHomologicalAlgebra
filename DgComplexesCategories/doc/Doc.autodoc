@@ -1153,3 +1153,56 @@ $(-1)^{nq}M(z^{op})(v)$. Extend linearly for mixed degrees.
 For $M=h_B$, <C>DgYonedaPreimage</C> converts the evaluated vector
 to an arrow in $C(A,B)$. Consequently the full DG subcategory on
 the representables recovers the original graded maps and differential.
+
+@Chapter DG bimodules
+@Section Variance and the two actions
+Put $E=A^{op}\otimes B$. An object of <C>DgBimodules( A, B )</C>
+is a strict linear DG functor from $E$ to bounded complexes of rational
+rows. Internally it is a right module over $E^{op}$, so that taking the
+signed opposite twice recovers $E$. <C>ObjectDatum</C> returns the
+functor. The factors need finite object lists and finite homogeneous
+external bases over the presentation field.
+
+For $a:X'\to X$ and $b:Y\to Y'$ the order of the variables matters.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+M(X,Y)&\stackrel{M(a,1)}{\longrightarrow}&M(X',Y)\\
+{\scriptstyle M(1,b)}\big\downarrow&&\big\downarrow{\scriptstyle M(1,b)}\\
+M(X,Y')&\stackrel{M(a,1)}{\longrightarrow}&M(X',Y')
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The first action reverses a and the second follows b. The two paths differ by the sign for interchanging their degrees.</Alt>
+The upper route is <C>DgBimoduleAt( M, a, b )</C>. The lower route
+is $(-1)^{|a||b|}$ times the upper one for homogeneous arrows.
+<C>DgBimoduleOrFail</C> calls the action function on original basis
+arrows in this order. The right module constructor checks the resulting
+linear action on the tensor product, including the interchange law.
+The validation examines every composable pair of basis arrows.
+
+@Section The enriched Hom and the diagonal
+For $A=B=C$, the diagonal has value $h_Y(X)$ at $(X,Y)$.
+The bifunctor uses the action of the representable followed by the
+component of the Yoneda map.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+h_Y(X)&\stackrel{h_Y(a^{op})}{\longrightarrow}&h_Y(X')\\
+{\scriptstyle Y(b)_X}\big\downarrow&&\big\downarrow{\scriptstyle Y(b)_{X'}}\\
+h_{Y'}(X)&\stackrel{h_{Y'}(a^{op})}{\longrightarrow}&h_{Y'}(X')
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Precomposition in the representable is followed by the component of the Yoneda image of b at the new source.</Alt>
+On a homogeneous $z:X\to Y$ the upper route gives
+$(-1)^{|a||z|}azb$ in diagrammatic order. The row differential in
+degree $q$ is $(-1)^{q+1}D$ as for the Yoneda embedding. Apply the
+functor to a sum of tensors with <C>ApplyFunctor</C>.
+
+Module maps are computed by signed naturality in both variables.
+For the cubic loop with $D(x)=x^2$, the diagonal has endomorphism
+basis degrees zero and two. The odd element $x$ fails graded
+centrality since $x^2$ is nonzero over the rationals. These are
+strict endomorphisms. Computing derived endomorphisms for Hochschild
+cohomology would additionally require a suitable resolution.
