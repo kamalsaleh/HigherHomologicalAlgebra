@@ -7,13 +7,11 @@
 LoadPackage( "FunctorCategories", false );;
 LoadPackage( "DerivedCategories", false );;
 ReadPackage( "DerivedCategories", "examples/HochschildWeights.g" );;
-dataHH := HH_BAR_DATA( A );;
-cochains := dataHH.complex;;
-quot := HH_BAR_PROJECTION( cochains, 2 );;
-reps := Lift( P, quot );;
-IsCongruentForMorphisms( PreCompose( reps, quot ), P ) and IsIsomorphism( P );
+cochains := HochschildCochainComplexOrFail( A );;
+familyHH := InfinitesimalDeformationOrFail( A, P );;
+correction := familyHH.correction;;
+IsCongruentForMorphisms( HochschildCohomologyClassOrFail( A, 2, correction ), P ) and IsIsomorphism( P );
 #! true
-correction := PreCompose( reps, CocyclesEmbeddingAt( cochains, 2 ) );;
 IsZero( PreCompose( correction, cochains^2 ) );
 #! true
 #! @EndExample
@@ -22,14 +20,12 @@ IsZero( PreCompose( correction, cochains^2 ) );
 #! as the original product and we keep identities unchanged. Hence every
 #! associator vanishes identically, even for independent formal parameters.
 #! @Example
-List( dataHH.paths, Length );
+barHH := TensorBarResolutionOrFail( A );;
+List( [ 0 .. -LowerBound( barHH ) ], i -> Length( ObjectList( barHH[-i] ) ) );
 #! [ 4, 12, 8 ]
-pairsHH := dataHH.paths[3];;
-linearTerms := List( [ 1 .. Length( pairsHH ) ], i -> PreCompose(
-    correction, ProjectionInFactorOfDirectSum( R, dataHH.terms[3], i ) ) );;
-constantTerms := List( pairsHH, s ->
-    InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure(
-        A, PreCompose( s.maps[1], s.maps[2] ) ) );;
+pairsHH := familyHH.pairs;;
+linearTerms := familyHH.linearTerms;;
+constantTerms := familyHH.constantTerms;;
 ForAll( [ 1 .. Length( pairsHH ) ], i ->
     IsEqualForObjects( Range( constantTerms[i] ), Range( linearTerms[i] ) ) );
 #! true
@@ -37,11 +33,9 @@ ForAll( [ 1 .. Length( pairsHH ) ], i ->
 #! Row j of each linear term is the coefficient of parameter j.
 #! Evaluate the eight products at a rational parameter row.
 #! @Example
-productsAt := function( t )
-    local point;
-    point := MorphismConstructor( R, U, HomalgMatrix( [ t ], 1, 9, k ), Source( P ) );
-    return ListN( constantTerms, linearTerms, { c, f } -> c + PreCompose( point, f ) );
-end;;
+parameterRow := t -> MorphismConstructor( R, U, HomalgMatrix( [ t ], 1, 9, k ), Source( P ) );;
+productsAt := t -> ListN( constantTerms, linearTerms,
+    { c, f } -> c + PreCompose( parameterRow( t ), f ) );;
 originHH := ListWithIdenticalEntries( 9, 0 );;
 ForAll( ListN( productsAt( originHH ), constantTerms, IsCongruentForMorphisms ), b -> b );
 #! true

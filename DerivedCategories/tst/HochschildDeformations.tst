@@ -3,31 +3,25 @@ gap> START_TEST( "HochschildDeformations" );
 gap> LoadPackage( "FunctorCategories", false );;
 gap> LoadPackage( "DerivedCategories", false );;
 gap> ReadPackage( "DerivedCategories", "examples/HochschildWeights.g" );;
-gap> dataHH := HH_BAR_DATA( A );;
-gap> cochains := dataHH.complex;;
-gap> quot := HH_BAR_PROJECTION( cochains, 2 );;
-gap> reps := Lift( P, quot );;
-gap> IsCongruentForMorphisms( PreCompose( reps, quot ), P ) and IsIsomorphism( P );
+gap> cochains := HochschildCochainComplexOrFail( A );;
+gap> familyHH := InfinitesimalDeformationOrFail( A, P );;
+gap> correction := familyHH.correction;;
+gap> IsCongruentForMorphisms( HochschildCohomologyClassOrFail( A, 2, correction ), P ) and IsIsomorphism( P );
 true
-gap> correction := PreCompose( reps, CocyclesEmbeddingAt( cochains, 2 ) );;
 gap> IsZero( PreCompose( correction, cochains^2 ) );
 true
-gap> List( dataHH.paths, Length );
+gap> barHH := TensorBarResolutionOrFail( A );;
+gap> List( [ 0 .. -LowerBound( barHH ) ], i -> Length( ObjectList( barHH[-i] ) ) );
 [ 4, 12, 8 ]
-gap> pairsHH := dataHH.paths[3];;
-gap> linearTerms := List( [ 1 .. Length( pairsHH ) ], i -> PreCompose(
->     correction, ProjectionInFactorOfDirectSum( R, dataHH.terms[3], i ) ) );;
-gap> constantTerms := List( pairsHH, s ->
->     InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure(
->         A, PreCompose( s.maps[1], s.maps[2] ) ) );;
+gap> pairsHH := familyHH.pairs;;
+gap> linearTerms := familyHH.linearTerms;;
+gap> constantTerms := familyHH.constantTerms;;
 gap> ForAll( [ 1 .. Length( pairsHH ) ], i ->
 >     IsEqualForObjects( Range( constantTerms[i] ), Range( linearTerms[i] ) ) );
 true
-gap> productsAt := function( t )
->     local point;
->     point := MorphismConstructor( R, U, HomalgMatrix( [ t ], 1, 9, k ), Source( P ) );
->     return ListN( constantTerms, linearTerms, { c, f } -> c + PreCompose( point, f ) );
-> end;;
+gap> parameterRow := t -> MorphismConstructor( R, U, HomalgMatrix( [ t ], 1, 9, k ), Source( P ) );;
+gap> productsAt := t -> ListN( constantTerms, linearTerms,
+>     { c, f } -> c + PreCompose( parameterRow( t ), f ) );;
 gap> originHH := ListWithIdenticalEntries( 9, 0 );;
 gap> ForAll( ListN( productsAt( originHH ), constantTerms, IsCongruentForMorphisms ), b -> b );
 true

@@ -19,27 +19,7 @@ gap> squareProducts := function( t )
 >         return List( EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( values[i] ) )[1], Rat );
 >     end );
 > end;;
-gap> squareAlgebroid := function( rows )
->     local V, homs, product, a, b;
->     V := SetOfObjects( A );
->     homs := List( V, a -> List( V, b -> rec( basis := BasisOfExternalHom( a, b ), pivot := 1 ) ) );
->     for a in [ 1 .. 4 ] do
->         for b in Difference( [ 1 .. 4 ], [ a ] ) do
->             homs[a][b].pivot := fail;
->         od;
->     od;
->     product := function( i, f, g, j )
->         local h, r, s;
->         h := ObjectIndex( Range( f ) );
->         if i = h or h = j then
->             return CoefficientsOfMorphism( PreCompose( f, g ) );
->         fi;
->         r := PositionProperty( homs[i][h].basis, u -> IsCongruentForMorphisms( u, f ) );
->         s := PositionProperty( homs[h][j].basis, u -> IsCongruentForMorphisms( u, g ) );
->         return List( rows[4*(h-2)+2*(r-1)+s], c -> c / k );
->     end;
->     return AlgebroidFromDataTables( FP_LINEAR_TABLES_FOR_HOMS( A, homs, product ) );
-> end;;
+gap> squareAt := t -> LinearDeformationAlgebroidOrFail( A, PreCompose( parameterRow( t ), P ) );;
 gap> squareInvariant := function( rows )
 >     local B, C, D, J, S;
 >     B := rows{[ 1 .. 4 ]};
@@ -114,8 +94,8 @@ gap> squareIsomorphismOrFail := function( t, u )
 >     if a.rows <> b.rows then
 >         return fail;
 >     fi;
->     B := squareAlgebroid( r );
->     C := squareAlgebroid( s );
+>     B := squareAt( t );
+>     C := squareAt( u );
 >     return [ squareTransport( B, C, a, b ), squareTransport( C, B, b, a ) ];
 > end;;
 gap> checkSquareTransport := function( F, G )
