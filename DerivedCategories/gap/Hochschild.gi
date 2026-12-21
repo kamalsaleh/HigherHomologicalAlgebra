@@ -50,6 +50,15 @@ BindGlobal( "HH_BAR_PROJECTION", function( C, i )
             CocyclesAt( C, i ) ), CohomologyAt( C, i ) );
 end );
 
+BindGlobal( "HH_BAR_STRING_PROJECTION", function( data, R )
+    return function( s, a, b )
+        local i;
+        i := PositionProperty( data.paths[b-a+1], t ->
+            t.v = s.v{[ a .. b ]} and t.e = s.e{[ a .. b-1 ]} );
+        return ProjectionInFactorOfDirectSum( R, data.terms[b-a+1], i );
+    end;
+end );
+
 # Restrict a bilinear cochain operation to cocycles, then check its
 # factorization through the tensor product of the two quotients.
 BindGlobal( "HH_BAR_DESCEND", function( A, p, q, n, operation )
@@ -64,18 +73,13 @@ BindGlobal( "HH_BAR_DESCEND", function( A, p, q, n, operation )
     if IsZero( H ) or IsZero( CohomologyAt( C, n ) ) then
         return ZeroMorphism( H, CohomologyAt( C, n ) );
     fi;
-    projection := function( s, a, b )
-        local i;
-        i := PositionProperty( data.paths[b-a+1], t ->
-            t.v = s.v{[ a .. b ]} and t.e = s.e{[ a .. b-1 ]} );
-        return ProjectionInFactorOfDirectSum( R, data.terms[b-a+1], i );
-    end;
+    projection := HH_BAR_STRING_PROJECTION( data, R );
     cycles := TensorProductOnMorphisms( CocyclesEmbeddingAt( C, p ), CocyclesEmbeddingAt( C, q ) );
     value := PreCompose( cycles, operation( data, R, projection, Range( cycles ) ) );
-    if not IsZero( PreCompose( value, C^n ) ) then
+    value := HochschildCohomologyClassOrFail( A, n, value );
+    if IsIdenticalObj( value, fail ) then
         return fail;
     fi;
-    value := PreCompose( KernelLift( C^n, value ), HH_BAR_PROJECTION( C, n ) );
     quotient := TensorProductOnMorphisms( HH_BAR_PROJECTION( C, p ), HH_BAR_PROJECTION( C, q ) );
     result := Colift( quotient, value );
     if not IsCongruentForMorphisms( PreCompose( quotient, result ), value ) then
@@ -160,4 +164,173 @@ InstallMethod( GerstenhaberBracketOrFail,
         fi;
         return f - (-1)^((p-1)*(q-1)) * PreCompose( Braiding( C[p], C[q] ), g );
     end );
+end );
+
+# Choose the section once so evaluating a parameter family commutes
+# with taking representatives, independently of the solver's pivots.
+BindGlobal( "HH_BAR_SECTION", FunctionWithCache( function( C, n )
+    return PreCompose( Lift( IdentityMorphism( CohomologyAt( C, n ) ),
+        HH_BAR_PROJECTION( C, n ) ), CocyclesEmbeddingAt( C, n ) );
+end ) );
+
+InstallMethod( HochschildCocycleRepresentativeOrFail,
+    [ IsFpAlgebroidFromDataTables, IsInt, IsCapCategoryMorphism ], function( A, n, f )
+    local C;
+    C := HochschildCochainComplexOrFail( A );
+    if IsIdenticalObj( C, fail ) or not IsIdenticalObj( CapCategory( f ), CapCategory( C[n] ) )
+        or not IsEqualForObjects( Range( f ), CohomologyAt( C, n ) ) then
+        return fail;
+    fi;
+    return PreCompose( f, HH_BAR_SECTION( C, n ) );
+end );
+
+InstallMethod( HochschildCohomologyClassOrFail,
+    [ IsFpAlgebroidFromDataTables, IsInt, IsCapCategoryMorphism ], function( A, n, f )
+    local C;
+    C := HochschildCochainComplexOrFail( A );
+    if IsIdenticalObj( C, fail ) or not IsIdenticalObj( CapCategory( f ), CapCategory( C[n] ) )
+        or not IsEqualForObjects( Range( f ), C[n] ) or not IsZero( PreCompose( f, C^n ) ) then
+        return fail;
+    fi;
+    return PreCompose( KernelLift( C^n, f ), HH_BAR_PROJECTION( C, n ) );
+end );
+
+# Tensor rows are ordered with the second index varying fastest.
+BindGlobal( "HH_ACTION_ROWS", FunctionWithCache( function( A, n )
+    local action;
+    action := GerstenhaberBracketOrFail( A, 1, n );
+    if IsIdenticalObj( action, fail ) then
+        return fail;
+    fi;
+    return EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( action ) );
+end ) );
+
+InstallMethod( HochschildCohomologyLieAlgebraOrFail, [ IsFpAlgebroidFromDataTables ], function( A )
+    local F, rows, d, table, i, j, row;
+    if not FP_LINEAR_HAS_ENDOMORPHISM_FIELD( A ) then
+        return fail;
+    fi;
+    F := FP_LINEAR_ENDOMORPHISM_FIELD( A );
+    rows := HH_ACTION_ROWS( A, 1 );
+    if IsIdenticalObj( rows, fail ) then
+        return fail;
+    fi;
+    d := RankOfObject( HochschildCohomologyOrFail( A, 1 ) );
+    table := EmptySCTable( d, Zero( F ), "antisymmetric" );
+    for i in [ 1 .. d ] do
+        for j in [ i+1 .. d ] do
+            row := rows[(i-1)*d+j];
+            SetEntrySCTable( table, i, j, Concatenation( List(
+                Filtered( [ 1 .. d ], r -> not IsZero( row[r] ) ), r -> [ row[r], r ] ) ) );
+        od;
+    od;
+    return LieAlgebraByStructureConstants( F, table );
+end );
+
+InstallMethod( HochschildCohomologyModuleOrFail, [ IsFpAlgebroidFromDataTables, IsInt ], function( A, n )
+    local L, rows, m, V, matrices;
+    L := HochschildCohomologyLieAlgebraOrFail( A );
+    if IsIdenticalObj( L, fail ) then
+        return fail;
+    fi;
+    m := RankOfObject( HochschildCohomologyOrFail( A, n ) );
+    V := FullRowSpace( LeftActingDomain( L ), m );
+    # Give GAP the coordinate basis also for the zero module.
+    Basis( V );
+    if m = 0 or Dimension( L ) = 0 then
+        return LeftAlgebraModule( L, { a, v } -> Zero( V ), V );
+    fi;
+    rows := HH_ACTION_ROWS( A, n );
+    if IsIdenticalObj( rows, fail ) then
+        return fail;
+    fi;
+    matrices := List( [ 1 .. Dimension( L ) ], i -> rows{[ (i-1)*m+1 .. i*m ]} );
+    return LeftAlgebraModule( L, { a, v } ->
+        v * LinearCombination( matrices, Coefficients( Basis( L ), a ) ), V );
+end );
+
+InstallMethod( InfinitesimalDeformationOrFail,
+    [ IsFpAlgebroidFromDataTables, IsCapCategoryMorphism ], function( A, classes )
+    local correction, data, pairs, R;
+    correction := HochschildCocycleRepresentativeOrFail( A, 2, classes );
+    if IsIdenticalObj( correction, fail ) then
+        return fail;
+    fi;
+    data := HH_BAR_DATA( A );
+    R := CapCategory( correction );
+    pairs := [ ];
+    if Length( data.paths ) >= 3 then
+        pairs := data.paths[3];
+    fi;
+    return rec( correction := correction, pairs := pairs,
+        constantTerms := List( pairs, s ->
+            InterpretMorphismAsMorphismFromDistinguishedObjectToHomomorphismStructure(
+                A, PreCompose( s.maps[1], s.maps[2] ) ) ),
+        linearTerms := List( [ 1 .. Length( pairs ) ], i -> PreCompose(
+            correction, ProjectionInFactorOfDirectSum( R, data.terms[3], i ) ) ) );
+end );
+
+# Compute the insertion square itself. Dividing the bracket by two
+# would lose characteristic two and projecting too early would hide
+# a nonzero associator that happens to be a coboundary.
+BindGlobal( "HH_LINEAR_DEFORMATION", function( A, point )
+    local family, data, R, f;
+    family := InfinitesimalDeformationOrFail( A, point );
+    if IsIdenticalObj( family, fail ) then
+        return fail;
+    fi;
+    f := family.correction;
+    R := CapCategory( f );
+    if not IsEqualForObjects( Source( f ), TensorUnit( R ) ) then
+        return fail;
+    fi;
+    data := HH_BAR_DATA( A );
+    if IsZero( data.complex[3] ) then
+        family.square := ZeroMorphism( Source( f ), data.complex[3] );
+    else
+        family.square := PreCompose( [ LeftUnitorInverse( Source( f ) ),
+            TensorProductOnMorphisms( f, f ), HH_BAR_INSERTIONS( data, R,
+                HH_BAR_STRING_PROJECTION( data, R ), 2, 2 ) ] );
+    fi;
+    return family;
+end );
+
+InstallMethod( SecondOrderDeformationObstructionOrFail,
+    [ IsFpAlgebroidFromDataTables, IsCapCategoryMorphism ], function( A, point )
+    local family;
+    family := HH_LINEAR_DEFORMATION( A, point );
+    if IsIdenticalObj( family, fail ) then
+        return fail;
+    fi;
+    return HochschildCohomologyClassOrFail( A, 3, family.square );
+end );
+
+InstallMethod( LinearDeformationAlgebroidOrFail,
+    [ IsFpAlgebroidFromDataTables, IsCapCategoryMorphism ], function( A, point )
+    local family, V, homs, product;
+    family := HH_LINEAR_DEFORMATION( A, point );
+    if IsIdenticalObj( family, fail ) or not IsZero( family.square ) then
+        return fail;
+    fi;
+    V := SetOfObjects( A );
+    homs := List( V, a -> List( V, function( b )
+        if IsEqualForObjects( a, b ) then
+            return rec( basis := [ IdentityMorphism( a ) ], pivot := 1 );
+        fi;
+        return rec( basis := BasisOfExternalHom( a, b ), pivot := fail );
+    end ) );
+    product := function( i, f, g, j )
+        local h, pos;
+        h := ObjectIndex( Range( f ) );
+        if i = h then
+            return CoefficientsOfMorphism( g );
+        elif h = j then
+            return CoefficientsOfMorphism( f );
+        fi;
+        pos := PositionProperty( family.pairs, s -> s.v = [ i, h, j ] and
+            IsCongruentForMorphisms( f, s.maps[1] ) and IsCongruentForMorphisms( g, s.maps[2] ) );
+        return EntriesOfHomalgMatrixAsListList( UnderlyingMatrix(
+            family.constantTerms[pos] + family.linearTerms[pos] ) )[1];
+    end;
+    return AlgebroidFromDataTables( FP_LINEAR_TABLES_FOR_HOMS( A, homs, product ) );
 end );

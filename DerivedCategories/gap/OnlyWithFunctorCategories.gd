@@ -70,3 +70,34 @@ DeclareOperation( "HochschildCupProductOrFail", [ IsFpAlgebroidFromDataTables, I
 #! to degree p+q-1. In degree one the first derivation acts on the
 #! output of the second, minus the reverse composition.
 DeclareOperation( "GerstenhaberBracketOrFail", [ IsFpAlgebroidFromDataTables, IsInt, IsInt ] );
+
+#! @Description
+#! Lift a map into degree n cohomology to normalized cochains. Rows
+#! can represent several classes at once. The lift need not be canonical.
+DeclareOperation( "HochschildCocycleRepresentativeOrFail", [ IsFpAlgebroidFromDataTables, IsInt, IsCapCategoryMorphism ] );
+#! @Description
+#! Project a map into degree n cochains to cohomology, returning fail
+#! if its image is not contained in the cocycles.
+DeclareOperation( "HochschildCohomologyClassOrFail", [ IsFpAlgebroidFromDataTables, IsInt, IsCapCategoryMorphism ] );
+#! @Description
+#! Native GAP Lie algebra of outer derivations in the ordered row
+#! basis of degree one, over internal finite fields or the rationals.
+DeclareAttribute( "HochschildCohomologyLieAlgebraOrFail", IsFpAlgebroidFromDataTables );
+#! @Description
+#! Native GAP left module on degree n cohomology for the preceding
+#! Lie algebra. The action is the degree (1,n) Gerstenhaber bracket.
+DeclareOperation( "HochschildCohomologyModuleOrFail", [ IsFpAlgebroidFromDataTables, IsInt ] );
+
+#! @Description
+#! For a map into HH^2 return the lifted cochain, normalized pairs,
+#! constant products and their linear corrections in the same order.
+DeclareOperation( "InfinitesimalDeformationOrFail", [ IsFpAlgebroidFromDataTables, IsCapCategoryMorphism ] );
+#! @Description
+#! Given a single class from the tensor unit into HH^2, return
+#! the obstruction in HH^3 to extending through second order.
+DeclareOperation( "SecondOrderDeformationObstructionOrFail", [ IsFpAlgebroidFromDataTables, IsCapCategoryMorphism ] );
+#! @Description
+#! For a single class construct the data-table algebroid with the
+#! lifted linear correction added to multiplication. Return fail
+#! if that product requires higher corrections to be associative.
+DeclareOperation( "LinearDeformationAlgebroidOrFail", [ IsFpAlgebroidFromDataTables, IsCapCategoryMorphism ] );
