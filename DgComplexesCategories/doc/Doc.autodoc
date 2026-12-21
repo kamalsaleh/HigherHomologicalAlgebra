@@ -1028,3 +1028,21 @@ Use <C>DgComponentAt</C> to evaluate mixed families. Closed degree-zero
 families convert to ordinary CAP natural transformations via
 <C>AsCapNaturalTransformation</C> and can then be evaluated with
 <C>ApplyNaturalTransformation</C>.
+
+@Chapter Finitely supported graded morphisms
+@Section Odd arrows in the enveloping category
+Let $a:X\to Y$ be a closed arrow of degree one, and put $b=a^{op}$.
+The enveloping category of this two-object example has four objects.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+(Y^{op},X)&\stackrel{b\otimes 1}{\longrightarrow}&(X^{op},X)\\
+{\scriptstyle 1\otimes a}\big\downarrow&&\big\downarrow{\scriptstyle 1\otimes a}\\
+(Y^{op},Y)&\stackrel{b\otimes 1}{\longrightarrow}&(X^{op},Y)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The path changing the first coordinate and then the second gives b tensor a. The other path gives its negative.</Alt>
+The upper path gives $b\otimes a$. The lower path crosses two odd
+arrows and gives $-b\otimes a$. The example TensorVertices checks
+both paths, the degree of the product and the empty reverse basis.
