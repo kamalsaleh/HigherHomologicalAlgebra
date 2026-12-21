@@ -177,7 +177,7 @@ InstallMethodWithCache( DgHochschildBasisLabels, [ IsCapCategory, IsInt, IsInt ]
 
 # Evaluate d phi - (-1)^n phi d_bar on free generators. Moving a
 # left coefficient past a cochain of internal degree n-p costs a sign.
-BindGlobal( "_DG_HH_DIFFERENTIAL", function ( data, rows, cols, n )
+BindGlobal( "_DG_HH_DIFFERENTIAL", function ( data, rows, cols, n, action )
     local generators, inputs, terms;
     generators := Filtered( data.strings, s -> ForAny( cols, t -> t[1] = s[1] and t[2] = s[2] ) );
     inputs := List( generators, s -> _DG_BAR_DIFFERENTIAL( Concatenation(
@@ -202,7 +202,7 @@ BindGlobal( "_DG_HH_DIFFERENTIAL", function ( data, rows, cols, n )
                 a := w[1];
                 if Range( a ) = t[1] and w{[2..Length( w )-1]} = t[2] then
                     sign := (-1)^(n+1+(n-Length( t[2] ))*DegreeOfHomogeneousMorphismOrFail( a ));
-                    output := PreCompose( PreCompose( a, t[3] ), Last( w ) );
+                    output := PreCompose( PreCompose( action( a ), t[3] ), action( Last( w ) ) );
                     expand( generators[i][1], generators[i][2], output, sign*pair[1] );
                 fi;
             od;
@@ -212,16 +212,20 @@ BindGlobal( "_DG_HH_DIFFERENTIAL", function ( data, rows, cols, n )
     return _DG_BAR_MATRIX( rows, cols, terms );
 end );
 
-InstallMethodWithCache( DgHochschildCochains, [ IsCapCategory, IsInt ],
-  function ( C, p )
-    local data, labels, degrees, slice, d, ch;
-    data := DgBarData( C, p );
-    labels := _DG_HH_LABELS( data );
+BindGlobal( "_DG_HH_COMPLEX", function ( data, labels, action )
+    local degrees, slice, d, ch;
     degrees := Concatenation( [ 0 ], List( labels, _DG_HH_DEGREE ) );
     slice := AsZFunction( n -> Filtered( labels, t -> _DG_HH_DEGREE( t ) = n ) );
-    d := AsZFunction( n -> _DG_HH_DIFFERENTIAL( data, slice[n], slice[n+1], n ) );
+    d := AsZFunction( n -> _DG_HH_DIFFERENTIAL( data, slice[n], slice[n+1], n, action ) );
     ch := ComplexesCategoryByCochains( _dgcomplexes_PresentationRows );
     return CreateComplex( ch, ApplyMap( d, Source ), d, Minimum( degrees ), Maximum( degrees ) );
+end );
+
+InstallMethodWithCache( DgHochschildCochains, [ IsCapCategory, IsInt ],
+  function ( C, p )
+    local data;
+    data := DgBarData( C, p );
+    return _DG_HH_COMPLEX( data, _DG_HH_LABELS( data ), IdFunc );
 end );
 
 InstallMethod( DgHochschildCohomologyAtOrFail, [ IsCapCategory, IsInt, IsInt ],

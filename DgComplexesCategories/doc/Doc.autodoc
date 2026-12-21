@@ -1563,3 +1563,94 @@ three and adjusted degree zero. Length two suffices for degree one.
 The Kronecker example reconstructs the columns, projections and their
 differentials from the two-term complex, then checks negative
 transpose on all four matrix units without supplying mixed relations.
+
+@Chapter Hochschild transport along DG quasi-equivalences
+@Section Why use graph coefficients
+Let $F:A\to B$ be a strict linear DG functor. In the applications
+below a map on Hom complexes may kill a nonzero boundary. Its
+inverse on cochains need not exist. Use the bimodule
+$M_F(X,Y)=B(FX,FY)$ over $A$, with both actions given by $F$.
+The normalized bar implementation changes the output basis and
+applies $F$ to the two outer coefficients. The interior strings and
+the signs in the differential are unchanged.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ C^*(A,A)& &C^*(B,B)\\
+ {\scriptstyle F_*}\searrow &&\swarrow{\scriptstyle F^*}\\
+ & C^*(A,M_F)&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Apply F to the output of a source cochain, or apply F to all inputs of a target cochain. The results have the same coefficient bimodule.</Alt>
+<C>DgHochschildGraphMaps</C> returns these maps in left-to-right
+order. At length zero the second map uses the image of the specified
+vertex. At positive length it expands each input in the target
+basis. Normalization discards identity components.
+
+For a quasi-equivalence the forward transport $T$ satisfies
+$H(F^*)T=H(F_*)$ in conventional function notation. In CAP the
+formula is <C>PreCompose( left, InverseForMorphisms( right ) )</C>.
+The middle complex is used only for comparison. No insertion of
+a target-valued output into a source-valued input is required.
+
+@Section Verifying the comparison
+The implementation checks quasi-isomorphisms on every ordered
+pair of Hom complexes using <C>IsQuasiIsomorphism</C>. For a target
+vertex $Y$ missing from the image, provide a tuple $[a,b,h,k]$.
+Here $a:FX\to Y$ and $b:Y\to FX$ are closed maps of degree zero,
+and $h,k$ have degree minus one. In diagrammatic order the two
+equations are
+<Display><![CDATA[
+ D(h)=ab-1_{FX},\qquad D(k)=ba-1_Y .
+]]></Display>
+Supply one such tuple per missing vertex in the optional list.
+Failure to supply a witness leaves essential surjectivity unverified.
+
+Both endpoint degrees need the usual bar length certificates.
+Postcomposition is a quasi-isomorphism already at each finite stage.
+Indeed, filter by length. On each associated graded piece the map
+applies a Hom quasi-isomorphism to outputs of multilinear maps
+from a bounded complex of vector spaces. This preserves
+quasi-isomorphisms over the ground field. Thus the source certificate
+also controls the graph comparison in that degree. The code checks
+both induced maps for invertibility before returning the transport.
+
+For a source cocycle $f$ the constructive version returns $[g,h]$.
+The first component is a target cocycle. The second is a graph
+cochain one degree lower, satisfying
+<Display><![CDATA[
+ F_* f-F^*g=D(h).
+]]></Display>
+The computation lifts the transported class through the target
+cycle quotient and solves the final equation by a CAP lift.
+The example GraphSquare checks a nonzero primitive and verifies
+the cup product, Lie bracket and action on degree two on bases.
+
+@Section From the tilted block to the ordinary algebra
+For a nonpositive DG category $E$ concentrated in cohomology
+degree zero, form each quotient by the image of the incoming
+differential in degree zero. All degree-zero maps are cycles, so
+the Leibniz rule makes these images an ideal in degree zero.
+The constructor keeps the vertex list, rejects an identity that
+vanishes in the quotient and includes the identity class in each
+endomorphism basis. It lifts coordinates, composes in $E$, and
+projects the product. The lift is only a linear section.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+ &HH^n(C)&\\
+ {\scriptstyle i^*}\swarrow&&\searrow{\scriptstyle j^*}\\
+ HH^n(A)&&HH^n(E)\\
+ {\scriptstyle\Psi}\searrow&&\swarrow{\scriptstyle T_\pi}\\
+ &HH^n(H^0E)&
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Invert the original restriction, restrict to the tilted block and transport along its degree-zero projection.</Alt>
+Here $C$ is the triangular category from the tilting construction.
+<C>DgOrdinaryTiltingComparisonAtOrFail</C> computes $\Psi$.
+The ordinary target is the range of <C>DgH0ProjectionFunctorOrFail</C>
+on the tilted block. Generation by the tilting collection remains a
+hypothesis. As for the other bar operations, use finite homogeneous
+rational bases containing the identities.

@@ -22,7 +22,7 @@ end );
 
 # The same table of ambient bases serves the triangle and both diagonal
 # blocks. Indices distinguish coincident complexes at different vertices.
-BindGlobal( "_DG_TILTING_BLOCK", function ( name, objects, bases )
+BindGlobal( "_DG_COORDINATE_BLOCK", function ( name, objects, bases, project, quotient )
     local C, ambient, indices, block, coordinates, degrees, element, realize, encode, F;
     ambient := CapCategory( objects[1] );
     indices := [1..Length( objects )];
@@ -43,7 +43,7 @@ BindGlobal( "_DG_TILTING_BLOCK", function ( name, objects, bases )
     AddIsWellDefinedForObjects( C, { C, X } -> ObjectDatum( X ) in indices );
     AddIsEqualForObjects( C, { C, X, Y } -> ObjectDatum( X ) = ObjectDatum( Y ) );
     block := { X, Y } -> bases[ObjectDatum( X )][ObjectDatum( Y )];
-    coordinates := List( bases, row -> List( row, B -> List( B, CoefficientsOfMorphism ) ) );
+    coordinates := List( bases, row -> List( row, B -> List( B, project ) ) );
     degrees := List( bases, row -> List( row, B -> List( B, DegreeOfHomogeneousMorphismOrFail ) ) );
     AddMorphismConstructor( C, function ( C, X, v, Y )
         if Length( v ) <> Length( block( X, Y ) ) or not ForAll( v, IsRat ) then
@@ -85,18 +85,27 @@ BindGlobal( "_DG_TILTING_BLOCK", function ( name, objects, bases )
         local matrix;
         matrix := coordinates[ObjectDatum( X )][ObjectDatum( Y )];
         if IsEmpty( matrix ) then
-            if not IsZeroForMorphisms( f ) then
+            if not ForAll( project( f ), IsZero ) then
                 Error( "nonzero map in a missing triangular block" );
             fi;
             return ZeroMorphism( X, Y );
         fi;
-        return MorphismConstructor( C, X, SolutionMat( matrix, CoefficientsOfMorphism( f ) ), Y );
+        return MorphismConstructor( C, X, SolutionMat( matrix, project( f ) ), Y );
     end;
     AddPreCompose( C, { C, f, g } -> encode( Source( f ),
         PreCompose( realize( f ), realize( g ) ), Range( g ) ) );
     AddDifferentialOfMorphism( C, { C, f } -> encode( Source( f ),
         DifferentialOfMorphism( realize( f ) ), Range( f ) ) );
     Finalize( C );
+    # For quotient coordinates the chosen linear section need not
+    # preserve products. Only the projection is a DG functor.
+    if quotient then
+        F := CapFunctor( "Projection onto degree-zero cohomology", ambient, C );
+        AddObjectFunction( F, X -> ObjectConstructor( C, Position( objects, X ) ) );
+        AddMorphismFunction( F, encode );
+        SetIsDgFunctor( F, true );
+        return F;
+    fi;
     F := CapFunctor( "Realization in total DG complexes", C, ambient );
     AddObjectFunction( F, X -> objects[ObjectDatum( X )] );
     AddMorphismFunction( F, { X, f, Y } -> realize( f ) );
@@ -104,6 +113,9 @@ BindGlobal( "_DG_TILTING_BLOCK", function ( name, objects, bases )
     SetDgTiltingRealization( C, F );
     return C;
 end );
+
+BindGlobal( "_DG_TILTING_BLOCK", { name, objects, bases } ->
+    _DG_COORDINATE_BLOCK( name, objects, bases, CoefficientsOfMorphism, false ) );
 
 BindGlobal( "_DG_TILTING_COMPLEX", function ( X )
     if IsCochainComplex( X ) then

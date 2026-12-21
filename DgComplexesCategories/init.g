@@ -29,3 +29,4 @@ ReadPackage( "DgComplexesCategories", "gap/Bar.gd" );
 ReadPackage( "DgComplexesCategories", "gap/Gerstenhaber.gd" );
 ReadPackage( "DgComplexesCategories", "gap/Morita.gd" );
 ReadPackage( "DgComplexesCategories", "gap/Tilting.gd" );
+ReadPackage( "DgComplexesCategories", "gap/QuasiEquivalences.gd" );
