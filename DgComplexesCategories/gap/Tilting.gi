@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Choose homogeneous bases of the good truncation. When every degree
+# zero boundary vanishes, cycles alone already give a strict model.
+BindGlobal( "_DG_TILTING_CYCLES", function ( X, Y, H )
+    local U, Z;
+    U := DistinguishedObjectOfHomomorphismStructure( CapCategory( X ) );
+    Z := CocyclesEmbeddingAt( H, 0 );
+    return List( BasisOfExternalHom( ObjectDatum( U )[0], Source( Z ) ), v ->
+        HomStructure( X, Y, DgHomCoordinateMorphism( U, HomStructure( X, Y ), 0, PreCompose( v, Z ) ) ) );
+end );
+
+# Replace one pivot by the identity. Normalized bar coordinates require
+# the identity itself, even for a decomposable stalk or a complex.
+BindGlobal( "_DG_TILTING_UNITAL", function ( X, basis )
+    local e, c, pivot;
+    e := IdentityMorphism( X );
+    c := SolutionMat( List( basis, CoefficientsOfMorphism ), CoefficientsOfMorphism( e ) );
+    pivot := PositionProperty( c, r -> not IsZero( r ) );
+    return Concatenation( [ e ], basis{Difference( [1..Length( basis )], [ pivot ] )} );
+end );
+
+# The same table of ambient bases serves the triangle and both diagonal
+# blocks. Indices distinguish coincident complexes at different vertices.
+BindGlobal( "_DG_TILTING_BLOCK", function ( name, objects, bases )
+    local C, ambient, indices, block, coordinates, degrees, element, realize, encode, F;
+    ambient := CapCategory( objects[1] );
+    indices := [1..Length( objects )];
+    C := CreateCapCategory( name, IsDgTiltingBlockCategory, IsDgTiltingVertex,
+        IsDgTiltingMap, IsCapCategoryTwoCell );
+    SetIsDgCategory( C, true );
+    SetIsObjectFiniteCategory( C, true );
+    SetCommutativeSemiringOfLinearCategory( C, _dgcomplexes_PresentationField );
+    SetIsLinearCategoryOverCommutativeRingWithFinitelyGeneratedFreeExternalHoms( C, true );
+    AddObjectConstructor( C, function ( C, i )
+        if not i in indices then
+            Error( "unknown tilting vertex" );
+        fi;
+        return CreateCapCategoryObjectWithAttributes( C, DgTiltingIndex, i );
+    end );
+    AddObjectDatum( C, { C, X } -> DgTiltingIndex( X ) );
+    AddSetOfObjectsOfCategory( C, C -> List( indices, i -> ObjectConstructor( C, i ) ) );
+    AddIsWellDefinedForObjects( C, { C, X } -> ObjectDatum( X ) in indices );
+    AddIsEqualForObjects( C, { C, X, Y } -> ObjectDatum( X ) = ObjectDatum( Y ) );
+    block := { X, Y } -> bases[ObjectDatum( X )][ObjectDatum( Y )];
+    coordinates := List( bases, row -> List( row, B -> List( B, CoefficientsOfMorphism ) ) );
+    degrees := List( bases, row -> List( row, B -> List( B, DegreeOfHomogeneousMorphismOrFail ) ) );
+    AddMorphismConstructor( C, function ( C, X, v, Y )
+        if Length( v ) <> Length( block( X, Y ) ) or not ForAll( v, IsRat ) then
+            Error( "expected one rational coefficient per basis map" );
+        fi;
+        return CreateCapCategoryMorphismWithAttributes( C, X, Y, DgTiltingCoordinates, Immutable( v ) );
+    end );
+    AddMorphismDatum( C, { C, f } -> DgTiltingCoordinates( f ) );
+    AddIsWellDefinedForMorphisms( C, { C, f } ->
+        Length( MorphismDatum( f ) ) = Length( block( Source( f ), Range( f ) ) ) );
+    AddIsEqualForMorphisms( C, { C, f, g } -> MorphismDatum( f ) = MorphismDatum( g ) );
+    AddIsCongruentForMorphisms( C, { C, f, g } -> MorphismDatum( f ) = MorphismDatum( g ) );
+    AddBasisOfExternalHom( C, { C, X, Y } -> List( IdentityMat( Length( block( X, Y ) ) ),
+        v -> MorphismConstructor( C, X, v, Y ) ) );
+    AddCoefficientsOfMorphism( C, { C, f } -> MorphismDatum( f ) );
+    AddZeroMorphism( C, { C, X, Y } -> MorphismConstructor( C, X, List( block( X, Y ), b -> 0 ), Y ) );
+    AddIdentityMorphism( C, { C, X } -> BasisOfExternalHom( X, X )[1] );
+    AddIsZeroForMorphisms( C, { C, f } -> ForAll( MorphismDatum( f ), IsZero ) );
+    element := { f, v } -> MorphismConstructor( C, Source( f ), v, Range( f ) );
+    AddAdditionForMorphisms( C, { C, f, g } -> element( f, MorphismDatum( f ) + MorphismDatum( g ) ) );
+    AddAdditiveInverseForMorphisms( C, { C, f } -> element( f, -MorphismDatum( f ) ) );
+    AddMultiplyWithElementOfCommutativeSemiringForMorphisms( C,
+        { C, r, f } -> element( f, r * MorphismDatum( f ) ) );
+    AddDegreeHullOfMorphism( C, { C, f } ->
+        Set( degrees[ObjectDatum( Source( f ) )][ObjectDatum( Range( f ) )] ) );
+    AddHomogeneousComponentOfMorphism( C, function ( C, f, n )
+        local d;
+        d := degrees[ObjectDatum( Source( f ) )][ObjectDatum( Range( f ) )];
+        return element( f, ListN( MorphismDatum( f ), d, function ( c, i )
+            if n = i then
+                return c;
+            fi;
+            return 0;
+        end ) );
+    end );
+    realize := f -> LinearCombinationOfMorphisms( ambient, objects[ObjectDatum( Source( f ) )],
+        MorphismDatum( f ), block( Source( f ), Range( f ) ), objects[ObjectDatum( Range( f ) )] );
+    encode := function ( X, f, Y )
+        local matrix;
+        matrix := coordinates[ObjectDatum( X )][ObjectDatum( Y )];
+        if IsEmpty( matrix ) then
+            if not IsZeroForMorphisms( f ) then
+                Error( "nonzero map in a missing triangular block" );
+            fi;
+            return ZeroMorphism( X, Y );
+        fi;
+        return MorphismConstructor( C, X, SolutionMat( matrix, CoefficientsOfMorphism( f ) ), Y );
+    end;
+    AddPreCompose( C, { C, f, g } -> encode( Source( f ),
+        PreCompose( realize( f ), realize( g ) ), Range( g ) ) );
+    AddDifferentialOfMorphism( C, { C, f } -> encode( Source( f ),
+        DifferentialOfMorphism( realize( f ) ), Range( f ) ) );
+    Finalize( C );
+    F := CapFunctor( "Realization in total DG complexes", C, ambient );
+    AddObjectFunction( F, X -> objects[ObjectDatum( X )] );
+    AddMorphismFunction( F, { X, f, Y } -> realize( f ) );
+    SetIsDgFunctor( F, true );
+    SetDgTiltingRealization( C, F );
+    return C;
+end );
+
+BindGlobal( "_DG_TILTING_COMPLEX", function ( X )
+    if IsCochainComplex( X ) then
+        return AsDgCochainComplex( X );
+    fi;
+    return X;
+end );
+
+InstallMethod( DgTiltingCategoryOrFail, [ IsList, IsList ],
+  function ( projectives, summands )
+    local dg, V, A, k, stalks, objects, left, right, all, hom, cyclesOnly,
+          basis, bases, C, embedding, mixed;
+    summands := List( summands, _DG_TILTING_COMPLEX );
+    if IsEmpty( projectives ) or IsEmpty( summands ) or not IsDgCochainComplex( summands[1] ) then
+        return fail;
+    fi;
+    dg := CapCategory( summands[1] );
+    A := UnderlyingCategory( dg );
+    if not ForAll( projectives, X -> IsCapCategoryObject( X ) and IsIdenticalObj( CapCategory( X ), A ) )
+       or not ForAll( summands, X -> IsDgCochainComplex( X ) and IsIdenticalObj( CapCategory( X ), dg )
+          and HasLowerBoundOfDgComplex( X ) and HasUpperBoundOfDgComplex( X )
+          and IsWellDefinedForObjects( X ) ) then
+        return fail;
+    fi;
+    V := TotalDgCategory( dg );
+    if not CanCompute( V, "BasisOfExternalHom" ) or not CanCompute( V, "CoefficientsOfMorphism" ) then
+        return fail;
+    fi;
+    k := CommutativeSemiringOfLinearCategory( V );
+    if not ( IsRationals( k ) or ( HasIsRationalsForHomalg( k ) and IsRationalsForHomalg( k ) ) ) then
+        return fail;
+    fi;
+    stalks := List( projectives, X -> DgCochainComplex( dg, [ UniversalMorphismIntoZeroObject( X ) ], 0 ) );
+    objects := List( Concatenation( stalks, summands ), X -> ObjectConstructor( V, X ) );
+    if ForAny( objects, X -> IsZeroForMorphisms( IdentityMorphism( X ) ) ) then
+        return fail;
+    fi;
+    left := [1..Length( stalks )];
+    all := [1..Length( objects )];
+    right := Difference( all, left );
+    hom := List( summands, X -> List( summands, Y -> AsCochainComplex( HomStructure( X, Y ) ) ) );
+    if ForAny( Concatenation( hom ), H -> ForAny( CohomologySupport( H ), n -> n <> 0 ) ) then
+        return fail;
+    fi;
+    cyclesOnly := ForAll( Concatenation( hom ), H -> IsZeroForObjects( CoboundariesAt( H, 0 ) ) );
+    basis := function ( i, j )
+        local X, Y, B, H;
+        X := objects[i];
+        Y := objects[j];
+        if i in left then
+            B := BasisOfExternalHom( X, Y );
+        elif j in left then
+            return [];
+        else
+            H := hom[i-Length( left )][j-Length( left )];
+            B := _DG_TILTING_CYCLES( X, Y, H );
+            if not cyclesOnly then
+                B := Concatenation( B, Filtered( BasisOfExternalHom( X, Y ),
+                    f -> DegreeOfHomogeneousMorphismOrFail( f ) < 0 ) );
+            fi;
+        fi;
+        if i = j then
+            return _DG_TILTING_UNITAL( X, B );
+        fi;
+        return B;
+    end;
+    bases := List( all, i -> List( all, j -> basis( i, j ) ) );
+    C := _DG_TILTING_BLOCK( "Triangular DG category of complexes", objects, bases );
+    # One common shift on the right block leaves all its degrees
+    # unchanged. A composable string crosses the mixed block at most once.
+    mixed := Concatenation( List( Cartesian( left, right ), t -> bases[t[1]][t[2]] ) );
+    if not IsEmpty( mixed ) then
+        SetDgBarVertexWeights( C, Concatenation( List( left, i -> 0 ),
+            ListWithIdenticalEntries( Length( right ), Maximum( List( mixed, DegreeOfHomogeneousMorphismOrFail ) ) ) ) );
+    fi;
+    embedding := function ( indices, name )
+        local D, F;
+        D := _DG_TILTING_BLOCK( name, objects{indices}, List( bases{indices}, row -> row{indices} ) );
+        F := CapFunctor( name, D, C );
+        AddObjectFunction( F, X -> ObjectConstructor( C, indices[ObjectDatum( X )] ) );
+        AddMorphismFunction( F, { X, f, Y } -> MorphismConstructor( C, X, MorphismDatum( f ), Y ) );
+        SetIsDgFunctor( F, true );
+        return F;
+    end;
+    SetDgTiltingEmbeddings( C, Pair( embedding( left, "Projective block" ), embedding( right, "Tilted block" ) ) );
+    return C;
+end );
+
+InstallMethod( DgTiltingCategoryOrFail, [ IsList ],
+  function ( summands )
+    local A;
+    summands := List( summands, _DG_TILTING_COMPLEX );
+    if IsEmpty( summands ) or not IsDgCochainComplex( summands[1] ) then
+        return fail;
+    fi;
+    A := UnderlyingCategory( CapCategory( summands[1] ) );
+    if not CanCompute( A, "AdditiveGenerators" ) then
+        return fail;
+    fi;
+    return DgTiltingCategoryOrFail( AdditiveGenerators( A ), summands );
+end );
+
+InstallMethod( DgTiltingCategoryOrFail, [ IsCochainComplex ], T -> DgTiltingCategoryOrFail( [ T ] ) );
+InstallMethod( DgTiltingCategoryOrFail, [ IsDgCochainComplex ], T -> DgTiltingCategoryOrFail( [ T ] ) );
+
+InstallMethod( DgTiltingComparisonAtOrFail, [ IsDgTiltingBlockCategory, IsInt, IsInt ],
+  function ( C, p, n )
+    local pair;
+    if not HasDgTiltingEmbeddings( C ) then
+        return fail;
+    fi;
+    pair := DgTiltingEmbeddings( C );
+    return DgMoritaComparisonAtOrFail( pair[1], pair[2], p, n );
+end );

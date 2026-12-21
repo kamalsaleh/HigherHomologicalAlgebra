@@ -3,6 +3,7 @@
 #! @Chapter The DG bar resolution
 #! @Section The normalized two-sided bar construction
 
+DeclareAttribute( "DgBarVertexWeights", IsCapCategory );
 DeclareOperationWithCache( "DgBarData", [ IsCapCategory, IsInt ] );
 
 #! @Description

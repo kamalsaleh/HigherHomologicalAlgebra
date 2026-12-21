@@ -6,7 +6,7 @@ BindGlobal( "_DG_BAR_TOTAL", w -> _DG_BAR_DEGREE( w ) - Length( w ) + 2 );
 # A normalized string is [initial vertex, interior letters, final vertex].
 InstallMethodWithCache( DgBarData, [ IsCapCategory, IsInt ],
   function ( C, p )
-    local vertices, arrows, letters, strings, layer, extend, i;
+    local vertices, arrows, letters, strings, layer, extend, i, degree, weights;
     if p < 0 then
         Error( "expected a nonnegative bar length" );
     fi;
@@ -28,9 +28,17 @@ InstallMethodWithCache( DgBarData, [ IsCapCategory, IsInt ],
             break;
         fi;
     od;
+    # Vertex weights telescope on every string and on its output, so
+    # these adjusted degrees give exactly the same total cochain degree.
+    degree := DegreeOfHomogeneousMorphismOrFail;
+    if HasDgBarVertexWeights( C ) then
+        weights := DgBarVertexWeights( C );
+        degree := a -> DegreeOfHomogeneousMorphismOrFail( a ) +
+            weights[Position( vertices, Source( a ) )] - weights[Position( vertices, Range( a ) )];
+    fi;
     return rec( strings := strings, complete := IsEmpty( layer ),
-        nonpositive := ForAll( letters, a -> DegreeOfHomogeneousMorphismOrFail( a ) <= 0 ),
-        minimum := Minimum( Concatenation( [ 0 ], List( arrows, DegreeOfHomogeneousMorphismOrFail ) ) ) );
+        nonpositive := ForAll( letters, a -> degree( a ) <= 0 ),
+        minimum := Minimum( Concatenation( [ 0 ], List( arrows, degree ) ) ) );
 end );
 
 # Expand a single tensor slot. Interior identity terms vanish in the

@@ -30,3 +30,4 @@ ReadPackage( "DgComplexesCategories", "gap/Bimodules.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Bar.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Gerstenhaber.gi" );
 ReadPackage( "DgComplexesCategories", "gap/Morita.gi" );
+ReadPackage( "DgComplexesCategories", "gap/Tilting.gi" );

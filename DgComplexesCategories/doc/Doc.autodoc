@@ -1482,3 +1482,84 @@ strings. The example verifies the cup and bracket on every pair of
 degree-one basis elements and the action on every degree-two basis
 element. This computes the square via the factors without assembling
 the eight-object triangular bar complex.
+
+@Chapter The common DG category of a tilting complex
+@Section Two blocks and a complex of mixed maps
+Start with a bounded complex $T$ or a nonempty family of its summands.
+The single-complex constructor keeps one tilted vertex. Supply the
+summands separately to keep their individual vertices. Ordinary
+cochain complexes are converted by <C>AsDgCochainComplex</C>.
+The underlying additive category must support finite rational Hom
+coordinates and complexes with a computable Hom structure.
+<C>AdditiveGenerators</C> supplies the original vertices. The
+two-argument constructor accepts an explicit list of nonzero objects
+in the underlying additive category and puts them in degree zero.
+
+For every pair of summands the constructor computes the cohomology
+support of the full Hom complex. A nonzero group outside degree zero
+causes failure. The constructor also rejects zero complexes with
+empty identity coordinates. Self-orthogonality alone does not imply
+generation. The caller must know that the original objects generate
+the projectives and that the tilted collection generates their
+bounded homotopy category to interpret the comparison as derived Morita
+transport.
+
+Write $P_i$ for projective stalks and $T_j$ for tilted complexes.
+The first argument indexes rows and the second indexes columns.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{c|cc}
+ {\rm Hom}_C &P_j&T_j\\ \hline
+ P_i&{\rm Hom}(P_i,P_j)&{\rm Hom}_{dg}(P_i,T_j)\\
+ T_i&0&B(T_i,T_j)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Projective to tilted maps form the entire ambient Hom complex. The reverse Hom is zero. Both diagonal blocks embed fully.</Alt>
+Equality of vertices uses their positions. Even if a tilted summand
+is literally an original stalk, it has a separate vertex. The
+realization functor forgets these tags. Ambient composition and
+differentials are computed by <C>PreCompose</C> and
+<C>DifferentialOfMorphism</C> on total complexes. A homogeneous
+change of basis includes each identity explicitly for normalization.
+
+@Section Why the tilted block can have negative degrees
+Let $E$ denote the full DG category on the tilted objects. If there
+are no boundaries in degree zero in any Hom, $B=Z^0 E$ realizes
+the ordinary tilted category directly. Otherwise use the good
+nonpositive truncation in every Hom. It has all negative terms,
+the cycles in degree zero, and zero positive terms.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccccccc}
+ B(X,Y)&:&\cdots&\longrightarrow&E^{-1}(X,Y)&\longrightarrow&Z^0E(X,Y)\\
+ &&&&\big\downarrow&&\big\downarrow\\
+ H^0E(X,Y)&:&\cdots&\longrightarrow&0&\longrightarrow&H^0E(X,Y)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">The truncation maps onto degree-zero cohomology by killing negative degrees and projecting the cycles modulo boundaries.</Alt>
+The inclusion into $E$ and projection to $H^0E$ are quasi-isomorphisms
+on Hom complexes by self-orthogonality. Using actual cycles and
+negative maps gives a strict action on mixed Homs without choosing
+multiplicative representatives modulo homotopy.
+<C>DgTiltingComparisonAtOrFail</C> targets the Hochschild cohomology
+of this DG block. It does not compute a further cochain comparison
+with a separately presented ordinary endomorphism algebra.
+
+@Section A length bound compatible with shifting
+A normalized string crosses from the projective to the tilted block
+at most once. Put weight zero on the projectives and the largest
+mixed degree on every tilted vertex. For the length certificate only,
+measure an arrow $a:X\to Y$ by
+$|a|'=|a|+w(X)-w(Y)$. All adjusted degrees are nonpositive.
+The vertex correction on an input string telescopes to the correction
+on its output, so the total Hochschild degree is unchanged. The
+usual nonpositive bar bound therefore applies with the adjusted
+minimum. No sign, differential or actual grading is modified.
+
+In the shifted dual numbers example both mixed maps have degree
+three and adjusted degree zero. Length two suffices for degree one.
+The Kronecker example reconstructs the columns, projections and their
+differentials from the two-term complex, then checks negative
+transpose on all four matrix units without supplying mixed relations.
