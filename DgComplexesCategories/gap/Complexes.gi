@@ -4,39 +4,6 @@
 # Implementations
 #
 
-#############################################
-#
-#  Representations, families and types
-#
-#############################################
-
-
-DeclareRepresentation( "IsDgChainComplexRep",
-                       IsComponentObjectRep and IsAttributeStoringRep,
-                       [ ] );
-
-DeclareRepresentation( "IsDgCochainComplexRep",
-                       IsComponentObjectRep and IsAttributeStoringRep,
-                       [ ] );
-
-BindGlobal( "FamilyOfDgChainComplexes",
-            NewFamily( "dg chain complexes" ) );
-
-
-BindGlobal( "FamilyOfDgCochainComplexes",
-            NewFamily( "dg cochain complexes" ) );
-
-BindGlobal( "TheTypeOfDgChainComplexes",
-            NewType( FamilyOfDgChainComplexes,
-                     IsDgChainComplex and IsDgChainComplexRep ) );
-
-BindGlobal( "TheTypeOfDgCochainComplexes",
-            NewType( FamilyOfDgCochainComplexes,
-                     IsDgCochainComplex and IsDgCochainComplexRep ) );
-
-
-##################
-
 ##
 InstallMethod( DgCochainComplex,
         [ IsDgCochainComplexCategory, IsZFunction ],

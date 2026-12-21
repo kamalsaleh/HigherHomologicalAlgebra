@@ -4,30 +4,6 @@
 # Implementations
 #
 
-DeclareRepresentation( "IsDgChainComplexMorphismRep",
-                       IsComponentObjectRep and IsAttributeStoringRep,
-                       [] );
-
-DeclareRepresentation( "IsDgCochainMorphismRep",
-                       IsComponentObjectRep and IsAttributeStoringRep,
-                       [] );
-
-BindGlobal( "FamilyOfDgChainComplexMorphisms",
-            NewFamily( "dg chain morphisms" ) );
-
-
-BindGlobal( "FamilyOfDgCochainComplexMorphisms",
-            NewFamily( "dg cochain morphisms" ) );
-
-BindGlobal( "TheTypeOfDgChainMorphisms",
-            NewType( FamilyOfDgChainComplexMorphisms,
-                     IsDgChainComplexMorphism and IsDgChainComplexMorphismRep ) );
-
-BindGlobal( "TheTypeOfDgCochainMorphisms",
-            NewType( FamilyOfDgCochainComplexMorphisms,
-                     IsDgCochainComplexMorphism and IsDgCochainMorphismRep ) );
-
-
 ##
 InstallOtherMethodForCompilerForCAP( DgCochainComplexMorphism,
             [ IsDgCochainComplexCategory, IsDgCochainComplex, IsDgCochainComplex, IsList, IsList ],
