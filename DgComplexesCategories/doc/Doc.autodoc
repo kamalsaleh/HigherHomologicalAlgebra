@@ -419,6 +419,42 @@ the second factor by the degree of the first before composing.
 @Section Multiplying classes in opposite degrees
 @InsertChunk DgGradedProduct
 
+@Section From shifted simples to a tilting algebra for A2
+When can we replace a DG endomorphism algebra by an ordinary algebra
+without losing cohomology or its multiplication? We will do this for
+the quiver $a\to b$ over $k=\mathbb Q$. The answer will be the
+algebra of upper triangular two by two matrices.
+
+Write $A,B$ for the contravariant representable projectives and
+$x:A\to B$ for the generating arrow. The simple at $a$ is $S_a=A$.
+The other simple has projective resolution
+$0\to A\stackrel{x}{\longrightarrow}B\to S_b\to0$.
+Take $X$ to be this two-term resolution and $Y=A[1]$.
+Why shift $A$? The extension of $S_b$ by $S_a$ then becomes an
+ordinary degree-zero cochain map $f:X\to Y$:
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{rccc}
+\text{degree}&-1&&0\\
+X:& A&\stackrel{x}{\longrightarrow}&B\\
+f:&\big\downarrow{\scriptstyle 1_A}&&\big\downarrow{\scriptstyle 0}\\
+Y:& A&\longrightarrow&0
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">X is the arrow from A to B in degrees -1 and 0. Y is A in degree -1. The map f projects onto A.</Alt>
+We will check two conditions for $T=X\oplus Y$ to be a tilting
+complex. First, its summands must generate the bounded homotopy
+category of finitely generated projectives using shifts, cones and
+direct summands. Second, $T$ must be rigid: there must be no nonzero
+maps $T\to T[n]$ in that category for $n\ne 0$.
+
+@Subsection How the two summands recover the projectives
+@InsertChunk DgFullA2
+
+@Subsection Why the endomorphism algebra is formal
+@InsertChunk DgTiltingA2
+
 @Section Full DG subcategories
 @Section The one-object case
 
