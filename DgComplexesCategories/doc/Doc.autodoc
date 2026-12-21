@@ -1095,3 +1095,61 @@ the coordinates of evaluated basis paths. This also handles bases
 ordered differently on the two sides. The construction requires a
 finite computable normal basis over the rationals. A computation of
 a Groebner basis need not terminate for an arbitrary presentation.
+
+@Chapter Right DG modules
+@Section Signed naturality and the module Hom
+For a finite rational DG category $C$ with homogeneous external bases,
+a right module is a strict linear DG functor from the signed opposite
+of $C$ to bounded complexes of rational rows. Use
+<C>DgModuleValueCategory( RightDgModules( C ) )</C> to obtain the
+target instance. Reconstructing the row category separately can give a
+different CAP category. The action callback in <C>RightDgModuleOrFail</C>
+receives original basis arrows. The constructor checks the resulting
+linear action on units, differentials and products before accepting it.
+
+For $a:X\to Y$ of degree $p$, the two routes for a module map $t$
+of degree $n$ agree up to the factor $(-1)^{np}$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+M(Y)&\stackrel{M(a^{op})}{\longrightarrow}&M(X)\\
+{\scriptstyle t_Y}\big\downarrow&&\big\downarrow{\scriptstyle t_X}\\
+N(Y)&\stackrel{N(a^{op})}{\longrightarrow}&N(X)
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Acting before applying the component at X gives the signed result of applying the component at Y and then acting.</Alt>
+<C>BasisOfExternalHom</C> computes the kernel of all these equations
+on the pointwise basis. <C>CoefficientsOfMorphism</C> solves for the
+coordinates in this kernel. Exactness witnesses are sought inside the
+kernel because arbitrary pointwise primitives can violate naturality.
+The method uses dense rational matrices and is intended for small
+examples. Use <C>MorphismConstructor( M, parts, N )</C> in vertex
+order and <C>IsWellDefinedForMorphisms</C> to check a proposed family.
+
+@Section Evaluation and extension
+Write $h_A(X)^q=C^q(X,A)$ and compose from left to right.
+With the package convention $D(f)=d_X f-(-1)^{|f|}f d_Y$, the
+differential of the row complex on a degree $q$ vector $z$ is
+$(-1)^{q+1}D(z)$. Thus $h_A(a^{op})(z)=(-1)^{pq}az$ for $z:Y\to A$,
+and the component of the Yoneda image of $f:A\to B$ sends $z$ to $zf$.
+These signs make both assignments commute with the differential.
+
+The following square uses total maps from the distinguished stalk $I$.
+<Alt Not="HTML noMathJax Text">
+<Display><![CDATA[
+\begin{array}{ccc}
+{\rm Hom}^n(h_A,M)&\stackrel{D}{\longrightarrow}&{\rm Hom}^{n+1}(h_A,M)\\
+{\scriptstyle {\rm ev}_{1_A}}\big\downarrow&&\big\downarrow{\scriptstyle {\rm ev}_{1_A}}\\
+{\rm Hom}^n(I,M(A))&\stackrel{D}{\longrightarrow}&{\rm Hom}^{n+1}(I,M(A))
+\end{array}
+]]></Display>
+</Alt>
+<Alt Only="HTML noMathJax Text">Evaluating a module map at the identity of A commutes with the Hom differential in every degree.</Alt>
+<C>DgYonedaEvaluation</C> sends $t$ to $t_A(1_A)$.
+<C>DgYonedaExtension</C> recovers the family from an element $v$ of
+degree $n$ by sending $z:X\to A$ of degree $q$ to
+$(-1)^{nq}M(z^{op})(v)$. Extend linearly for mixed degrees.
+For $M=h_B$, <C>DgYonedaPreimage</C> converts the evaluated vector
+to an arrow in $C(A,B)$. Consequently the full DG subcategory on
+the representables recovers the original graded maps and differential.
