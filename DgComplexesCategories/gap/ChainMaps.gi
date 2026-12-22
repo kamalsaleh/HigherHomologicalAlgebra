@@ -8,17 +8,9 @@
 InstallOtherMethodForCompilerForCAP( DgCochainComplexMorphism,
             [ IsDgCochainComplexCategory, IsDgCochainComplex, IsDgCochainComplex, IsList, IsList ],
 
-  function ( dgCh_cat, S, R, tilted_morphisms, pair_of_bounds )
-    
-    return CreateCapCategoryMorphismWithAttributes( dgCh_cat,
-            S,
-            R,
-            DegreeOfDgComplexMorphism, tilted_morphisms[1],
-            Morphisms, tilted_morphisms[2],
-            LowerBoundOfDgComplexMorphism, pair_of_bounds[1],
-            UpperBoundOfDgComplexMorphism, pair_of_bounds[2]
-            );
-end );
+  { dgCh_cat, S, R, data, bounds } ->
+      MorphismConstructor( dgCh_cat, S, NTuple( 4, data[1], data[2], bounds[1], bounds[2] ), R )
+);
 
 ##
 InstallOtherMethod( DgCochainComplexMorphism,
@@ -31,24 +23,25 @@ InstallOtherMethod( DgCochainComplexMorphism,
 InstallOtherMethodForCompilerForCAP( DgCochainComplexMorphism,
             [ IsDgCochainComplexCategory, IsDgCochainComplex, IsDgCochainComplex, IsList ],
         
-  function ( dgCh_cat, S, R, tilted_morphisms )
+  { dgCh_cat, S, R, data } -> DgCochainComplexMorphism( dgCh_cat, S, R, data,
+      Pair( Minimum( LowerBoundOfDgComplex( S ), LowerBoundOfDgComplex( R ) ),
+            Maximum( UpperBoundOfDgComplex( S ), UpperBoundOfDgComplex( R ) ) ) )
+);
 
-    return CreateCapCategoryMorphismWithAttributes( dgCh_cat,
-            S,
-            R,
-            DegreeOfDgComplexMorphism, tilted_morphisms[1],
-            Morphisms, tilted_morphisms[2],
-            LowerBoundOfDgComplexMorphism, Minimum( LowerBoundOfDgComplex( S ), LowerBoundOfDgComplex( R ) ),
-            UpperBoundOfDgComplexMorphism, Maximum( UpperBoundOfDgComplex( S ), UpperBoundOfDgComplex( R ) )
-            );
-end );
+##
+InstallMethod( DgCochainComplexMorphism,
+        [ IsDgCochainComplex, IsDgCochainComplex, IsInt, IsZFunction ],
+
+  { S, R, degree, morphisms } ->
+      DgCochainComplexMorphism( CapCategory( S ), S, R, Pair( degree, morphisms ) )
+);
 
 ##
 InstallOtherMethodForCompilerForCAP( DgCochainComplexMorphism,
         [ IsDgCochainComplexCategory, IsDgCochainComplex, IsDgCochainComplex, IsInt, IsDenseList, IsInt ],
         
   function( dgCh_cat, S, R, degree, mors, lower_bound )
-    local z_func, phi;
+    local z_func;
     
     z_func :=
       AsZFunction(

@@ -8,31 +8,73 @@
 InstallMethod( DgCochainComplexCategory,
                [ IsCapCategory ],
 
-  function ( cat )
+  FunctionWithNamedArguments(
+  [
+    [ "overhead", true ],
+    [ "FinalizeCategory", true ],
+  ],
+  function ( CAP_NAMED_ARGUMENTS, cat )
     local name, dgCh_cat;
     
     name := Concatenation( "DgCochainComplexCategory( ", Name( cat ), " )" );
     
-    dgCh_cat := CreateCapCategory( name, IsDgCochainComplexCategory, IsDgCochainComplex, IsDgCochainComplexMorphism, IsCapCategoryTwoCell );
+    dgCh_cat := CreateCapCategory( name, IsDgCochainComplexCategory, IsDgCochainComplex, IsDgCochainComplexMorphism, IsCapCategoryTwoCell
+        : overhead := CAP_NAMED_ARGUMENTS.overhead );
     
     SetUnderlyingCategory( dgCh_cat, cat );
     
-    dgCh_cat!.category_as_first_argument := true;
+    dgCh_cat!.compiler_hints := rec( category_attribute_names := [ "UnderlyingCategory" ] );
     
     ADD_BASIC_FUNCTIONS_TO_DG_COCHAIN_COMPLEX_CATEGORY( dgCh_cat );
     
     ADD_FUNCTIONS_OF_HOMOMORPHISM_STRUCTURE_TO_DG_COCHAIN_COMPLEX_CATEGORY( dgCh_cat );
     
-    Finalize( dgCh_cat );
+    if CAP_NAMED_ARGUMENTS.FinalizeCategory then
+        Finalize( dgCh_cat );
+    fi;
     
     return dgCh_cat;
     
-end );
+end ) );
 
 ##
 InstallGlobalFunction( ADD_BASIC_FUNCTIONS_TO_DG_COCHAIN_COMPLEX_CATEGORY,
   function ( dgCh_cat )
     
+    # The second entry is a pair of bounds, or fail for unspecified support.
+    AddObjectConstructor( dgCh_cat,
+      function ( dgCh_cat, datum )
+        local C;
+
+        C := CreateCapCategoryObjectWithAttributes( dgCh_cat,
+            Differentials, datum[1], Objects, ApplyMap( datum[1], Source ) );
+
+        if datum[2] <> fail then
+            SetLowerBoundOfDgComplex( C, datum[2][1] );
+            SetUpperBoundOfDgComplex( C, datum[2][2] );
+        fi;
+
+        return C;
+    end );
+
+    AddObjectDatum( dgCh_cat,
+      function ( dgCh_cat, C )
+        if HasLowerBoundOfDgComplex( C ) and HasUpperBoundOfDgComplex( C ) then
+            return Pair( Differentials( C ), Pair( LowerBoundOfDgComplex( C ), UpperBoundOfDgComplex( C ) ) );
+        fi;
+
+        return Pair( Differentials( C ), fail );
+    end );
+
+    AddMorphismConstructor( dgCh_cat,
+      { dgCh_cat, S, datum, R } -> CreateCapCategoryMorphismWithAttributes( dgCh_cat, S, R,
+          DegreeOfDgComplexMorphism, datum[1], Morphisms, datum[2],
+          LowerBoundOfDgComplexMorphism, datum[3], UpperBoundOfDgComplexMorphism, datum[4] ) );
+
+    AddMorphismDatum( dgCh_cat,
+      { dgCh_cat, phi } -> NTuple( 4, DegreeOfDgComplexMorphism( phi ), Morphisms( phi ),
+          LowerBoundOfDgComplexMorphism( phi ), UpperBoundOfDgComplexMorphism( phi ) ) );
+
     AddIsEqualForObjects( dgCh_cat,
       function( dgCh_cat, S, R )
       

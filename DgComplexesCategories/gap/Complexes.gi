@@ -7,27 +7,16 @@
 ##
 InstallMethod( DgCochainComplex,
         [ IsDgCochainComplexCategory, IsZFunction ],
-  function( dgCh_cat, diffs )
 
-    return CreateCapCategoryObjectWithAttributes( dgCh_cat,
-                              Differentials, diffs,
-                              Objects, ApplyMap( diffs, Source )
-                            );
-
-end );
+  { dgCh_cat, diffs } -> ObjectConstructor( dgCh_cat, Pair( diffs, fail ) )
+);
 
 ##
 InstallMethod( DgCochainComplex,
         [ IsDgCochainComplexCategory, IsZFunction, IsInt, IsInt ],
 
   { dgCh_cat, diffs, lower_bound, upper_bound } ->
-      
-      CreateCapCategoryObjectWithAttributes( dgCh_cat,
-                          Differentials, diffs,
-                            Objects, ApplyMap( diffs, Source ),
-                            LowerBoundOfDgComplex, lower_bound,
-                            UpperBoundOfDgComplex, upper_bound
-                          )
+      ObjectConstructor( dgCh_cat, Pair( diffs, Pair( lower_bound, upper_bound ) ) )
 );
 
 ##
@@ -35,7 +24,7 @@ InstallMethod( DgCochainComplex,
         [ IsDgCochainComplexCategory, IsDenseList, IsInt ],
         
   function( dgCh_cat, diffs, lower_bound )
-    local zero_obj, func, C;
+    local zero_obj, func;
     
     zero_obj := ZeroObject( UnderlyingCategory( dgCh_cat ) );
     
