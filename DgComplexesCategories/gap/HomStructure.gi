@@ -56,56 +56,19 @@ InstallGlobalFunction( ADD_FUNCTIONS_OF_HOMOMORPHISM_STRUCTURE_TO_DG_COCHAIN_COM
     
     AddHomomorphismStructureOnObjects( dgCh_cat,
       function ( dgCh_cat, B, C )
-        local cat, range_cat, dgCh_range_cat, l_B, l_C, u_B, u_C, diffs;
-        
-        cat := UnderlyingCategory( dgCh_cat );
-        
-        range_cat := RangeCategoryOfHomomorphismStructure( cat );
-        
-        dgCh_range_cat := RangeCategoryOfHomomorphismStructure( dgCh_cat );
-        
-        l_B := LowerBoundOfDgComplex( B );
-        u_B := UpperBoundOfDgComplex( B );
-        
-        l_C := LowerBoundOfDgComplex( C );
-        u_C := UpperBoundOfDgComplex( C );
-        
-        diffs :=
-            AsZFunction(
-              function( n )
-                local diagram_S, diagram_R, matrix;
-                
-                diagram_S := List( [ Maximum( l_C, l_B + n ) .. Minimum( u_C, u_B + n ) ],
-                                j -> HomomorphismStructureOnObjects( cat, B[j-n], C[j] ) );
+        local ch_cat, as_cochain_complex, hom;
 
-                diagram_R := List( [ Maximum( l_C, l_B + n + 1 ) .. Minimum( u_C, u_B + n + 1 ) ],
-                                i -> HomomorphismStructureOnObjects( cat, B[i-n-1], C[i] ) );
-                
-                matrix :=
-                    List( [ Maximum( l_C, l_B + n ) .. Minimum( u_C, u_B + n ) ],
-                        j -> List( [ Maximum( l_C, l_B + n + 1 ) .. Minimum( u_C, u_B + n + 1) ], 
-                            function( i )
-                                
-                                if i = j then
-                                    return HomomorphismStructureOnMorphisms( cat, B^(i-1-n), IdentityMorphism( cat, C[j] ) );
-                                elif i = j + 1 then
-                                    return (-1)^(n+1) * HomomorphismStructureOnMorphisms( cat, IdentityMorphism( cat, B[j-n] ), C^j );
-                                else
-                                    return ZeroMorphism(
-                                              range_cat,
-                                              HomomorphismStructureOnObjects( cat, B[j-n], C[j] ),
-                                              HomomorphismStructureOnObjects( cat, B[i-1-n], C[i] )
-                                            );
-                                fi;
-                                
-                            end ) );
-                            
-                return MorphismBetweenDirectSums( range_cat, diagram_S, matrix, diagram_R );
-                
-              end );
-        
-        return DgCochainComplex( dgCh_range_cat, diffs, l_C - u_B, u_C - l_B );
-        
+        ch_cat := ComplexesCategoryByCochains( UnderlyingCategory( dgCh_cat ) );
+        as_cochain_complex := X -> CreateComplex( ch_cat, Objects( X ), Differentials( X ),
+            LowerBoundOfDgComplex( X ), UpperBoundOfDgComplex( X ) );
+
+        # The ordinary Hom structure may take cycles in degree zero.
+        # Use the full cochain complex before taking that kernel.
+        hom := _complexes_HomomorphismStructureOnObjects( ch_cat, as_cochain_complex( B ), as_cochain_complex( C ) );
+
+        return DgCochainComplex( RangeCategoryOfHomomorphismStructure( dgCh_cat ),
+            Differentials( hom ), LowerBound( hom ), UpperBound( hom ) );
+
       end );
     
     #     phi
