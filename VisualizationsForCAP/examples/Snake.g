@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizeSnake
+# Player exercise. Open the generalized path of δ and export it to see the reversed factors as dashed arrows.
 #! @Example
 LoadPackage( "VisualizationsForCAP" );;
 ReadPackage( "LazyCategories", "examples/SnakeInAbelianPrimitive.g" );;

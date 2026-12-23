@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizePushout
+# Player exercise. Compare j₁ and j₂ in the rotating diagram and export the pushout square.
 #! @Example
 LoadPackage( "LinearAlgebraForCAP" );;
 LoadPackage( "VisualizationsForCAP" );;

@@ -22,6 +22,9 @@ def check_example(page, filename):
     assert page.evaluate("""() => {
         for(const [i,id] of frames.entries()){
             go(i);
+            if(document.querySelectorAll('#world .diagramLabel math').length !==
+               Object.keys(current.vs).length + Object.keys(current.es).length)return false;
+            if(tikzSource().split('\\\\arrow[').length-1!==Object.keys(current.es).length)return false;
             if(id>0 && !$('formula').querySelector('math'))return false;
         }
         for(const n of nodes){
@@ -40,7 +43,7 @@ def check_example(page, filename):
             graph.roots.filter(id => cell(id).source && cell(id).child)""")
         assert arrows
         for arrow in arrows:
-            page.locator(f'#world [data-id="{arrow}"] text').click()
+            page.locator(f'#world [data-id="{arrow}"] .diagramLabel').click()
             assert panel.locator(":scope > pre").count() > 0
             preview = page.evaluate("cell(inspected).child.preview")
             if preview:
@@ -53,13 +56,26 @@ def check_example(page, filename):
             page.keyboard.press("Escape")
         vertex = page.evaluate("""graph.ext?.cycles || graph.homObjects?.[0] ||
             graph.roots.find(id => !cell(id).source) || cell(graph.roots.at(-1)).source""")
-        page.locator(f'#world [data-id="{vertex}"] text').click()
+        page.locator(f'#world [data-id="{vertex}"] .diagramLabel').click()
         panel.get_by_text("Enlarge value", exact=True).click()
         assert page.locator("#valueDialog math").is_visible()
         page.keyboard.press("Escape")
         assert page.evaluate("inspected") == vertex
         detail = page.evaluate("cell(inspected).detail")
         assert detail and detail in panel.inner_text()
+        page.click("#tikz")
+        code = page.input_value("#tikzCode")
+        assert "Inspected value" in code
+        assert code.count(r"\arrow[") == len(before["edges"])
+        if space:
+            with page.expect_download() as save:
+                page.click("#downloadTex")
+            assert save.value.path().read_text() == code
+        page.keyboard.press("Escape")
+        page.uncheck("#mathLabels")
+        assert page.locator("#world text.diagramLabel").count() > 0
+        page.check("#mathLabels")
+        assert page.evaluate("inspected") == vertex
         if page.evaluate("cell(inspected).op === 'CokernelObject'"):
             assert "CAP quotient projection" in panel.inner_text()
         assert scene(page) == before

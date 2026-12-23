@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizeExt
+# Player exercise. Select π before exporting the quotient diagram to include the evaluated map as a comment.
 #! @Example
 LoadPackage( "VisualizationsForCAP" );;
 LoadPackage( "FunctorCategories", false );;

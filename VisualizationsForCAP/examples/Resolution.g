@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizeResolution
+# Player exercise. Export before and after applying Hom to compare the directions of the arrows.
 #! @Example
 LoadPackage( "FunctorCategories", false );;
 k := HomalgFieldOfRationals( );;

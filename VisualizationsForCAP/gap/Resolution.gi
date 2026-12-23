@@ -38,13 +38,11 @@ BindGlobal( "VFC_Index", function( i, digits )
     return Concatenation( List( String( i ), c -> digits[IntChar( c ) - IntChar( '0' ) + 1] ) );
 end );
 
-InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
-    local g, sub, sup, i, label, p, a, b, obj, m, d, mat, j, vertices, degree;
-    sub := i -> VFC_Index( i, [ "₀","₁","₂","₃","₄","₅","₆","₇","₈","₉" ] );
-    sup := i -> VFC_Index( i, [ "⁰","¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹" ] );
+BindGlobal( "VFC_ComponentGraph", function( maps )
+    local vertices, g;
     vertices := ValueOption( "vertices" );
     if vertices <> fail and ValueOption( "expand" ) = fail then
-        g := VisualizationOfComputation( r.maps : expand := function( x, n )
+        g := VisualizationOfComputation( maps : expand := function( x, n )
             local f;
             if not IsCapCategoryMorphism( x ) then return fail; fi;
             f := EvaluatedCell( x );
@@ -54,41 +52,16 @@ InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
                     matrix := VFC_MatrixData( f( vertices[k] ) ), changed := 0 ) ) );
         end );
     else
-        g := VisualizationOfComputation( r.maps );
+        g := VisualizationOfComputation( maps );
     fi;
-    g.layout := "chain";
-    g.chain := ShallowCopy( g.roots );
-    g.title := "Projective resolution";
-    if r.complete then
-        g.check := "The next syzygy vanishes.";
-    else
-        g.check := "Truncated at the requested degree. The next syzygy is nonzero.";
-    fi;
-    label := function( x, text )
-        local n;
-        n := g.nodes[g.vfcLookup( x )];
-        if n.label = "" then n.label := text; fi;
-    end;
-    label( Range( r.maps[1] ), "M" );
-    label( r.maps[1], "ε" );
-    for i in [ 1 .. Length( r.maps ) ] do
-        label( r.terms[i], Concatenation( "P", sub( i-1 ) ) );
-        if i > 1 then
-            label( r.maps[i], Concatenation( "d", sub( i-1 ) ) );
-            label( r.covers[i], Concatenation( "p", sub( i-1 ) ) );
-            label( r.kernels[i-1], Concatenation( "ι", sub( i-1 ) ) );
-            label( Source( r.kernels[i-1] ), Concatenation( "Ω", sup( i-1 ) ) );
-        fi;
-    od;
-    degree := ValueOption( "extDegree" );
-    if degree <> fail and not VFC_ExtDegreeAvailable( r, degree ) then
-        Error( "Ext requires homTarget and a nonnegative degree with an outgoing map or a completed final term" );
-    fi;
+    return g;
+end );
+
+BindGlobal( "VFC_AppendHom", function( g, r, sup )
+    local i, p, a, b, obj, m, d, mat, j;
     g.homObjects := [ ];
     g.homArrows := [ ];
-    if not IsBound( r.homTerms ) then return g; fi;
-    g.title := "Projective resolution and Hom(−, N)";
-    g.check := Concatenation( g.check, "  Cⁱ = Hom(Pᵢ, N). Only the projective terms enter the cochain complex." );
+    if not IsBound( r.homTerms ) then return; fi;
     g.homStart := Length( g.nodes ) + 1;
     # A degree is an occurrence, even if CAP returns the same range object twice.
     for i in [ 1 .. Length( r.terms ) ] do
@@ -124,6 +97,46 @@ InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
         a := b;
     od;
     VFC_Explain( CapCategory( r.maps[1] ), g.nodes );
+end );
+
+InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
+    local g, sub, sup, i, label, degree;
+    sub := i -> VFC_Index( i, [ "₀","₁","₂","₃","₄","₅","₆","₇","₈","₉" ] );
+    sup := i -> VFC_Index( i, [ "⁰","¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹" ] );
+    g := VFC_ComponentGraph( r.maps );
+    g.layout := "chain";
+    g.chain := ShallowCopy( g.roots );
+    g.title := "Projective resolution";
+    if r.complete then
+        g.check := "The next syzygy vanishes.";
+    else
+        g.check := "Truncated at the requested degree. The next syzygy is nonzero.";
+    fi;
+    label := function( x, text )
+        local n;
+        n := g.nodes[g.vfcLookup( x )];
+        if n.label = "" then n.label := text; fi;
+    end;
+    label( Range( r.maps[1] ), "M" );
+    label( r.maps[1], "ε" );
+    for i in [ 1 .. Length( r.maps ) ] do
+        label( r.terms[i], Concatenation( "P", sub( i-1 ) ) );
+        if i > 1 then
+            label( r.maps[i], Concatenation( "d", sub( i-1 ) ) );
+            label( r.covers[i], Concatenation( "p", sub( i-1 ) ) );
+            label( r.kernels[i-1], Concatenation( "ι", sub( i-1 ) ) );
+            label( Source( r.kernels[i-1] ), Concatenation( "Ω", sup( i-1 ) ) );
+        fi;
+    od;
+    degree := ValueOption( "extDegree" );
+    if degree <> fail and not VFC_ExtDegreeAvailable( r, degree ) then
+        Error( "Ext requires homTarget and a nonnegative degree with an outgoing map or a completed final term" );
+    fi;
+    if IsBound( r.homTerms ) then
+        g.title := "Projective resolution and Hom(−, N)";
+        g.check := Concatenation( g.check, "  Cⁱ = Hom(Pᵢ, N). Only the projective terms enter the cochain complex." );
+        VFC_AppendHom( g, r, sup );
+    fi;
     if degree <> fail then VFC_AppendExt( g, r, degree, sup ); fi;
     return g;
 end );

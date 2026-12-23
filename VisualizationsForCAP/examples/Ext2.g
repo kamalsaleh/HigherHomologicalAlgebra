@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizeExtTwo
+# Player exercise. Compare the kernel and quotient stages using Export tikz-cd.
 #! @Example
 LoadPackage( "VisualizationsForCAP" );;
 ReadPackage( "VisualizationsForCAP", "examples/Resolution.g" : skipExport := true );;

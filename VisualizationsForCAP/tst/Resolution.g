@@ -55,3 +55,17 @@ CheckExtTrace( R, 3, ext );
 Assert( 0, List( [ ext.ext.cycles, ext.ext.boundaries, ext.ext.result ],
     j -> ext.nodes[j].detail ) = [ "Rank 2", "Rank 1", "Rank 1" ] );
 Print( "Ext tests passed\n" );
+
+if not IsEmpty( PackageInfo( "ComplexesCategories" ) ) then
+    ReadPackage( "VisualizationsForCAP", "examples/ComplexResolution.g" : skipExport := true );
+    Assert( 0, List( complexGraph.complexRows, Length ) = [ 2, 3, 3 ] );
+    Assert( 0, IsCongruentForMorphisms( PreCompose( P^(-1), nu[0] ),
+        PreCompose( nu[-1], CX^(-1) ) ) );
+    homDifferentials := List( [ -1, -2 ], j ->
+        HomomorphismStructureOnMorphisms( P^j, IdentityMorphism( N ) ) );
+    Assert( 0, IsZeroForMorphisms( PreCompose( homDifferentials ) ) );
+    Assert( 0, ForAll( homDifferentials, m -> not IsZeroForMorphisms( m ) ) );
+    Assert( 0, List( complexGraph.homArrows, j -> complexGraph.nodes[j].child.frames[1].matrix )
+        = List( homDifferentials, VFC_MatrixData ) );
+    Print( "Complex resolution and Hom tests passed\n" );
+fi;

@@ -10,3 +10,5 @@ DeclareGlobalFunction( "SetVisibilityInterval" );
 DeclareGlobalFunction( "ProjectiveResolutionForVisualization" );
 DeclareGlobalFunction( "VisualizationOfProjectiveResolution" );
 DeclareGlobalFunction( "MatrixVisualizationDetails" );
+DeclareGlobalFunction( "VisualizationOfResolvedCochainComplex" );
+DeclareGlobalFunction( "SetLaTeXLabel" );

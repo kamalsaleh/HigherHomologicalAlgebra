@@ -59,6 +59,9 @@ TestVisualizationsForCAP := function( )
         child := v.nodes[v.roots[i+1]].child;
         Assert( 0, child.frames[child.preview].matrix = VFC_MatrixData( out[i] ) );
     od;
+    SetLaTeXLabel( graph, P, "\\mathcal{P}" );
+    Assert( 0, graph.nodes[graph.roots[1]].mathLabel = "\\mathcal{P}" );
+    Assert( 0, graph.nodes[graph.roots[1]].label = "P" );
     file := Filename( DirectoryTemporary( ), "demo.html" );
     ExportVisualizationToHTML( graph, file );
     html := StringFile( file );

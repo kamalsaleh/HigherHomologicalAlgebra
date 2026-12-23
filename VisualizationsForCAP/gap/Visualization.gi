@@ -176,6 +176,11 @@ BindGlobal( "VFC_NodeNumber", function( graph, c )
     return graph.vfcLookup( c );
 end );
 
+InstallGlobalFunction( SetLaTeXLabel, function( graph, c, tex )
+    if not IsStringRep( tex ) or IsEmpty( tex ) then Error( "expected a nonempty LaTeX string" ); fi;
+    graph.nodes[VFC_NodeNumber( graph, c )].mathLabel := tex;
+end );
+
 InstallGlobalFunction( KeepVisible, function( graph, c )
     graph.nodes[VFC_NodeNumber( graph, c )].retention := "keep";
 end );

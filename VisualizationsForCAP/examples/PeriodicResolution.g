@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizePeriodicResolution
+# Player exercise. Export at d₆ to keep the last syzygy, or select Result for the two completed rows.
 #! @Example
 LoadPackage( "FunctorCategories", false );;
 LoadPackage( "VisualizationsForCAP" );;

@@ -8,8 +8,9 @@ VisualizationsForCAP turns a lazy CAP computation into an interactive HTML diagr
 2. Press **Play** to watch the construction or select **Result** to see the finished diagram.
 3. Click P to inspect the quotient projection. Click j₁ to see the matrix of the first induced map. Choose **Enlarge value** for a larger view or expand **LaTeX source** to copy the formula. The diagram stays in place.
 4. Choose **Open matrices** to replay the matrix calculation. **Return** takes you back to the same step. **Go to step** moves playback to the construction of the selected value.
+5. Rotate the diagram by dragging it. **Math labels** keeps formulas facing you. Choose **Export tikz-cd** at any diagram step to copy its LaTeX or download a snippet.
 
-Each [gallery file](gallery/) runs offline. You only need GAP to generate or change a computation.
+Each [HTML gallery file](gallery/) runs offline. You only need GAP to generate or change a computation.
 
 ## What do I supply?
 
@@ -18,6 +19,8 @@ Each [gallery file](gallery/) runs offline. You only need GAP to generate or cha
 | Run a supplied example | Choose one example file and run it in GAP. | The example creates the category and inputs, calls CAP and writes the HTML file. |
 | Visualize your own construction | Create inputs in a lazy category, call the CAP operations and pass the outputs you want to display to `VisualizationOfComputation`. Choose a filename for `ExportVisualizationToHTML`. | The package follows the recorded operations, identifies dependencies and generates the steps. The player places the vertices and arrows and fades temporary cells after their last use by default. |
 | Typeset a construction | Choose the outputs as usual. | The player builds formulas from the recorded operations and arguments. |
+| Label a diagram | Optionally call `SetLabel` before building the graph. Use names such as P₁, Ω² or X⁻¹. | The player typesets labels in 2D and 3D. No TeX input is required. |
+| Export a diagram | Select a step in Diagram view and choose **Export tikz-cd**. | The player converts the visible vertices and arrows to a flat grid. |
 | Inspect typeset values | Pass `latex := true` to the graph constructor. The gallery examples already do this. | GAP evaluates the cells and calls the existing `LaTeXOutput` methods. No TeX installation or network connection is needed. |
 | Inspect matrix values | For rational matrices, use the `details` and `expand` options in the [pushout example](#create-your-own-diagram). For presheaf resolutions, supply the vertices in the desired order. | GAP evaluates the requested values and embeds the matrices in the HTML. Clicking a cell reads the saved data. |
 | Compute a resolution, Hom or Ext | Choose M and the highest projective degree. Supply N for Hom and a degree n for Ext. Request through n + 1 unless the resolution ends earlier. | CAP builds the resolution, stops at a zero syzygy, computes the requested Hom maps and forms the quotient of cycles by boundaries for Ext. |
@@ -52,6 +55,8 @@ ReadPackage( "VisualizationsForCAP", "examples/Resolution.g" );
 ReadPackage( "VisualizationsForCAP", "examples/PeriodicResolution.g" );
 ReadPackage( "VisualizationsForCAP", "examples/Ext2.g" );
 ReadPackage( "VisualizationsForCAP", "examples/Ext.g" );
+# Also requires ComplexesCategories.
+ReadPackage( "VisualizationsForCAP", "examples/ComplexResolution.g" );
 ```
 
 Open any export locally and select **Result** in the step list. Click the
@@ -66,6 +71,7 @@ labels below to inspect values without moving the playhead.
 | [PeriodicResolution.html](gallery/PeriodicResolution.html) | Compare the repeated projectives and inspect d₆ and δ⁵. |
 | [Ext2.html](gallery/Ext2.html) | Compare Z² and B², then inspect the projection π of rank 2. |
 | [Ext.html](gallery/Ext.html) | Inspect the rank-one quotient of the cycles by the boundaries in degree 3. |
+| [ComplexResolution.html](gallery/ComplexResolution.html) | Compare the three rows, then inspect q⁻¹ and δ⁰. |
 
 **Open matrices** shows the full replay. For compositions and sums the
 inspector previews the result while the replay begins with both operands.
@@ -91,6 +97,8 @@ P := Pushout( D );;
 J := List( [ 1, 2 ], i -> InjectionOfCofactorOfPushout( D, i ) );;
 V := VisualizationOfComputation( Concatenation( [ P ], J ) :
     latex := true, details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
+# Optional display label for the pushout object
+SetLaTeXLabel( V, P, "\\mathcal{P}" );
 ExportVisualizationToHTML( V, "demo.html" );
 ```
 
@@ -135,6 +143,72 @@ Each export embeds [KaTeX 0.16.47](https://github.com/KaTeX/KaTeX/tree/v0.16.47)
 with its [MIT license](web/KaTeX-LICENSE). The bundled module uses a browser
 wrapper and renders native MathML. Use a recent browser with MathML support.
 The renderer adds about 260 KB to each standalone file.
+
+## Export the current diagram to LaTeX
+
+Select **Diagram**, pause at a step and choose **Export tikz-cd**. Copy
+the snippet or choose **Download .tex**. Save the snippet as
+`diagram.tex` alongside a document like this one.
+
+```latex
+\documentclass{article}
+\usepackage{amsmath,amssymb,tikz-cd}
+\begin{document}
+\noindent\input{diagram.tex}
+\end{document}
+```
+
+The [gallery](gallery/) includes a .tex snippet for each final diagram.
+The current step and visibility policy determine which cells appear.
+Export uses the flat layout before camera rotation, zoom and pan. Adjust
+spacing or bends for crowded diagrams. Matrix replays and dependency
+views have no diagram export. Nested diagrams do.
+
+For a custom mathematical diagram label, call `SetLaTeXLabel` after
+building the graph and before exporting it. Pass a lazy cell or a node ID
+and a short formula without dollar signs. In GAP strings double each
+backslash. The step list and plain mode keep the original short name.
+Simple expressions such as `\\mathcal{X}^{-1}` are exported directly.
+For unsupported commands the snippet uses the ordinary name instead.
+
+Select a cell before exporting to include its available `LaTeXOutput`
+as a comment. Review the source before using it as a formula. Labels
+outside the supported notation get a stable cell identifier in TeX.
+The browser uses literal text for unsupported labels. Uncheck **Math
+labels** to use plain labels throughout the scene.
+
+## Resolve a complex over a bound quiver
+
+Open [ComplexResolution.html](gallery/ComplexResolution.html) and select
+**Resolution**, then **Apply Hom(−, N)**. Drag to separate the planes or
+turn off 3D to read the commutative square.
+
+1. The bottom row is the two-term complex $X^{-1}\to X^0$ of presheaves
+   on $u\to v\to w$ with $ab=0$. Its differential includes the kernel of
+   the projective cover of $S_3$ into the cover.
+2. The middle row is a bounded projective replacement $P$ with a
+   quasi-isomorphism $q:P\to X$. The vertical arrows are its components.
+3. The top row is $C^i=\operatorname{Hom}(P^{-i},N)$ for the sum $N$ of
+   the three projective covers. Both induced maps are nonzero and their
+   composite vanishes. No vertical maps to the Hom row are implied.
+
+For your own example supply a bounded cochain complex `CX`, a target
+object `N` and the vertices of the underlying algebroid `A`.
+
+```gap
+nu := QuasiIsomorphismFromProjectiveResolution( CX, true );;
+g := VisualizationOfResolvedCochainComplex( nu, N :
+    vertices := SetOfObjects( A ), latex := true );;
+ExportVisualizationToHTML( g, "ComplexResolution.html" );
+```
+
+Use the `true` option only when you know the projective resolution terminates.
+The example has finite global dimension. The renderer expects both upper
+bounds to be zero and the lower bound of P to be at most that of X.
+It displays components of the supplied replacement and computes Hom
+degree by degree with CAP. It does not trace the internal algorithm of
+ComplexesCategories. This is a projective replacement up to quasi-isomorphism,
+not a resolution by projective objects in the abelian category of complexes.
 
 ## Architecture and limits
 
@@ -348,7 +422,7 @@ example assumes a Hom structure valued in vector spaces with the usual
 abelian category operations.
 
 To check the inspector with Playwright and Chromium installed, run
-`python3 VisualizationsForCAP/tst/inspection.py Kernel-3D.html Pushout-3D.html Snake.html Resolution.html PeriodicResolution.html Ext2.html Ext.html` after export.
+`python3 VisualizationsForCAP/tst/inspection.py Kernel-3D.html Pushout-3D.html Snake.html Resolution.html PeriodicResolution.html Ext2.html Ext.html ComplexResolution.html` after export.
 
 ## Visibility and lifetimes
 

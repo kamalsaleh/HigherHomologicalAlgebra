@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizeKernel
+# Player exercise. Inspect ι and export the final diagram to include its matrix as a comment.
 #! @Example
 LoadPackage( "LinearAlgebraForCAP" );;
 LoadPackage( "VisualizationsForCAP" );;
