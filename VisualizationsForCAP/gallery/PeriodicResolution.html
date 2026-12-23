@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAP · Computation explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 3%;max-width:1450px;background:#f4f3ed;color:#15304a;font:15px/1.5 system-ui}
+header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+small{font: bold 12px monospace;letter-spacing:1.6px;color:#137568;text-transform:uppercase}
+h1,h2{font:normal 36px Georgia;margin:5px 0 15px}h2{font-size:26px;margin:6px 0}
+header>div:first-child{margin-right:auto}button,select,input{font:inherit;background:white;color:inherit;border:1px solid #c9d4d7;border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover,button:focus,select:hover{border-color:#008471}button:disabled{opacity:.4}
+#play,.selected{background:#09695e;color:white}main{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px}
+section,aside{background:white;border-radius:15px;overflow:hidden;border:1px solid #d6dcdb}
+aside{display:flex;flex-direction:column;max-height:640px}aside small{padding:18px 16px}
+#list{overflow:auto;flex:1;padding:0 10px 12px}#list button{width:100%;text-align:left;margin-bottom:4px;border-color:transparent;font-size:14px}
+#list button span{font:12px monospace;opacity:.76;margin-right:10px}#list button:not(.selected):hover{background:#eef4f3}
+svg{display:block;width:100%;height:clamp(310px,43vh,460px);background:radial-gradient(#dce5e6 1px,transparent 1px) 0 0/19px 19px}
+svg text{font:italic 20px Georgia;text-anchor:middle;paint-order:stroke;stroke:white;stroke-width:6;stroke-linejoin:round}
+g{cursor:pointer}g:hover text{fill:#c25419}svg{touch-action:none;cursor:grab;height:clamp(355px,49vh,540px)}svg:active{cursor:grabbing}.toolbar{display:flex;flex-wrap:wrap;gap:12px;padding:12px 16px;align-items:center;border-bottom:1px solid #e6eaef}.toolbar button{padding:3px 11px}.toolbar label{font-weight:600;cursor:pointer}.toolbar input{accent-color:#087568}.toolbar span{margin-right:auto;font-size:12px;color:#49627b}aside{max-height:740px}@keyframes appear{from{opacity:0;transform:translateY(-5px)}}
+article{background:#102e47;color:white;padding:18px 24px;min-height:188px;display:flex;align-items:center;gap:22px;justify-content:space-between}
+article>div{flex:1;min-width:0;overflow-wrap:anywhere}code,article small{color:#8ce5cd;font-size:12px}pre{max-width:43%;max-height:160px;overflow:auto;background:#203e56;padding:13px;border-radius:8px;font-size:14px}
+#seek{flex:1;min-width:90px;padding:0;accent-color:#137568}#seconds{width:68px}footer{margin:16px 0}#counter{font:14px monospace}
+#legend{padding:10px 18px;font-size:13px;color:#486075}#legend b{color:#008471}#legend strong{color:#ba531f}
+details{margin-top:14px}summary{cursor:pointer}#raw{max-width:100%;background:white;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:850px){main{grid-template-columns:1fr}aside{max-height:218px}article{flex-wrap:wrap;padding:16px}article>div{min-width:220px}pre{max-width:100%}body{padding:18px 3%}}
+#trail,#shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+#crumb{margin-right:auto}#open,#path{background:#087567;color:white}#shortcuts button{font-size:13px;border-radius:20px;border-color:#84ada6;color:#086457}
+#proof{margin:8px 0;color:#087567}body{padding-top:14px}svg{height:clamp(290px,41vh,500px)}article{min-height:155px}
+#origin{font-weight:600;color:#09695e}#evidenceText{display:grid;grid-template-columns: minmax(100px, 22%) 1fr;gap:8px 14px;padding:18px;background:white;border-radius:12px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+aside{position:relative}
+#inspect{position:absolute;inset:0;background:#fff;padding:16px;overflow:auto;overflow-wrap:anywhere}
+#inspect h2{margin-top:14px}#inspect small{padding:0}
+#inspect pre{max-width:100%;max-height:230px;color:white;padding:10px;font-size:14px}
+#inspect button{margin:0 6px 6px 0;font-size:13px}
+#inspect .close{float:right}#inspect p{margin:8px 0 14px}
+#world [data-inspected] text{fill:#b24912}
+</style>
+<header><div><small>CAP &nbsp; / &nbsp; LazyCategories</small><h1 id="title"></h1></div>
+<select id="policy" aria-label="Visibility">
+<option value="persistent_outputs">Keep outputs</option>
+<option value="accumulate">Accumulate</option>
+<option value="last_use">Last use</option>
+<option value="dependencies">Current dependencies</option>
+</select>
+<select id="mode" aria-label="Detail"><option value="compact">Compact</option><option value="all">All cells</option></select>
+<select id="view" aria-label="View"><option value="diagram">Diagram</option><option value="dependencies">Dependencies</option><option value="layers">Dependency layers</option></select>
+<button id="save">Save timed HTML ↓</button></header>
+<div id="trail"><button id="back">↖ Return</button><strong id="crumb"></strong><button id="open"></button><button id="path">Generalized path ↘</button></div>
+<div id="shortcuts"></div><div id="proof"></div><main><section><div class="toolbar"><label><input id="space" type="checkbox" checked> 3D</label><label><input id="motion" type="checkbox" checked> Motion</label><span>Drag to orbit · Shift + drag to pan</span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button></div><svg viewBox="0 0 850 390" id="scene" aria-label="Computation diagram"></svg>
+<div id="legend"><b>● Current</b> &nbsp; <strong>● Used here</strong> &nbsp; ● Passive &nbsp; · &nbsp; Select a cell to inspect it</div>
+<article aria-live="polite"><div><small id="tag"></small><h2 id="formula"></h2><div id="note"></div><code id="op"></code></div><pre id="matrix"></pre></article>
+</section><aside><small id="count"></small><div id="list"></div><div id="inspect" aria-live="polite" hidden></div></aside></main>
+<footer><button id="prev" aria-label="Previous">←</button><button id="play">▷ Play</button><button id="next" aria-label="Next">→</button>
+<span id="counter"></span><input id="seek" type="range" min="0" aria-label="Step">
+<label>Seconds <input id="seconds" type="number" min=".5" max="120" step=".5"></label></footer>
+<details id="evidence" hidden><summary id="origin"></summary><dl id="evidenceText"></dl></details>
+<details><summary>Inspect the GAP arguments</summary><pre id="raw"></pre></details>
+<details><summary>How to read this computation</summary><p>Use ↘ to descend and Escape to return. Matrix elimination is a separate exact replay, not an execution log. Dependency layers shows two generations of prerequisites behind the selected cell. Select a step to see these layers. Diagram view uses objects and morphisms. 3D depth tracks the dependency level of the visible objects. The front and back layers may overlap when viewed edge-on. Drag to rotate and use the wheel to zoom. Keep outputs retains inputs and completed results. Accumulate keeps all displayed cells. Last use retains each cell through its last consumer. Current dependencies isolates one operation. These policies apply to Diagram view. A visible arrow always retains its endpoints. Steps follow dependencies, not runtime. Compact mode groups inputs and skips identities and compositions with identities. Auxiliary cells fade on the transition following their last use. The chain layout reserves positions for all final terms. Dependencies shows the selected cell and its immediate prerequisites. The numbers are cell IDs. Matrix examples use row vectors. Use ← and → to step.</p></details>
+<script type="application/json" id="graph">{"chain":[3,8,13,18,23,28,33],"check":"Inspect d₆ and its induced δ⁵. M is the simple module over ℚ[x]/(x²) and N its projective cover. Truncated at the requested degree. The next syzygy is nonzero.  Cⁱ = Hom(Pᵢ, N). Only the projective terms enter the cochain complex.","homArrows":[36,38,40,42,44,46],"homObjects":[34,35,37,39,41,43,45],"homStart":34,"layout":"chain","nodes":[{"args":[],"deps":[],"detail":"Dimension at u · 1","explanation":{"origin":"input","parts":[{"ref":1}," is a given ","object","."],"title":"Input"},"kind":"object","label":"M","op":"Input"},{"args":[{"category":1},{"ref":1}],"deps":[1],"detail":"Dimension at u · 2","explanation":{"doc":{"description":"The argument is an object $A$. The output is a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2800,"params":["A"],"returns":"an object"},"dual":"InjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":2}," is ","a projective cover"," of ",{"ref":1},"."],"result":"object","signature":["cat","arg2"],"title":"Projective cover","underlying":"ProjectiveCoverObject as the source of EpimorphismFromProjectiveCoverObject"},"kind":"object","label":"P₀","op":"ProjectiveCoverObject"},{"args":[{"category":1},{"ref":1}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":1,"data":[["1"],["0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[1,2],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is an object $A$. The output is an epimorphism from a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2808,"params":["A"],"returns":"an epimorphism"},"dual":"MonomorphismIntoInjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":3}," is ","an epimorphism"," from ",{"ref":2}," to ",{"ref":1},"."],"result":"morphism","signature":["cat","A"],"title":"Epimorphism"},"kind":"morphism","label":"ε","op":"EpimorphismFromProjectiveCoverObject","source":2,"target":1},{"args":[{"category":1},{"ref":3}],"deps":[3],"detail":"Dimension at u · 1","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha$. The output is the kernel $K$ of $\u005calpha$.","file":"CAP/gap/UniversalObjects.gd","line":49,"params":["alpha"],"returns":"an object"},"dual":"CokernelObject","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":4}," is ","the kernel"," of ",{"ref":3},"."],"result":"object","signature":["cat","alpha"],"title":"Kernel"},"kind":"object","label":"Ω¹","op":"KernelObject"},{"args":[{"category":1},{"ref":4}],"deps":[4],"detail":"Dimension at u · 2","explanation":{"doc":{"description":"The argument is an object $A$. The output is a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2800,"params":["A"],"returns":"an object"},"dual":"InjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":5}," is ","a projective cover"," of ",{"ref":4},"."],"result":"object","signature":["cat","arg2"],"title":"Projective cover","underlying":"ProjectiveCoverObject as the source of EpimorphismFromProjectiveCoverObject"},"kind":"object","label":"P₁","op":"ProjectiveCoverObject"},{"args":[{"category":1},{"ref":4}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":1,"data":[["1"],["0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[4,5],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is an object $A$. The output is an epimorphism from a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2808,"params":["A"],"returns":"an epimorphism"},"dual":"MonomorphismIntoInjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":6}," is ","an epimorphism"," from ",{"ref":5}," to ",{"ref":4},"."],"result":"morphism","signature":["cat","A"],"title":"Epimorphism"},"kind":"morphism","label":"p₁","op":"EpimorphismFromProjectiveCoverObject","source":5,"target":4},{"args":[{"category":1},{"ref":3}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"]],"rows":1},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[2,3,4],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha: A \u005crightarrow B$. The output is the kernel embedding $\u005ciota: \u005cmathrm{KernelObject}(\u005calpha) \u005crightarrow A$.","file":"CAP/gap/UniversalObjects.gd","line":57,"params":["alpha"],"returns":"a morphism in $\u005cmathrm{Hom}(\u005cmathrm{KernelObject}(\u005calpha),A)$"},"dual":"CokernelProjection","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":7}," is ","the kernel embedding"," of ",{"ref":3},"."],"result":"morphism","signature":["cat","alpha"],"title":"Kernel embedding","underlying":"KernelEmbedding by calling KernelEmbeddingWithGivenKernelObject with the WithGiven object(s)"},"kind":"morphism","label":"ι₁","op":"KernelEmbedding","source":4,"target":2},{"args":[{"category":1},{"ref":6},{"ref":7}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"],["0","0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[2,5,6,7],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow b$, $\u005cbeta: b \u005crightarrow c$. The output is the composition $\u005cbeta \u005ccirc \u005calpha: a \u005crightarrow c$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":613,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}( a, c )$"},"dual":"PostCompose","filters":["category","morphism","morphism"],"origin":"AutoDoc","parts":["Follow ",{"ref":6}," with ",{"ref":7}," to obtain ",{"ref":8},"."],"result":"morphism","signature":["cat","alpha","beta"],"title":"Composition"},"kind":"morphism","label":"d₁","op":"PreCompose","source":5,"target":2},{"args":[{"category":1},{"ref":6}],"deps":[6],"detail":"Dimension at u · 1","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha$. The output is the kernel $K$ of $\u005calpha$.","file":"CAP/gap/UniversalObjects.gd","line":49,"params":["alpha"],"returns":"an object"},"dual":"CokernelObject","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":9}," is ","the kernel"," of ",{"ref":6},"."],"result":"object","signature":["cat","alpha"],"title":"Kernel"},"kind":"object","label":"Ω²","op":"KernelObject"},{"args":[{"category":1},{"ref":9}],"deps":[9],"detail":"Dimension at u · 2","explanation":{"doc":{"description":"The argument is an object $A$. The output is a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2800,"params":["A"],"returns":"an object"},"dual":"InjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":10}," is ","a projective cover"," of ",{"ref":9},"."],"result":"object","signature":["cat","arg2"],"title":"Projective cover","underlying":"ProjectiveCoverObject as the source of EpimorphismFromProjectiveCoverObject"},"kind":"object","label":"P₂","op":"ProjectiveCoverObject"},{"args":[{"category":1},{"ref":9}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":1,"data":[["1"],["0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[9,10],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is an object $A$. The output is an epimorphism from a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2808,"params":["A"],"returns":"an epimorphism"},"dual":"MonomorphismIntoInjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":11}," is ","an epimorphism"," from ",{"ref":10}," to ",{"ref":9},"."],"result":"morphism","signature":["cat","A"],"title":"Epimorphism"},"kind":"morphism","label":"p₂","op":"EpimorphismFromProjectiveCoverObject","source":10,"target":9},{"args":[{"category":1},{"ref":6}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"]],"rows":1},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[5,6,9],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha: A \u005crightarrow B$. The output is the kernel embedding $\u005ciota: \u005cmathrm{KernelObject}(\u005calpha) \u005crightarrow A$.","file":"CAP/gap/UniversalObjects.gd","line":57,"params":["alpha"],"returns":"a morphism in $\u005cmathrm{Hom}(\u005cmathrm{KernelObject}(\u005calpha),A)$"},"dual":"CokernelProjection","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":12}," is ","the kernel embedding"," of ",{"ref":6},"."],"result":"morphism","signature":["cat","alpha"],"title":"Kernel embedding","underlying":"KernelEmbedding by calling KernelEmbeddingWithGivenKernelObject with the WithGiven object(s)"},"kind":"morphism","label":"ι₂","op":"KernelEmbedding","source":9,"target":5},{"args":[{"category":1},{"ref":11},{"ref":12}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"],["0","0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[5,10,11,12],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow b$, $\u005cbeta: b \u005crightarrow c$. The output is the composition $\u005cbeta \u005ccirc \u005calpha: a \u005crightarrow c$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":613,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}( a, c )$"},"dual":"PostCompose","filters":["category","morphism","morphism"],"origin":"AutoDoc","parts":["Follow ",{"ref":11}," with ",{"ref":12}," to obtain ",{"ref":13},"."],"result":"morphism","signature":["cat","alpha","beta"],"title":"Composition"},"kind":"morphism","label":"d₂","op":"PreCompose","source":10,"target":5},{"args":[{"category":1},{"ref":11}],"deps":[11],"detail":"Dimension at u · 1","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha$. The output is the kernel $K$ of $\u005calpha$.","file":"CAP/gap/UniversalObjects.gd","line":49,"params":["alpha"],"returns":"an object"},"dual":"CokernelObject","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":14}," is ","the kernel"," of ",{"ref":11},"."],"result":"object","signature":["cat","alpha"],"title":"Kernel"},"kind":"object","label":"Ω³","op":"KernelObject"},{"args":[{"category":1},{"ref":14}],"deps":[14],"detail":"Dimension at u · 2","explanation":{"doc":{"description":"The argument is an object $A$. The output is a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2800,"params":["A"],"returns":"an object"},"dual":"InjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":15}," is ","a projective cover"," of ",{"ref":14},"."],"result":"object","signature":["cat","arg2"],"title":"Projective cover","underlying":"ProjectiveCoverObject as the source of EpimorphismFromProjectiveCoverObject"},"kind":"object","label":"P₃","op":"ProjectiveCoverObject"},{"args":[{"category":1},{"ref":14}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":1,"data":[["1"],["0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[14,15],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is an object $A$. The output is an epimorphism from a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2808,"params":["A"],"returns":"an epimorphism"},"dual":"MonomorphismIntoInjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":16}," is ","an epimorphism"," from ",{"ref":15}," to ",{"ref":14},"."],"result":"morphism","signature":["cat","A"],"title":"Epimorphism"},"kind":"morphism","label":"p₃","op":"EpimorphismFromProjectiveCoverObject","source":15,"target":14},{"args":[{"category":1},{"ref":11}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"]],"rows":1},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[10,11,14],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha: A \u005crightarrow B$. The output is the kernel embedding $\u005ciota: \u005cmathrm{KernelObject}(\u005calpha) \u005crightarrow A$.","file":"CAP/gap/UniversalObjects.gd","line":57,"params":["alpha"],"returns":"a morphism in $\u005cmathrm{Hom}(\u005cmathrm{KernelObject}(\u005calpha),A)$"},"dual":"CokernelProjection","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":17}," is ","the kernel embedding"," of ",{"ref":11},"."],"result":"morphism","signature":["cat","alpha"],"title":"Kernel embedding","underlying":"KernelEmbedding by calling KernelEmbeddingWithGivenKernelObject with the WithGiven object(s)"},"kind":"morphism","label":"ι₃","op":"KernelEmbedding","source":14,"target":10},{"args":[{"category":1},{"ref":16},{"ref":17}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"],["0","0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[10,15,16,17],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow b$, $\u005cbeta: b \u005crightarrow c$. The output is the composition $\u005cbeta \u005ccirc \u005calpha: a \u005crightarrow c$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":613,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}( a, c )$"},"dual":"PostCompose","filters":["category","morphism","morphism"],"origin":"AutoDoc","parts":["Follow ",{"ref":16}," with ",{"ref":17}," to obtain ",{"ref":18},"."],"result":"morphism","signature":["cat","alpha","beta"],"title":"Composition"},"kind":"morphism","label":"d₃","op":"PreCompose","source":15,"target":10},{"args":[{"category":1},{"ref":16}],"deps":[16],"detail":"Dimension at u · 1","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha$. The output is the kernel $K$ of $\u005calpha$.","file":"CAP/gap/UniversalObjects.gd","line":49,"params":["alpha"],"returns":"an object"},"dual":"CokernelObject","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":19}," is ","the kernel"," of ",{"ref":16},"."],"result":"object","signature":["cat","alpha"],"title":"Kernel"},"kind":"object","label":"Ω⁴","op":"KernelObject"},{"args":[{"category":1},{"ref":19}],"deps":[19],"detail":"Dimension at u · 2","explanation":{"doc":{"description":"The argument is an object $A$. The output is a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2800,"params":["A"],"returns":"an object"},"dual":"InjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":20}," is ","a projective cover"," of ",{"ref":19},"."],"result":"object","signature":["cat","arg2"],"title":"Projective cover","underlying":"ProjectiveCoverObject as the source of EpimorphismFromProjectiveCoverObject"},"kind":"object","label":"P₄","op":"ProjectiveCoverObject"},{"args":[{"category":1},{"ref":19}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":1,"data":[["1"],["0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[19,20],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is an object $A$. The output is an epimorphism from a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2808,"params":["A"],"returns":"an epimorphism"},"dual":"MonomorphismIntoInjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":21}," is ","an epimorphism"," from ",{"ref":20}," to ",{"ref":19},"."],"result":"morphism","signature":["cat","A"],"title":"Epimorphism"},"kind":"morphism","label":"p₄","op":"EpimorphismFromProjectiveCoverObject","source":20,"target":19},{"args":[{"category":1},{"ref":16}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"]],"rows":1},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[15,16,19],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha: A \u005crightarrow B$. The output is the kernel embedding $\u005ciota: \u005cmathrm{KernelObject}(\u005calpha) \u005crightarrow A$.","file":"CAP/gap/UniversalObjects.gd","line":57,"params":["alpha"],"returns":"a morphism in $\u005cmathrm{Hom}(\u005cmathrm{KernelObject}(\u005calpha),A)$"},"dual":"CokernelProjection","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":22}," is ","the kernel embedding"," of ",{"ref":16},"."],"result":"morphism","signature":["cat","alpha"],"title":"Kernel embedding","underlying":"KernelEmbedding by calling KernelEmbeddingWithGivenKernelObject with the WithGiven object(s)"},"kind":"morphism","label":"ι₄","op":"KernelEmbedding","source":19,"target":15},{"args":[{"category":1},{"ref":21},{"ref":22}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"],["0","0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[15,20,21,22],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow b$, $\u005cbeta: b \u005crightarrow c$. The output is the composition $\u005cbeta \u005ccirc \u005calpha: a \u005crightarrow c$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":613,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}( a, c )$"},"dual":"PostCompose","filters":["category","morphism","morphism"],"origin":"AutoDoc","parts":["Follow ",{"ref":21}," with ",{"ref":22}," to obtain ",{"ref":23},"."],"result":"morphism","signature":["cat","alpha","beta"],"title":"Composition"},"kind":"morphism","label":"d₄","op":"PreCompose","source":20,"target":15},{"args":[{"category":1},{"ref":21}],"deps":[21],"detail":"Dimension at u · 1","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha$. The output is the kernel $K$ of $\u005calpha$.","file":"CAP/gap/UniversalObjects.gd","line":49,"params":["alpha"],"returns":"an object"},"dual":"CokernelObject","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":24}," is ","the kernel"," of ",{"ref":21},"."],"result":"object","signature":["cat","alpha"],"title":"Kernel"},"kind":"object","label":"Ω⁵","op":"KernelObject"},{"args":[{"category":1},{"ref":24}],"deps":[24],"detail":"Dimension at u · 2","explanation":{"doc":{"description":"The argument is an object $A$. The output is a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2800,"params":["A"],"returns":"an object"},"dual":"InjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":25}," is ","a projective cover"," of ",{"ref":24},"."],"result":"object","signature":["cat","arg2"],"title":"Projective cover","underlying":"ProjectiveCoverObject as the source of EpimorphismFromProjectiveCoverObject"},"kind":"object","label":"P₅","op":"ProjectiveCoverObject"},{"args":[{"category":1},{"ref":24}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":1,"data":[["1"],["0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[24,25],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is an object $A$. The output is an epimorphism from a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2808,"params":["A"],"returns":"an epimorphism"},"dual":"MonomorphismIntoInjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":26}," is ","an epimorphism"," from ",{"ref":25}," to ",{"ref":24},"."],"result":"morphism","signature":["cat","A"],"title":"Epimorphism"},"kind":"morphism","label":"p₅","op":"EpimorphismFromProjectiveCoverObject","source":25,"target":24},{"args":[{"category":1},{"ref":21}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"]],"rows":1},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[20,21,24],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha: A \u005crightarrow B$. The output is the kernel embedding $\u005ciota: \u005cmathrm{KernelObject}(\u005calpha) \u005crightarrow A$.","file":"CAP/gap/UniversalObjects.gd","line":57,"params":["alpha"],"returns":"a morphism in $\u005cmathrm{Hom}(\u005cmathrm{KernelObject}(\u005calpha),A)$"},"dual":"CokernelProjection","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":27}," is ","the kernel embedding"," of ",{"ref":21},"."],"result":"morphism","signature":["cat","alpha"],"title":"Kernel embedding","underlying":"KernelEmbedding by calling KernelEmbeddingWithGivenKernelObject with the WithGiven object(s)"},"kind":"morphism","label":"ι₅","op":"KernelEmbedding","source":24,"target":20},{"args":[{"category":1},{"ref":26},{"ref":27}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"],["0","0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[20,25,26,27],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow b$, $\u005cbeta: b \u005crightarrow c$. The output is the composition $\u005cbeta \u005ccirc \u005calpha: a \u005crightarrow c$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":613,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}( a, c )$"},"dual":"PostCompose","filters":["category","morphism","morphism"],"origin":"AutoDoc","parts":["Follow ",{"ref":26}," with ",{"ref":27}," to obtain ",{"ref":28},"."],"result":"morphism","signature":["cat","alpha","beta"],"title":"Composition"},"kind":"morphism","label":"d₅","op":"PreCompose","source":25,"target":20},{"args":[{"category":1},{"ref":26}],"deps":[26],"detail":"Dimension at u · 1","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha$. The output is the kernel $K$ of $\u005calpha$.","file":"CAP/gap/UniversalObjects.gd","line":49,"params":["alpha"],"returns":"an object"},"dual":"CokernelObject","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":29}," is ","the kernel"," of ",{"ref":26},"."],"result":"object","signature":["cat","alpha"],"title":"Kernel"},"kind":"object","label":"Ω⁶","op":"KernelObject"},{"args":[{"category":1},{"ref":29}],"deps":[29],"detail":"Dimension at u · 2","explanation":{"doc":{"description":"The argument is an object $A$. The output is a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2800,"params":["A"],"returns":"an object"},"dual":"InjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":30}," is ","a projective cover"," of ",{"ref":29},"."],"result":"object","signature":["cat","arg2"],"title":"Projective cover","underlying":"ProjectiveCoverObject as the source of EpimorphismFromProjectiveCoverObject"},"kind":"object","label":"P₆","op":"ProjectiveCoverObject"},{"args":[{"category":1},{"ref":29}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":1,"data":[["1"],["0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[29,30],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is an object $A$. The output is an epimorphism from a projective cover of $A$.","file":"CAP/gap/UniversalObjects.gd","line":2808,"params":["A"],"returns":"an epimorphism"},"dual":"MonomorphismIntoInjectiveEnvelopeObject","filters":["category","object"],"origin":"AutoDoc","parts":[{"ref":31}," is ","an epimorphism"," from ",{"ref":30}," to ",{"ref":29},"."],"result":"morphism","signature":["cat","A"],"title":"Epimorphism"},"kind":"morphism","label":"p₆","op":"EpimorphismFromProjectiveCoverObject","source":30,"target":29},{"args":[{"category":1},{"ref":26}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"]],"rows":1},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[25,26,29],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The argument is a morphism $\u005calpha: A \u005crightarrow B$. The output is the kernel embedding $\u005ciota: \u005cmathrm{KernelObject}(\u005calpha) \u005crightarrow A$.","file":"CAP/gap/UniversalObjects.gd","line":57,"params":["alpha"],"returns":"a morphism in $\u005cmathrm{Hom}(\u005cmathrm{KernelObject}(\u005calpha),A)$"},"dual":"CokernelProjection","filters":["category","morphism"],"origin":"AutoDoc","parts":[{"ref":32}," is ","the kernel embedding"," of ",{"ref":26},"."],"result":"morphism","signature":["cat","alpha"],"title":"Kernel embedding","underlying":"KernelEmbedding by calling KernelEmbeddingWithGivenKernelObject with the WithGiven object(s)"},"kind":"morphism","label":"ι₆","op":"KernelEmbedding","source":29,"target":25},{"args":[{"category":1},{"ref":31},{"ref":32}],"child":{"check":"Presheaf components in the supplied vertex order.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","1"],["0","0"]],"rows":2},"title":"Component at vertex 1"}],"kind":"matrix"},"deps":[25,30,31,32],"detail":"Component at the unique vertex u","explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow b$, $\u005cbeta: b \u005crightarrow c$. The output is the composition $\u005cbeta \u005ccirc \u005calpha: a \u005crightarrow c$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":613,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}( a, c )$"},"dual":"PostCompose","filters":["category","morphism","morphism"],"origin":"AutoDoc","parts":["Follow ",{"ref":31}," with ",{"ref":32}," to obtain ",{"ref":33},"."],"result":"morphism","signature":["cat","alpha","beta"],"title":"Composition"},"kind":"morphism","label":"d₆","op":"PreCompose","source":30,"target":25},{"args":[{"ref":2},{"value":"N"}],"deps":[2],"detail":"Rank 2","explanation":{"doc":{"description":"The arguments are two objects $a, b$ in $C$. The output is the value of the homomorphism structure on objects $H(a,b)$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1206,"params":["a","b"],"returns":"an object in $D$"},"dual":"HomomorphismStructureOnObjects","filters":["category","object","object"],"origin":"signature","parts":[{"ref":34}," is the result of ","HomomorphismStructureOnObjects","(",{"ref":2},", ",{"value":"N"},")."],"result":"object_in_range_category_of_homomorphism_structure","signature":["cat","arg2","arg3"],"title":"Value"},"kind":"object","label":"C⁰","op":"HomomorphismStructureOnObjects","paired":2},{"args":[{"ref":5},{"value":"N"}],"deps":[5],"detail":"Rank 2","explanation":{"doc":{"description":"The arguments are two objects $a, b$ in $C$. The output is the value of the homomorphism structure on objects $H(a,b)$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1206,"params":["a","b"],"returns":"an object in $D$"},"dual":"HomomorphismStructureOnObjects","filters":["category","object","object"],"origin":"signature","parts":[{"ref":35}," is the result of ","HomomorphismStructureOnObjects","(",{"ref":5},", ",{"value":"N"},")."],"result":"object_in_range_category_of_homomorphism_structure","signature":["cat","arg2","arg3"],"title":"Value"},"kind":"object","label":"C¹","op":"HomomorphismStructureOnObjects","paired":5},{"args":[{"ref":8},{"value":"id_N"}],"child":{"check":"Induced map computed by CAP.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","0"],["1","0"]],"rows":2},"title":"δ⁰"}],"kind":"matrix"},"deps":[8,34,35],"explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow a', \u005cbeta: b \u005crightarrow b'$ in $C$. The output is the value of the homomorphism structure on morphisms $H(\u005calpha, \u005cbeta )$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1214,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}_{D}(H(a',b), H(a,b'))$"},"dual":"HomomorphismStructureOnMorphisms","filters":["category","morphism","morphism"],"lazy":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","origin":"derivation","parts":[{"ref":36}," is the result of ","HomomorphismStructureOnMorphisms","(",{"ref":8},", ",{"value":"id_N"},")."," CAP uses the derivation “","HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","”."],"result":"morphism_in_range_category_of_homomorphism_structure","signature":["cat","alpha","beta"],"title":"Value","underlying":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)"},"kind":"morphism","label":"δ⁰","op":"HomomorphismStructureOnMorphisms","paired":8,"source":34,"target":35},{"args":[{"ref":10},{"value":"N"}],"deps":[10],"detail":"Rank 2","explanation":{"doc":{"description":"The arguments are two objects $a, b$ in $C$. The output is the value of the homomorphism structure on objects $H(a,b)$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1206,"params":["a","b"],"returns":"an object in $D$"},"dual":"HomomorphismStructureOnObjects","filters":["category","object","object"],"origin":"signature","parts":[{"ref":37}," is the result of ","HomomorphismStructureOnObjects","(",{"ref":10},", ",{"value":"N"},")."],"result":"object_in_range_category_of_homomorphism_structure","signature":["cat","arg2","arg3"],"title":"Value"},"kind":"object","label":"C²","op":"HomomorphismStructureOnObjects","paired":10},{"args":[{"ref":13},{"value":"id_N"}],"child":{"check":"Induced map computed by CAP.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","0"],["1","0"]],"rows":2},"title":"δ¹"}],"kind":"matrix"},"deps":[13,35,37],"explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow a', \u005cbeta: b \u005crightarrow b'$ in $C$. The output is the value of the homomorphism structure on morphisms $H(\u005calpha, \u005cbeta )$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1214,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}_{D}(H(a',b), H(a,b'))$"},"dual":"HomomorphismStructureOnMorphisms","filters":["category","morphism","morphism"],"lazy":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","origin":"derivation","parts":[{"ref":38}," is the result of ","HomomorphismStructureOnMorphisms","(",{"ref":13},", ",{"value":"id_N"},")."," CAP uses the derivation “","HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","”."],"result":"morphism_in_range_category_of_homomorphism_structure","signature":["cat","alpha","beta"],"title":"Value","underlying":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)"},"kind":"morphism","label":"δ¹","op":"HomomorphismStructureOnMorphisms","paired":13,"source":35,"target":37},{"args":[{"ref":15},{"value":"N"}],"deps":[15],"detail":"Rank 2","explanation":{"doc":{"description":"The arguments are two objects $a, b$ in $C$. The output is the value of the homomorphism structure on objects $H(a,b)$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1206,"params":["a","b"],"returns":"an object in $D$"},"dual":"HomomorphismStructureOnObjects","filters":["category","object","object"],"origin":"signature","parts":[{"ref":39}," is the result of ","HomomorphismStructureOnObjects","(",{"ref":15},", ",{"value":"N"},")."],"result":"object_in_range_category_of_homomorphism_structure","signature":["cat","arg2","arg3"],"title":"Value"},"kind":"object","label":"C³","op":"HomomorphismStructureOnObjects","paired":15},{"args":[{"ref":18},{"value":"id_N"}],"child":{"check":"Induced map computed by CAP.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","0"],["1","0"]],"rows":2},"title":"δ²"}],"kind":"matrix"},"deps":[18,37,39],"explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow a', \u005cbeta: b \u005crightarrow b'$ in $C$. The output is the value of the homomorphism structure on morphisms $H(\u005calpha, \u005cbeta )$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1214,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}_{D}(H(a',b), H(a,b'))$"},"dual":"HomomorphismStructureOnMorphisms","filters":["category","morphism","morphism"],"lazy":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","origin":"derivation","parts":[{"ref":40}," is the result of ","HomomorphismStructureOnMorphisms","(",{"ref":18},", ",{"value":"id_N"},")."," CAP uses the derivation “","HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","”."],"result":"morphism_in_range_category_of_homomorphism_structure","signature":["cat","alpha","beta"],"title":"Value","underlying":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)"},"kind":"morphism","label":"δ²","op":"HomomorphismStructureOnMorphisms","paired":18,"source":37,"target":39},{"args":[{"ref":20},{"value":"N"}],"deps":[20],"detail":"Rank 2","explanation":{"doc":{"description":"The arguments are two objects $a, b$ in $C$. The output is the value of the homomorphism structure on objects $H(a,b)$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1206,"params":["a","b"],"returns":"an object in $D$"},"dual":"HomomorphismStructureOnObjects","filters":["category","object","object"],"origin":"signature","parts":[{"ref":41}," is the result of ","HomomorphismStructureOnObjects","(",{"ref":20},", ",{"value":"N"},")."],"result":"object_in_range_category_of_homomorphism_structure","signature":["cat","arg2","arg3"],"title":"Value"},"kind":"object","label":"C⁴","op":"HomomorphismStructureOnObjects","paired":20},{"args":[{"ref":23},{"value":"id_N"}],"child":{"check":"Induced map computed by CAP.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","0"],["1","0"]],"rows":2},"title":"δ³"}],"kind":"matrix"},"deps":[23,39,41],"explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow a', \u005cbeta: b \u005crightarrow b'$ in $C$. The output is the value of the homomorphism structure on morphisms $H(\u005calpha, \u005cbeta )$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1214,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}_{D}(H(a',b), H(a,b'))$"},"dual":"HomomorphismStructureOnMorphisms","filters":["category","morphism","morphism"],"lazy":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","origin":"derivation","parts":[{"ref":42}," is the result of ","HomomorphismStructureOnMorphisms","(",{"ref":23},", ",{"value":"id_N"},")."," CAP uses the derivation “","HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","”."],"result":"morphism_in_range_category_of_homomorphism_structure","signature":["cat","alpha","beta"],"title":"Value","underlying":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)"},"kind":"morphism","label":"δ³","op":"HomomorphismStructureOnMorphisms","paired":23,"source":39,"target":41},{"args":[{"ref":25},{"value":"N"}],"deps":[25],"detail":"Rank 2","explanation":{"doc":{"description":"The arguments are two objects $a, b$ in $C$. The output is the value of the homomorphism structure on objects $H(a,b)$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1206,"params":["a","b"],"returns":"an object in $D$"},"dual":"HomomorphismStructureOnObjects","filters":["category","object","object"],"origin":"signature","parts":[{"ref":43}," is the result of ","HomomorphismStructureOnObjects","(",{"ref":25},", ",{"value":"N"},")."],"result":"object_in_range_category_of_homomorphism_structure","signature":["cat","arg2","arg3"],"title":"Value"},"kind":"object","label":"C⁵","op":"HomomorphismStructureOnObjects","paired":25},{"args":[{"ref":28},{"value":"id_N"}],"child":{"check":"Induced map computed by CAP.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","0"],["1","0"]],"rows":2},"title":"δ⁴"}],"kind":"matrix"},"deps":[28,41,43],"explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow a', \u005cbeta: b \u005crightarrow b'$ in $C$. The output is the value of the homomorphism structure on morphisms $H(\u005calpha, \u005cbeta )$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1214,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}_{D}(H(a',b), H(a,b'))$"},"dual":"HomomorphismStructureOnMorphisms","filters":["category","morphism","morphism"],"lazy":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","origin":"derivation","parts":[{"ref":44}," is the result of ","HomomorphismStructureOnMorphisms","(",{"ref":28},", ",{"value":"id_N"},")."," CAP uses the derivation “","HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","”."],"result":"morphism_in_range_category_of_homomorphism_structure","signature":["cat","alpha","beta"],"title":"Value","underlying":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)"},"kind":"morphism","label":"δ⁴","op":"HomomorphismStructureOnMorphisms","paired":28,"source":41,"target":43},{"args":[{"ref":30},{"value":"N"}],"deps":[30],"detail":"Rank 2","explanation":{"doc":{"description":"The arguments are two objects $a, b$ in $C$. The output is the value of the homomorphism structure on objects $H(a,b)$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1206,"params":["a","b"],"returns":"an object in $D$"},"dual":"HomomorphismStructureOnObjects","filters":["category","object","object"],"origin":"signature","parts":[{"ref":45}," is the result of ","HomomorphismStructureOnObjects","(",{"ref":30},", ",{"value":"N"},")."],"result":"object_in_range_category_of_homomorphism_structure","signature":["cat","arg2","arg3"],"title":"Value"},"kind":"object","label":"C⁶","op":"HomomorphismStructureOnObjects","paired":30},{"args":[{"ref":33},{"value":"id_N"}],"child":{"check":"Induced map computed by CAP.","frames":[{"changed":0,"matrix":{"cols":2,"data":[["0","0"],["1","0"]],"rows":2},"title":"δ⁵"}],"kind":"matrix"},"deps":[33,43,45],"explanation":{"doc":{"description":"The arguments are two morphisms $\u005calpha: a \u005crightarrow a', \u005cbeta: b \u005crightarrow b'$ in $C$. The output is the value of the homomorphism structure on morphisms $H(\u005calpha, \u005cbeta )$.","file":"CAP/gap/CategoryMorphismsOperations.gd","line":1214,"params":["alpha","beta"],"returns":"a morphism in $\u005cmathrm{Hom}_{D}(H(a',b), H(a,b'))$"},"dual":"HomomorphismStructureOnMorphisms","filters":["category","morphism","morphism"],"lazy":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","origin":"derivation","parts":[{"ref":46}," is the result of ","HomomorphismStructureOnMorphisms","(",{"ref":33},", ",{"value":"id_N"},")."," CAP uses the derivation “","HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)","”."],"result":"morphism_in_range_category_of_homomorphism_structure","signature":["cat","alpha","beta"],"title":"Value","underlying":"HomomorphismStructureOnMorphisms by calling HomomorphismStructureOnMorphismsWithGivenObjects with the WithGiven object(s)"},"kind":"morphism","label":"δ⁵","op":"HomomorphismStructureOnMorphisms","paired":33,"source":43,"target":45}],"roots":[3,8,13,18,23,28,33,34,35,36,37,38,39,40,41,42,43,44,45,46],"title":"Dual numbers · Resolution and Hom(−, N)","version":5,"visibility":"persistent_outputs"}</script>
+<script type="application/json" id="settings">{}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let nodes,roots;
+const rootGraph=JSON.parse($('graph').textContent), times=JSON.parse($('settings').textContent);
+const cell=id=>nodes[id-1], unique=a=>[...new Set(a)], inputs=[], objects=[];
+// GAP supplies the prose. Resolve references at display time so later
+// label changes and compact aliases use the names currently on screen.
+function explain(n){
+ if(n.style?.note!==undefined)return n.style.note;
+ const parts=n.explanation?.parts;
+ return parts?parts.map(a=>typeof a==='string'?a:a.ref?label(a.ref):arg(a)).join(''):n.rule[1];
+}
+function provenance(n){
+ const meta=n?.explanation, doc=meta?.doc;
+ $('evidence').hidden=!meta||meta.origin==='input';
+ if(!meta)return;
+ $('origin').textContent='Explanation source · '+(n.style?.note!==undefined?'GAP rule':meta.origin);
+ const content=$('evidenceText');content.replaceChildren();
+ function row(key,value){
+  const k=document.createElement('dt'),v=document.createElement('dd');
+  k.textContent=key;v.textContent=value;content.append(k,v);
+ }
+ if(meta.signature){
+  row('CAP signature',n.op+'('+meta.signature.join(', ')+') → '+meta.result);
+  const bindings=n.params.map((a,i)=>{
+   const key=doc?.params[i]||meta.signature[i+1]||('arg'+(i+1));
+   return key+' = '+arg(a)+' ('+meta.filters[i+1]+')';
+  });
+  if(bindings.length)row('Arguments',bindings.join('  ·  '));
+ }
+ if(n.source)row('Endpoints',name(n.source)+' → '+name(n.target));
+ if(doc){
+  row('AutoDoc',doc.file+' · line '+doc.line);
+  row('Original description',doc.description);
+  if(doc.returns)row('Returns',doc.returns);
+ }
+ if(meta.lazy)row('Lazy derivation',meta.lazy);
+ if(meta.underlying)row('Underlying derivation',meta.underlying);
+ if(meta.dual)row('Dual operation',meta.dual);
+}
+const name=id=>cell(id).name;
+function arg(a){return Array.isArray(a)?'['+a.map(arg).join(', ')+']':a.ref?name(a.ref):a.value??''}
+function prepare(){
+nodes.forEach((n,i)=>{
+ n.id=i+1;n.base=n.op.split('WithGiven')[0];n.rule=[n.explanation?.title??n.base,n.op];
+ if(n.style){
+  n.rule=[n.style.title??n.rule[0],n.style.note??n.rule[1]];
+  n.label=n.style.label??n.label;
+  if(n.style.seconds)times[timing(n.id)]??=n.style.seconds;
+ }
+ n.params=n.args.filter(a=>!a.category);n.maps=n.deps.filter(id=>cell(id).source);
+ if(n.op==='Input') inputs.push(n.id);
+ if(!n.source)objects.push(n.id);
+ n.name=n.label||(n.source?'m':'X')+n.id;
+ if(!n.label&&n.base==='DirectSum'){
+  const parts=n.params.find(Array.isArray)?.map(arg)||[];
+  const sum=parts.length===1?'⊕('+parts[0]+')':parts.join(' ⊕ ');
+  if(sum&&sum.length<12)n.name=sum;
+ }
+ if(!n.label&&n.base.startsWith('InjectionOfCofactorOfDirectSum'))n.name='ι'+(n.params.find(a=>a.value)?.value||n.id);
+ if(!n.label&&n.base==='CokernelProjection')n.name='q'+n.id;
+ if(!n.label&&n.base==='KernelEmbedding')n.name='κ'+n.id;
+ if(n.base==='PreCompose'&&n.params.length===2){
+  const [a,b]=n.params.map(x=>cell(x.ref));
+  if(a?.base==='IdentityMorphism')n.alias=b?.id;
+  if(b?.base==='IdentityMorphism')n.alias=a?.id;
+ }
+});
+}
+function resolve(id){while(cell(id).alias)id=cell(id).alias;return id}
+const compact=()=>$('mode').value==='compact';
+const visible=id=>!compact()||roots.includes(id)||(!cell(id).alias&&cell(id).base!=='IdentityMorphism');
+const label=id=>name(compact()&&!roots.includes(id)?resolve(id):id);
+function expression(n){
+ if(compact()&&n.alias)return n.name+" = "+name(resolve(n.id));
+ const p=n.params.map(a=>a.ref?label(a.ref):arg(a));
+ switch(n.base){
+ case 'Input':return n.name;
+ case 'HomomorphismStructureOnObjects':return n.name+' = Hom('+p.join(', ')+')';
+ case 'HomomorphismStructureOnMorphisms':return n.name+' = Hom('+p.join(', ')+') ∶ '+name(n.source)+' → '+name(n.target);
+ case 'PreCompose':return n.name+' = '+p[1]+' ∘ '+p[0];
+ case 'AdditionForMorphisms':return n.name+' = '+p.join(' + ');
+ case 'AdditiveInverseForMorphisms':return n.name+' = −'+p[0];
+ case 'CokernelObject':return n.name+' = coker('+p[0]+')';
+ case 'KernelObject':return n.name+' = ker('+p[0]+')';
+ case 'DirectSum':return n.name+' = ⊕ '+p[0];
+ default:return n.name+(n.source?' ∶ '+name(n.source)+' → '+name(n.target):'');
+ }
+}
+// Vertex coordinates are in world space. A frame retains object and arrow IDs.
+const svg=$('scene'), ns='http://www.w3.org/2000/svg';
+const colors=['#49627b','#b3491a','#007968'];
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function el(tag,attrs={},parent=svg,text){
+ const e=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+ if(text!==undefined)e.textContent=text;parent.append(e);return e;
+}
+const defs=el('defs');
+colors.forEach((c,i)=>{
+ el('path',{d:'M0 0L6 3L0 6Z',fill:c},el('marker',{id:'tip'+i,markerWidth:7,markerHeight:7,refX:6,refY:3,orient:'auto'},defs));
+ const grad=el('radialGradient',{id:'ball'+i,cx:'.32',cy:'.25',r:'.8'},defs);
+ ['#fff',['#deebf6','#ffe5cd','#b2f6e5'][i],['#99b3ce','#ffa976','#51c5ac'][i]].forEach((col,k)=>el('stop',{offset:[0,.68,1][k],'stop-color':col},grad));
+});
+const world=el('g',{id:'world'});
+// Each graph owns its IDs, timings and camera. Only the active graph is
+// indexed by the renderer. The stack restores the exact parent position.
+let graph,scope, size;
+const stack=[];
+function timing(id){return scope+'/'+id}
+function loadGraph(data,path){
+ lastMatrix=undefined;graph=data;scope=path;inputs.length=objects.length=0;
+ if(data.kind==='matrix'){
+  nodes=data.frames.map((f,i)=>({args:[],deps:[],kind:'matrix',op:'Matrix',label:f.title,frame:f}));
+  roots=[];
+ }else{
+  nodes=data.nodes.map(n=>({...n}));roots=data.roots;
+ }
+ $('policy').value=times[scope+'/policy']||data.visibility||'persistent_outputs';
+ prepare();size=objects.length;
+ nodes.forEach(n=>n.level=1+Math.max(0,...n.deps.map(j=>cell(j).level)));
+}
+function shortcut(text,action){
+ const button=document.createElement('button');button.textContent=text;button.onclick=action;
+ $('shortcuts').append(button);
+}
+function options(id){
+ const n=cell(id);
+ $('back').disabled=!stack.length;
+ $('crumb').textContent=[rootGraph.title||'Computation',...stack.map(s=>s.title)].join('  ›  ');
+ $('shortcuts').replaceChildren();
+ $('open').hidden=!n?.child;
+ $('open').textContent=n?.child?.kind==='matrix'?'Inspect matrices ↘':'Expand construction ↘';
+ $('path').hidden=!n?.path;
+ $('proof').textContent=graph.check||'';
+ for(const m of nodes){
+  if(m.child?.kind==='graph'||m.path||(stack.length||!nodes.some(j=>j.child?.kind==='graph'))&&m.base==='CokernelObject'&&m.child)
+   shortcut((m.path?'Generalized path':m.base==='CokernelObject'?'Quotient matrix':m.base)+' · '+m.id,()=>{
+    jump(m.id);enter(m.path?'path':'child');
+   });
+ }
+ if(graph.homStart){
+  shortcut('Resolution',()=>jump(graph.chain.at(-1)));
+  shortcut('Apply Hom(−, N)',()=>jump(graph.homStart));
+  shortcut('Both complexes',()=>graph.ext?jump(graph.extStart-1):go(frames.length-1));
+  if(graph.ext){
+   shortcut('Compute '+name(graph.ext.result),()=>jump(graph.extStart));
+   shortcut('Result',()=>go(frames.length-1));
+  }
+  if(n?.paired)shortcut('Induced by '+name(n.paired),()=>jump(n.paired));
+ }else if(!stack.length&&roots.every(j=>cell(j).child?.kind==='matrix')&&roots.length>1){
+  for(const j of roots)shortcut('Components · '+name(j),()=>{jump(j);enter('child')});
+ }
+ $('legend').hidden=graph.kind==='matrix';
+ $('policy').disabled=graph.kind==='matrix'||$('view').value!=='diagram';
+ $('view').disabled=$('mode').disabled=graph.kind==='matrix';
+}
+function camera(){return {yaw,pitch,zoom,panX,panY}}
+function fly(inward,change){
+ stop();cancelAnimationFrame(animation);
+ const ghost=world.cloneNode(true);ghost.removeAttribute('id');ghost.style.pointerEvents='none';
+ ghost.querySelectorAll('g').forEach(g=>g.style.pointerEvents='none');
+ const motion=$('motion').checked;
+ current={vs:{},es:{}};change();
+ if(!motion)return;
+ svg.append(ghost);
+ const move=(g,a,b,from,to)=>{
+  g.style.transformOrigin='425px 195px';
+  return g.animate([{opacity:from,transform:'perspective(860px) translateZ('+a+'px) rotateY('+a/25+'deg)'},{opacity:to,transform:'perspective(860px) translateZ('+b+'px) rotateY('+b/25+'deg)'}],
+    {duration:640,easing:'cubic-bezier(.33,0,.2,1)'});
+ };
+ move(ghost,0,inward?355:-540,1,0).onfinish=()=>ghost.remove();
+ world.getAnimations().forEach(a=>a.cancel());
+ move(world,inward?-540:355,0,0,1);
+}
+function enter(key,id=frames[pos]){
+ const n=cell(id),child=n?.[key];if(!child)return;
+ const title=key==='path'?'Generalized path':n.base+' · '+id;
+ stack.push({graph,scope,id:frames[pos],inspected,title,mode:$('mode').value,view:$('view').value,cam:camera()});
+ fly(true,()=>{
+  loadGraph(child,scope+'/'+id+key);
+  $('mode').value='compact';$('view').value='diagram';
+  yaw=child.kind==='matrix'?.18:.48;pitch=child.kind==='matrix'?.12:.29;panX=panY=0;zoom=1;
+  build();
+ });
+}
+function leave(){
+ if(!stack.length)return;
+ const parent=stack.pop();
+ fly(false,()=>{
+  loadGraph(parent.graph,parent.scope);
+  $('mode').value=parent.mode;$('view').value=parent.view;
+  ({yaw,pitch,zoom,panX,panY}=parent.cam);build(parent.id);if(parent.inspected)inspectCell(parent.inspected);
+ });
+}
+$('open').onclick=()=>enter('child');$('path').onclick=()=>enter('path');$('back').onclick=leave;
+let lastMatrix,swapStart,swapFraction=1;
+function drawMatrix(){
+ const f=cell(frames[pos]).frame,m=f.matrix;
+ const pitchX=Math.min(75,660/Math.max(1,m.cols)),pitchY=Math.min(52,318/Math.max(1,m.rows));
+ if(!m.rows||!m.cols){
+  el('text',{x:425,y:195,fill:colors[0]},world,m.rows+' × '+m.cols+'  ·  empty matrix');return;
+ }
+ for(let r=0;r<m.rows;r++)for(let c=0;c<m.cols;c++){
+  const hot=r+1===f.changed;
+  const earlier=swapStart?.order&&f.order?swapStart.order.indexOf(f.order[r]):r;
+  const moving=earlier!==r;
+  const arc=moving?Math.sin(Math.PI*swapFraction)*Math.sign(r-earlier):0;
+  const row=earlier+(r-earlier)*swapFraction;
+  const p=project({x:(c-(m.cols-1)/2)*pitchX+arc*48,y:(row-(m.rows-1)/2)*pitchY,z:(hot?40:0)+arc*120});
+  const x=425+panX+p.x*zoom,y=195+panY+p.y*zoom;
+  const w=pitchX*.88*zoom*p.scale,h=pitchY*.88*zoom*p.scale;
+  const v=m.data[r][c];
+  el('rect',{x:x-w/2,y:y-h/2,rx:5,width:w,height:h,fill:hot?'#b9efdc':v==='0'?'#f0f4f6':'#dceafa',stroke:hot?colors[2]:'#d5e0e6'},world);
+  el('text',{x,y:y+5,style:'stroke:none;font:normal '+Math.min(21*zoom,h*.63,w*1.48/v.length)+'px monospace',fill:hot?colors[2]:v==='0'?'#7690a1':'#143453'},world,v);
+ }
+}
+
+// Plan against displayed operations. Compact mode skips identity composites,
+// so the last consumer of an alias also consumes the underlying map.
+let death,anchors;
+function lifetimePlan(){
+ death=nodes.map(n=>n.id);
+ const use=(j,step)=>{death[j-1]=Math.max(death[j-1],step)};
+ for(const n of nodes)if(visible(n.id)){
+  for(const j of n.deps)use(compact()?resolve(j):j,n.id);
+ }
+ for(const j of roots)use(j,nodes.length+1);
+ // A morphism cannot outlive its endpoints.
+ for(const n of nodes)if(n.source){
+  use(n.source,death[n.id-1]);use(n.target,death[n.id-1]);
+ }
+ anchors=graph.layout==='chain'?chainAnchors():null;
+}
+function retained(j,step){
+ const n=cell(j),rule=n.retention;
+ if(!visible(j)||j>step&&!(compact()&&n.op==='Input'))return false;
+ if(rule==='keep')return true;
+ if(Array.isArray(rule))return step>=rule[0]&&step<=rule[1];
+ const policy=rule||$('policy').value;
+ if(policy==='accumulate')return true;
+ if(policy==='dependencies')return false;
+ if(policy==='persistent_outputs'&&(n.op==='Input'||roots.includes(j)))return true;
+ return step<=death[j-1];
+}
+// Traverse the output chain backwards from its unique target. All main
+// vertices reserve their positions before playback; none is shown early.
+function chainAnchors(){
+ const maps=(graph.chain||roots).map(cell);
+ if(!maps.length||maps.some(m=>!m.source))return null;
+ const sink=maps.find(m=>!maps.some(other=>other.source===m.target));
+ if(!sink)return null;
+ const path=[sink.target];
+ for(let i=0;i<maps.length;i++){
+  const m=maps.find(e=>e.target===path[path.length-1]);
+  if(!m||path.includes(m.source))return null;
+  path.push(m.source);
+ }
+ const coords={},spacing=Math.min(210,630/maps.length);
+ path.forEach((j,i)=>coords[j]={x:(maps.length/2-i)*spacing,y:64,z:0});
+ // Place each syzygy over the two terms it connects.
+ if(graph.homStart){
+  for(const j of path)Object.assign(coords[j],{y:100,z:-65});
+  for(const j of objects)if(cell(j).paired)
+   coords[j]={x:coords[cell(j).paired].x,y:graph.ext?-28:-100,z:65};
+  if(graph.ext){
+   const e=graph.ext,c=coords[e.center],x=clamp(c.x-105,-170,110);
+   const upper=x=>({x,y:-124,z:225});
+   coords[e.cycles]=upper(x);
+   coords[e.boundaries]=upper(x+155);
+   coords[e.result]=upper(x-155);
+   for(const j of objects)if(j>=graph.extStart&&!coords[j])
+    coords[j]={...c,x:c.x+(e.degree===0?spacing:-spacing)};
+  }
+ }
+ const aux=objects.filter(j=>!coords[j]);
+ aux.forEach((j,i)=>{
+  const adjacent=unique(nodes.filter(m=>m.source&&(m.source===j||m.target===j))
+    .map(m=>m.source===j?m.target:m.source).filter(k=>path.includes(k)));
+  const x=adjacent.length?adjacent.reduce((s,k)=>s+coords[k].x,0)/adjacent.length:
+    (i-(aux.length-1)/2)*spacing;
+  coords[j]={x,y:graph.ext?39:graph.homStart?0:-94,z:cell(j).style?.depth??36};
+ });
+ return coords;
+}
+
+function sceneFor(id){
+ const n=cell(id), done=id===-1, active=done?roots:id===0?inputs:[id];
+ const deps=done?[]:unique(active.flatMap(j=>cell(j).deps).map(j=>compact()?resolve(j):j)).filter(visible);
+ const pointsOnChain=new Set(done&&graph.chain?roots.filter(j=>cell(j).source).flatMap(j=>[cell(j).source,cell(j).target]):[]);
+ const tone=j=>active.includes(j)||(done&&graph.chain&&pointsOnChain.has(j))?2:deps.includes(j)?1:0;
+ const vs={},es={};
+ if($('view').value==='layers'&&n&&deps.length){
+  // Use three dependency generations. An argument can occur in multiple
+  // branches but is drawn once, at its closest distance to the chosen result.
+  const prior=unique(deps.flatMap(j=>cell(j).deps).map(j=>compact()?resolve(j):j)).filter(j=>visible(j)&&!deps.includes(j));
+  const layers=[prior,deps,[id]];
+  layers.forEach((column,k)=>column.forEach((j,i)=>{
+   vs[j]={x:(k-1)*218,y:(i-(column.length-1)/2)*Math.min(116,345/Math.max(1,column.length-1)),z:cell(j).style?.depth??(k-1)*185,t:k};
+  }));
+  for(const j of [id,...deps])for(const a of unique(cell(j).deps.map(k=>compact()?resolve(k):k))){
+   if(vs[a]&&a!==j)es['d'+a+'-'+j]={a,b:j,t:j===id?1:0,label:'',id:a};
+  }
+  return {vs,es};
+ }
+ if($('view').value==='dependencies'&&n&&deps.length){
+  vs[id]={x:215,y:0,z:100,t:2};
+  deps.forEach((j,i)=>{
+   vs[j]={x:-215+105*(i%2),y:(i-(deps.length-1)/2)*Math.min(116,330/Math.max(1,deps.length-1)),z:-110+55*(i%2),t:1};
+   es['d'+j+'-'+id]={a:j,b:id,t:1,label:'',id:j};
+  });return {vs,es};
+ }
+ const step=done?nodes.length+1:id;
+ const ends=arr=>unique(arr.flatMap(j=>cell(j).source?[cell(j).source,cell(j).target]:[j]));
+ const show=unique([...nodes.filter(m=>retained(m.id,step)).map(m=>m.id),...active,...deps]);
+ const points=ends(show);
+ for(const m of show.map(cell).filter(m=>m.source)){
+  es[m.id]={a:m.source,b:m.target,id:m.id,label:m.name,t:tone(m.id)};
+ }
+ if(anchors){
+  for(const j of points)vs[j]={...anchors[j],t:tone(j)};
+  return {vs,es};
+ }
+ // Rank the visible subgraph. Back edges stay in their component.
+ const rank=new Map(points.map(j=>[j,0])),links=Object.values(es);
+ const reaches=(a,b,seen=new Set())=>{
+  if(a===b)return true;if(seen.has(a))return false;seen.add(a);
+  return links.some(e=>e.a===a&&reaches(e.b,b,seen));
+ };
+ const dag=links.filter(e=>!reaches(e.b,e.a));
+ for(const _ of points)for(const e of dag)rank.set(e.b,Math.max(rank.get(e.b),rank.get(e.a)+1));
+ const single=points.filter(j=>!links.some(e=>e.a===j||e.b===j));
+ const columns=[];
+ for(const j of points.slice().sort((a,b)=>a-b)){
+  if(single.includes(j)&&links.length)continue;
+  (columns[rank.get(j)]??=[]).push(j);
+ }
+ // Keep connected components in the same vertical order across ranks.
+ const component=new Map(points.map(j=>[j,j]));
+ for(const _ of points)for(const e of links){
+  const c=Math.min(component.get(e.a),component.get(e.b));
+  component.set(e.a,c);component.set(e.b,c);
+ }
+ for(const col of columns)col.sort((a,b)=>component.get(a)-component.get(b));
+ const max=columns.length-1;
+ const layer=Math.max(1,...points.map(j=>cell(j).level-1));
+ columns.forEach((col,r)=>col.forEach((j,i)=>{
+  vs[j]={x:(r-max/2)*Math.min(305,665/Math.max(1,max)),y:(i-(col.length-1)/2)*Math.min(180,300/Math.max(1,col.length-1))-(single.length&&links.length?62:0),
+   z:cell(j).style?.depth??(layer===1&&cell(j).level===1?0:((cell(j).level-1)/layer-.5)*245),t:tone(j)};
+ }));
+ if(links.length)single.forEach((j,i)=>vs[j]={x:(i-(single.length-1)/2)*154,y:128,z:cell(j).style?.depth??100,t:tone(j)});
+ if(!links.length)points.forEach((j,i)=>Object.assign(vs[j],{x:(i-(points.length-1)/2)*145,y:0}));
+ return {vs,es};
+}
+let space=1,yaw=.48,pitch=.29,zoom=1,panX=0,panY=0;
+function project(p){
+ const u=yaw*space,v=pitch*space,z=p.z*space;
+ const x=Math.cos(u)*p.x+Math.sin(u)*z,d=Math.cos(u)*z-Math.sin(u)*p.x;
+ const y=Math.cos(v)*p.y-Math.sin(v)*d,depth=Math.sin(v)*p.y+Math.cos(v)*d;
+ const scale=1550/(1550-depth);
+ return {x:x*scale,y:y*scale,d:depth,scale};
+}
+function projectScene(vs){
+ const screen={},entries=Object.entries(vs);
+ let bound=1;
+ for(const [j,p] of entries){
+  const q=screen[j]=project(p);
+  bound=Math.max(bound,1+p.o*(Math.max((Math.abs(q.x)+49)/410,(Math.abs(q.y)+47)/190)-1));
+ }
+ const parallel=anchors&&graph.homStart&&$('view').value==='diagram';
+ if(parallel)for(const p of Object.values(anchors)){
+  const q=project(p);
+  bound=Math.max(bound,(Math.abs(q.x)+49)/410,(Math.abs(q.y)+67)/190);
+ }
+ const scale=zoom/bound;
+ for(const [j,p] of entries){
+  const q=screen[j];q.x=425+panX+scale*q.x;q.y=195+panY+scale*q.y;
+  const radius=parallel?Math.min(graph.ext?27:34,150/graph.chain.length):34;
+  q.r=clamp(radius*q.scale*scale,parallel?5:19,45);q.t=p.t;q.o=p.o;
+ }
+ // Relax projected collisions while keeping orbital depth fixed.
+ for(let iter=0;iter<6;iter++)for(let i=0;i<entries.length;i++)for(let k=0;k<i;k++){
+  const a=screen[entries[i][0]],b=screen[entries[k][0]];
+  const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),gap=a.r+b.r+(parallel?Math.min(24,190/graph.chain.length):24)-d;
+  if(gap<=0)continue;
+  const w=.5*gap*Math.min(a.o,b.o),mx=d?dx/d:0,my=d?dy/d:1;
+  a.x+=mx*w;a.y+=my*w;b.x-=mx*w;b.y-=my*w;
+ }
+ // Collision relaxation can push outer vertices outside the viewBox.
+ // Fit once more around the camera center, preserving deliberate zoom and pan.
+ const cx=425+panX,cy=195+panY;
+ let fit=1;
+ for(const p of Object.values(screen)){
+  const extent=Math.max((Math.abs(p.x-cx)+p.r+6)/421,(Math.abs(p.y-cy)+p.r+6)/191);
+  fit=Math.max(fit,1+p.o*(extent/Math.max(1,zoom)-1));
+ }
+ for(const p of Object.values(screen)){
+  p.x=cx+(p.x-cx)/fit;p.y=cy+(p.y-cy)/fit;p.r/=fit;
+ }
+ if(parallel){
+  const half=Math.max(...Object.values(anchors).map(p=>Math.abs(p.x)))+52;
+  for(const side of [1,-1]){
+   const alpha=side===1?1:Math.max(0,...entries.filter(([j])=>cell(j).paired).map(([,p])=>p.o));
+   if(!alpha)continue;
+   const color=side===1?'#437398':'#098271';
+   const plane=el('g',{opacity:alpha,'pointer-events':'none','data-plane':side},world);
+   const far=graph.ext&&side===-1?218: graph.ext?52:86,near=graph.ext?-52:-86;
+   const point=(x,d)=>{
+    const y=graph.ext&&side===-1?-28:side*100;
+    const q=project({x,y:y-d*(graph.ext ? .6 : .29),z:-side*65+d});
+    return [cx+q.x*scale/fit,cy+q.y*scale/fit].join(',');
+   };
+   el('polygon',{points:[point(-half,near),point(half,near),point(half,far),point(-half,far)].join(' '),
+     fill:color,'fill-opacity':.075,stroke:color,'stroke-opacity':.35},plane);
+   for(const id of graph.chain){
+    const x=anchors[cell(id).source].x;
+    el('polyline',{points:point(x,near)+' '+point(x,far),stroke:color,opacity:.22},plane);
+   }
+  }
+ }
+ return screen;
+}
+function group(id,t,o){
+ const g=el('g',{'data-id':id,fill:colors[t],opacity:o,'pointer-events':o<.3?'none':'auto'},world);
+ el('title',{},g,name(id)+' · '+cell(id).op);return g;
+}
+function edge(e,pts,occupied,lanes){
+ const a=pts[e.a],b=pts[e.b],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+ const g=group(e.id,e.t,e.o*e.shade);
+ let path,lx,ly;
+ if(!d){
+  const sign=a.y<115?1:-1;
+  path='M'+(a.x-18)+' '+(a.y+sign*20)+' c-52 '+sign*74+' 88 '+sign*74+' 36 0';lx=a.x;ly=a.y+sign*88;
+ }else{
+  const nx=-dy/d,ny=dx/d;
+  const key=[e.a,e.b].sort().join('/');
+  const prior=lanes[key]??=[];
+  let best=Infinity,curve=0;
+  // Sample candidate Bezier paths, penalizing object and label collisions.
+  for(const bend of [0,68,-68,136,-136,204,-204,272,-272]){
+   let score=Math.abs(bend)*.15;
+   if(prior.includes(e.a<e.b?bend:-bend))score+=2000;
+   for(let i=1;i<10;i++){
+    const u=i/10,h=2*bend*u*(1-u),x=a.x+dx*u+h*nx,y=a.y+dy*u+h*ny;
+    for(const [j,p] of Object.entries(pts))if(+j!==e.a&&+j!==e.b)
+     score+=p.o*Math.max(0,p.r+19-Math.hypot(p.x-x,p.y-y));
+    score+=Math.max(0,26-y,y-364,26-x,x-824);
+   }
+   if(score<best){best=score;curve=bend}
+  }
+  prior.push(e.a<e.b?curve:-curve);
+  if(e.bend!==undefined)curve=e.bend+(curve-e.bend)*current.blend;
+  e.bend=curve;
+  const x=(a.x+b.x)/2+curve*nx,y=(a.y+b.y)/2+curve*ny;
+  const cut=(p,r)=>{const k=Math.min(.94,r/Math.hypot(x-p.x,y-p.y));return [p.x+k*(x-p.x),p.y+k*(y-p.y)]};
+  path='M'+cut(a,a.r+3)+' Q'+x+' '+y+' '+cut(b,b.r+5);
+  best=Infinity;
+  for(const u of [.5,.38,.62,.27,.73])for(const offset of [-14,16,-27,29]){
+   const h=2*curve*u*(1-u)+offset,X=a.x+dx*u+h*nx,Y=a.y+dy*u+h*ny;
+   let score=Math.abs(u-.5)*32+Math.abs(offset);
+   for(const p of occupied)score+=Math.max(0,p.r+24-Math.hypot(X-p.x,Y-p.y))*8;
+   if(Y<16||Y>374||X<30||X>820)score+=300;
+   if(score<best){best=score;lx=X;ly=Y}
+  }
+ }
+ el('path',{d:path,stroke:colors[e.t],'stroke-width':e.t===2?3:2,fill:'none','marker-end':'url(#tip'+e.t+')'},g);
+ if(cell(e.id).op==='PseudoInverse')g.querySelector('path').setAttribute('stroke-dasharray','7 4');
+ if(e.label){el('text',{x:lx,y:ly+6},g,e.label);occupied.push({x:lx,y:ly,r:20})}
+}
+function paint(){
+ world.replaceChildren();
+ if(graph.kind==="matrix"){drawMatrix();return}
+ const pts=projectScene(current.vs),occupied=Object.values(pts),lanes={};
+ const order=Object.keys(pts).sort((a,b)=>pts[a].d-pts[b].d);
+ if(space>0)for(const j of order){
+  const p=pts[j];
+  el('ellipse',{cx:p.x,cy:p.y+p.r+7,rx:p.r*.84,ry:5,fill:'#143554',opacity:.1*space*p.o},world);
+ }
+ for(const e of Object.values(current.es).sort((a,b)=>b.t-a.t))edge(e,pts,occupied,lanes);
+ for(const j of order){
+  const p=pts[j],g=group(+j,p.t,p.o*current.vs[j].shade);
+  el('circle',{cx:p.x,cy:p.y,r:p.r,fill:space>.05?'url(#ball'+p.t+')':['#f0f5f7','#fff2e4','#daf6ec'][p.t],stroke:colors[p.t],'stroke-width':2},g);
+  el('text',{x:p.x,y:p.y+5,style:'stroke:none;font-size:'+Math.min(21,p.r*3.1/name(j).length)+'px'},g,name(j));
+ }
+}
+let current={vs:{},es:{}},animation=0;
+function transition(target,depth=space){
+ cancelAnimationFrame(animation);
+ const prev=current,start=performance.now(),from=space;
+ const ms=$('motion').checked&&Object.keys(prev.vs).length?Math.min(690,Number($('seconds').value)*650):0;
+ function tick(now){
+  const t=ms?clamp((now-start)/ms,0,1):1,u=t*t*(3-2*t);
+  space=from+(depth-from)*u;
+  const next={vs:{},es:{},blend:t===1?1:.16};
+  for(const key of ['vs','es'])for(const j of unique([...Object.keys(prev[key]),...Object.keys(target[key])])){
+   const a=prev[key][j],b=target[key][j];
+   if(!b&&t===1)continue;
+   const o=(a?.o??0)*(1-u)+(b?u:0);
+   const passive=b?.t===0 ? .68 : 1;
+   const shade=(a?.shade??passive)*(1-u)+(b?passive:a.shade)*u;
+   const p=next[key][j]={...(b||a),o,shade};
+   if(!a&&b&&key==='vs'&&anchors&&$('view').value==='diagram'&&(cell(j)?.paired||+j>=graph.extStart)){
+    const origin=anchors[cell(j).paired||(+j===graph.ext.result?graph.ext.cycles:graph.ext.center)];
+    for(const c of ['x','y','z'])p[c]=origin[c]+(b[c]-origin[c])*u;
+   }
+   if(a&&b&&key==="es")p.bend=a.bend;
+   if(a&&b&&key==='vs')for(const c of ['x','y','z'])p[c]=a[c]+(b[c]-a[c])*u;
+  }
+  current=next;paint();if(t<1)animation=requestAnimationFrame(tick);
+ }
+ tick(start);
+}
+function render(id){
+ if(graph.kind==='matrix'){
+  cancelAnimationFrame(animation);space=$('space').checked?1:0;
+  const f=cell(id).frame;
+  swapStart=lastMatrix;lastMatrix=f;
+  const swap=$('motion').checked&&swapStart?.order&&f.order&&
+   f.order.some((k,i)=>swapStart.order[i]!==k);
+  const started=performance.now(),duration=Math.min(700,Number($('seconds').value)*700);
+  function step(now){
+   const t=swap?clamp((now-started)/duration,0,1):1;
+   swapFraction=t*t*(3-2*t);paint();
+   if(t<1)animation=requestAnimationFrame(step);
+  }
+  step(started);
+  if($('motion').checked)world.animate([{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:245});
+  return;
+ }
+ transition(sceneFor(id),$('space').checked?1:0)}
+let drag;
+svg.onpointerdown=e=>{
+ if(e.button!==0)return;
+ drag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,shift:e.shiftKey||!$('space').checked,id:e.target.closest('[data-id]')?.dataset.id};
+ svg.setPointerCapture(e.pointerId);
+};
+svg.onpointermove=e=>{
+ if(!drag)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.hypot(dx,dy)<4&&!drag.moved)return;
+ drag.moved=true;
+ if(drag.shift){panX=drag.panX+dx*850/svg.clientWidth;panY=drag.panY+dy*850/svg.clientWidth}
+ else{yaw=drag.yaw+dx*.009;pitch=clamp(drag.pitch+dy*.009,-1.5,1.5)}
+ paint();
+};
+// Selection never seeks, rebuilds the scene or changes a visibility policy.
+let inspected;
+function closeInspector(){
+ inspected=undefined;
+ $('inspect').hidden=true;
+ $('list').inert=false;
+ world.querySelectorAll('[data-inspected]').forEach(g=>g.removeAttribute('data-inspected'));
+}
+function inspectCell(id){
+ stop();closeInspector();inspected=id;
+ const n=cell(id),panel=$('inspect');
+ panel.replaceChildren();panel.hidden=false;panel.scrollTop=0;$('list').inert=true;
+ const add=(tag,text)=>{
+  const el=document.createElement(tag);el.textContent=text;panel.append(el);return el;
+ };
+ const button=(text,action)=>{const b=add('button',text);b.onclick=action;return b};
+ button('Close ×',closeInspector).className='close';
+ add('small','Inspect · '+id);
+ add('h2',expression(n));
+ if(n.source&&!expression(n).includes(' → '))add('strong',name(n.source)+' → '+name(n.target));
+ if(n.detail)add('p',n.detail);
+ if(graph.ext&&id===graph.ext.result)add('p',name(id)+' = '+name(graph.ext.cycles)+' / '+name(graph.ext.boundaries));
+ add('p',explain(n));
+ if(n.child?.kind==='matrix'){
+  const child=n.child;
+  const preview=child.rank===undefined?child.frames:[child.frames[(child.preview||1)-1]];
+  for(const f of preview){
+   const m=f.matrix;
+   add('strong',f.title+' · '+m.rows+' × '+m.cols);
+   add('pre',m.rows&&m.cols?m.data.map(row=>'[ '+row.join('  ')+' ]').join('\n'):'Empty matrix');
+
+  }
+ }
+ if(n.child)button(n.child.kind==='matrix'?'Open matrices':'Expand construction',()=>enter('child',id));
+ if(n.path)button('Generalized path',()=>enter('path',id));
+ button('Go to step',()=>jump(id));
+ if(n.deps.length){
+  add('p','Dependencies');
+  for(const j of n.deps)button(name(j),()=>inspectCell(j));
+ }
+ world.querySelector('[data-id="'+id+'"]')?.setAttribute('data-inspected','');
+}
+svg.onpointerup=e=>{if(drag?.id&&!drag.moved)inspectCell(+drag.id);drag=null};
+svg.onpointercancel=()=>drag=null;
+function magnify(k){zoom=clamp(zoom*k,.55,Math.max(3.8,(graph.chain?.length||0)/5));paint()}
+svg.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))};
+$('plus').onclick=()=>magnify(1.15);$('minus').onclick=()=>magnify(1/1.15);
+$('reset').onclick=()=>{yaw=.48;pitch=.29;zoom=1;panX=panY=0;paint()};
+$('space').onchange=()=>render(frames[pos]);
+$('motion').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let frames=[],pos=0,timer;
+function stop(){clearTimeout(timer);timer=null;$('play').textContent='▷ Play'}
+function jump(id){
+ const target=compact()&&inputs.includes(id)&&!cell(id).child?0:id;
+ if(!frames.includes(target)){$('mode').value='all';build(id)}else go(frames.indexOf(target));
+}
+function go(i){stop();display(i)}
+function display(i){
+ closeInspector();
+ pos=Math.max(0,Math.min(frames.length-1,i));
+ const id=frames[pos],n=cell(id),done=id===-1;
+ $('counter').textContent=(pos+1)+' / '+frames.length;
+ $('prev').disabled=!pos;$('next').disabled=pos===frames.length-1;$('seek').value=pos;
+ $('seconds').value=times[timing(id)]??3;
+ $('tag').textContent=n?'Cell '+id+' · '+n.rule[0]:done?'Outputs':'Inputs';
+ $('formula').textContent=n?expression(n):done&&graph.ext?
+  name(graph.ext.result)+'(M, N) = '+name(graph.ext.cycles)+' / '+name(graph.ext.boundaries):
+  (done?roots:inputs).map(name).join('  ·  ');
+ $('note').textContent=n?explain(n):done?'Completed construction · requested outputs in green.':'Start with the given objects and morphisms.';
+ if(done&&graph.ext){
+  const e=graph.ext;
+  $('note').textContent=[e.cycles,e.boundaries,e.result].map(j=>name(j)+'  '+(cell(j).detail||'')).join('   ·   ');
+ }
+ if(n?.paired&&n.source&&n.style?.note===undefined)$('note').textContent='Precompose f with '+name(n.paired)+' to send f to f ∘ '+name(n.paired)+'. The induced arrow runs in the opposite direction.';
+ $('op').textContent=n?n.op:'';
+ $('matrix').hidden=!n?.detail;$('matrix').textContent=n?.detail||'';
+ $('raw').textContent=JSON.stringify(n?.frame|| (n?{operation:n.op,lastUse:death[n.id-1],arguments:n.args,source:n.source,target:n.target,dependencies:n.deps}:done?roots:inputs),null,2);
+ [...$('list').children].forEach((b,j)=>b.classList.toggle('selected',j===pos));
+ const b=$('list').children[pos],l=$('list');if(b.offsetTop-l.offsetTop<l.scrollTop||b.offsetTop-l.offsetTop+b.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=b.offsetTop-l.offsetTop-l.clientHeight/2;
+ if(n?.frame){
+  const m=n.frame.matrix;
+  $('tag').textContent=m.rows+' × '+m.cols+'  ·  rational matrix';
+  $('formula').textContent=n.frame.title;
+  $('note').textContent=graph.rank===undefined?(graph.check||'Evaluated by CAP.'):'Exact row-reduction replay over ℚ. Highlighting marks the affected row.';
+  $('op').textContent='';
+ }
+ provenance(n);options(id);render(id);
+}
+function build(start){
+ lifetimePlan();
+ frames=nodes.filter(n=>visible(n.id)&&(!compact()||n.op!=='Input')).map(n=>n.id);
+ if(compact()&&inputs.length)frames.unshift(0);if(graph.kind!=='matrix')frames.push(-1);
+ $('seek').max=frames.length-1;$('count').textContent=nodes.length+' cells  /  '+frames.length+' steps';
+ $('list').replaceChildren();
+ frames.forEach((id,i)=>{
+  const b=document.createElement('button'),s=document.createElement('span');
+  s.textContent=String(i+1).padStart(2,'0');b.append(s,id===0?'Inputs':id===-1?'Result':(cell(id).frame?name(id):cell(id).rule[0]+'  ·  '+name(id)+(cell(id).child?' ↘':'')));
+  b.onclick=()=>go(i);$('list').append(b);
+ });go(frames.indexOf(start));
+}
+function play(){
+ $('play').textContent='Ⅱ Pause';
+ timer=setTimeout(()=>{if(pos===frames.length-1)return stop();display(pos+1);play()},1000*(times[timing(frames[pos])]??3));
+}
+loadGraph(rootGraph,'root');
+$('title').textContent=rootGraph.title||'Computing '+roots.map(name).join(', ');
+$('play').onclick=()=>{if(timer)return stop();if(pos===frames.length-1)go(0);play()};
+$('prev').onclick=()=>go(pos-1);$('next').onclick=()=>go(pos+1);
+$('seek').oninput=e=>go(+e.target.value);
+$('mode').onchange=()=>build(frames[pos]);$('view').onchange=()=>{options(frames[pos]);render(frames[pos])};
+$('policy').onchange=()=>{times[scope+'/policy']=$('policy').value;$('settings').textContent=JSON.stringify(times);render(frames[pos])};
+$('seconds').onchange=e=>{stop();times[timing(frames[pos])]=e.target.value=Math.min(120,Math.max(.5,+e.target.value));$('settings').textContent=JSON.stringify(times)};
+$('save').onclick=()=>{
+ const copy=document.documentElement.cloneNode(true);
+ copy.querySelector('#inspect').replaceChildren();copy.querySelector('#scene').replaceChildren();copy.querySelector('#list').replaceChildren();
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html'}));
+ a.download='CAP-timed.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+document.onkeydown=e=>{if(e.key==='Escape')inspected?closeInspector():leave();if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(pos+(e.key==='ArrowRight'?1:-1))};
+build();
+</script></html>
