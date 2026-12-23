@@ -13,6 +13,10 @@ doc/manual.six: makedoc.g \
 clean:
 	(cd doc ; ./clean)
 
+.PHONY: test-parallel test-failed
+test-parallel test-failed: doc
+	python3 tst/parallel_tests.py . $(if $(filter test-failed,$@),--failed)
+
 test: doc
 	gap tst/testall.g
 

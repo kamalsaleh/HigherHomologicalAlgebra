@@ -31,3 +31,8 @@ echo ""
 echo "Release TriangulatedCategories"
 GAP_PKG_RELEASE_DATE=$(date -I) ./dev/release-gap-package --skip-existing-release --srcdir "$PWD/TriangulatedCategories" --webdir "$PWD/gh-pages/TriangulatedCategories" --update-script "$PWD/gh-pages/update.g" --release-script "$PWD/dev/.release"
 echo ""
+
+# DgComplexesCategories
+echo "Release DgComplexesCategories"
+GAP_PKG_RELEASE_DATE=$(date -I) ./dev/release-gap-package --skip-existing-release --srcdir "$PWD/DgComplexesCategories" --webdir "$PWD/gh-pages/DgComplexesCategories" --update-script "$PWD/gh-pages/update.g" --release-script "$PWD/dev/.release"
+echo ""

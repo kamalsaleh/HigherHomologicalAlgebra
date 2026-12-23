@@ -23,6 +23,7 @@ The repository is a collection of the Gap packages. The aim of these packages is
 | [HomotopyCategories](HomotopyCategories#readme) | Homotopy categories of additive categories | [![HTML stable documentation][html-HomotopyCategories-img]][html-HomotopyCategories-url] [![PDF stable documentation][pdf-HomotopyCategories-img]][pdf-HomotopyCategories-url] |
 | [StableCategories](StableCategories#readme) | Stable categories of additive categories | [![HTML stable documentation][html-StableCategories-img]][html-StableCategories-url] [![PDF stable documentation][pdf-StableCategories-img]][pdf-StableCategories-url] |
 | [TriangulatedCategories](TriangulatedCategories#readme) | Framework for triangulated categories | [![HTML stable documentation][html-TriangulatedCategories-img]][html-TriangulatedCategories-url] [![PDF stable documentation][pdf-TriangulatedCategories-img]][pdf-TriangulatedCategories-url] |
+| [DgComplexesCategories](DgComplexesCategories#readme) | Category of graded (co)chain complexes of an additive category | [![HTML stable documentation][html-DgComplexesCategories-img]][html-DgComplexesCategories-url] [![PDF stable documentation][pdf-DgComplexesCategories-img]][pdf-DgComplexesCategories-url] |
 
 [html-Bicomplexes-img]: https://img.shields.io/badge/🔗%20HTML-stable-blue.svg
 [html-Bicomplexes-url]: https://homalg-project.github.io/HigherHomologicalAlgebra/Bicomplexes/doc/chap0_mj.html
@@ -64,6 +65,13 @@ The repository is a collection of the Gap packages. The aim of these packages is
 
 [pdf-TriangulatedCategories-img]: https://img.shields.io/badge/🔗%20PDF-stable-blue.svg
 [pdf-TriangulatedCategories-url]: https://homalg-project.github.io/HigherHomologicalAlgebra/TriangulatedCategories/download_pdf.html
+
+
+[html-DgComplexesCategories-img]: https://img.shields.io/badge/🔗%20HTML-stable-blue.svg
+[html-DgComplexesCategories-url]: https://homalg-project.github.io/HigherHomologicalAlgebra/DgComplexesCategories/doc/chap0_mj.html
+
+[pdf-DgComplexesCategories-img]: https://img.shields.io/badge/🔗%20PDF-stable-blue.svg
+[pdf-DgComplexesCategories-url]: https://homalg-project.github.io/HigherHomologicalAlgebra/DgComplexesCategories/download_pdf.html
 
 
 [tests-img]: https://github.com/homalg-project/HigherHomologicalAlgebra/actions/workflows/Tests.yml/badge.svg?branch=master

@@ -28,6 +28,11 @@ doc_DgComplexesCategories:
 	$(MAKE) -C DgComplexesCategories doc
 
 ################################
+PJ_PACKAGES := Bicomplexes ComplexesCategories DerivedCategories HomotopyCategories StableCategories TriangulatedCategories DgComplexesCategories
+.PHONY: test-parallel test-failed
+test-parallel test-failed: doc
+	python3 $(firstword $(PJ_PACKAGES))/tst/parallel_tests.py $(PJ_PACKAGES) $(if $(filter test-failed,$@),--failed)
+
 test: doc test_Bicomplexes test_ComplexesCategories test_DerivedCategories test_HomotopyCategories test_StableCategories test_TriangulatedCategories test_DgComplexesCategories
 
 test_Bicomplexes:
