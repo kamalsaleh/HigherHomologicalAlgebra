@@ -144,7 +144,12 @@ is replayed through a direct sum and cokernel. Press Play to see elimination
 steps, the actual CAP projection and the zero composite. Return or Escape
 restores the parent step, detail mode, view and camera. Each branch has
 its own timings. A cell marked ↘ opens through the button above the scene.
-Click an input arrow to switch to All cells when its matrix is available.
+Click a vertex or arrow to pause and inspect its value in the sidebar.
+The visible diagram, camera, timing controls and playback position stay
+on the current step. Select a dependency to inspect it in the same panel.
+**Go to step** explicitly seeks to the selected cell. **Open matrices**
+enters a child view and **Return** restores the original step and selection.
+Escape closes the inspector first, then leaves a child view.
 
 The generalized path shortcut opens the signed factorization supplied by
 the example. Dashed arrows denote pseudo-inverses of generalized morphisms.
@@ -190,8 +195,8 @@ Read( "VisualizationsForCAP/examples/Resolution.g" );
 ```
 
 Open Resolution.html and select **Apply Hom(−, N)**. Step forward to see
-each Hom object move into the parallel plane. Click an arrow and choose
-**Inspect matrices** to inspect its components. **Both complexes** jumps
+each Hom object move into the parallel plane. Click an arrow to see
+its component matrices in the sidebar. **Both complexes** jumps
 to the result. Drag to rotate, Shift-drag to pan and use the wheel to zoom.
 
 The simple at w for u → v → w with ab = 0 has a length-two resolution.
@@ -228,6 +233,37 @@ For matrix-valued presheaves on A, pass `vertices := SetOfObjects( A )`
 to `VisualizationOfProjectiveResolution` to expand each lower map at all
 vertices. A custom `expand` callback takes precedence. Hom arrows expose
 their underlying homalg matrices when available.
+
+### Computing Ext on the Hom plane
+
+Run `Read( "VisualizationsForCAP/examples/Ext.g" );` and open Ext.html.
+Choose **Compute Ext³** to start with the kernel. For the simple module M
+over the dual numbers and N = M ⊕ P₀, the cycles have rank 2 and the
+boundaries have rank 1. The quotient has rank 1.
+
+For another degree n, include the outgoing differential by computing
+through at least degree n + 1.
+
+```gap
+R := ProjectiveResolutionForVisualization( M / L, n + 1 : homTarget := N );;
+g := VisualizationOfProjectiveResolution( R : extDegree := n );;
+ExportVisualizationToHTML( g, "Ext.html" );
+```
+
+The computation uses a second lazy category in the range of the Hom
+structure. KernelEmbedding gives the cycles and ImageEmbedding gives the
+boundaries. KernelLift factors the boundary inclusion through the cycles.
+CokernelProjection then exhibits Ext as their quotient. Select π to inspect
+the actual quotient matrix when available.
+
+At degree zero the incoming map is from the zero object. At the final
+degree of a complete resolution the outgoing map goes to zero. A truncated
+final degree and degrees outside the computed terms are rejected. The
+example assumes a Hom structure valued in vector spaces with the usual
+abelian category operations.
+
+To check the inspector with Playwright and Chromium installed, run
+`python3 VisualizationsForCAP/tst/inspection.py Ext.html` after export.
 
 ## Visibility and lifetimes
 

@@ -26,6 +26,13 @@ details{margin-top:14px}summary{cursor:pointer}#raw{max-width:100%;background:wh
 #crumb{margin-right:auto}#open,#path{background:#087567;color:white}#shortcuts button{font-size:13px;border-radius:20px;border-color:#84ada6;color:#086457}
 #proof{margin:8px 0;color:#087567}body{padding-top:14px}svg{height:clamp(290px,41vh,500px)}article{min-height:155px}
 #origin{font-weight:600;color:#09695e}#evidenceText{display:grid;grid-template-columns: minmax(100px, 22%) 1fr;gap:8px 14px;padding:18px;background:white;border-radius:12px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+aside{position:relative}
+#inspect{position:absolute;inset:0;background:#fff;padding:16px;overflow:auto;overflow-wrap:anywhere}
+#inspect h2{margin-top:14px}#inspect small{padding:0}
+#inspect pre{max-width:100%;max-height:230px;color:white;padding:10px;font-size:14px}
+#inspect button{margin:0 6px 6px 0;font-size:13px}
+#inspect .close{float:right}#inspect p{margin:8px 0 14px}
+#world [data-inspected] text{fill:#b24912}
 </style>
 <header><div><small>CAP &nbsp; / &nbsp; LazyCategories</small><h1 id="title"></h1></div>
 <select id="policy" aria-label="Visibility">
@@ -41,7 +48,7 @@ details{margin-top:14px}summary{cursor:pointer}#raw{max-width:100%;background:wh
 <div id="shortcuts"></div><div id="proof"></div><main><section><div class="toolbar"><label><input id="space" type="checkbox" checked> 3D</label><label><input id="motion" type="checkbox" checked> Motion</label><span>Drag to orbit · Shift + drag to pan</span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button></div><svg viewBox="0 0 850 390" id="scene" aria-label="Computation diagram"></svg>
 <div id="legend"><b>● Current</b> &nbsp; <strong>● Used here</strong> &nbsp; ● Passive &nbsp; · &nbsp; Select a cell to inspect it</div>
 <article aria-live="polite"><div><small id="tag"></small><h2 id="formula"></h2><div id="note"></div><code id="op"></code></div><pre id="matrix"></pre></article>
-</section><aside><small id="count"></small><div id="list"></div></aside></main>
+</section><aside><small id="count"></small><div id="list"></div><div id="inspect" aria-live="polite" hidden></div></aside></main>
 <footer><button id="prev" aria-label="Previous">←</button><button id="play">▷ Play</button><button id="next" aria-label="Next">→</button>
 <span id="counter"></span><input id="seek" type="range" min="0" aria-label="Step">
 <label>Seconds <input id="seconds" type="number" min=".5" max="120" step=".5"></label></footer>
@@ -195,7 +202,11 @@ function options(id){
  if(graph.homStart){
   shortcut('Resolution',()=>jump(graph.chain.at(-1)));
   shortcut('Apply Hom(−, N)',()=>jump(graph.homStart));
-  shortcut('Both complexes',()=>go(frames.length-1));
+  shortcut('Both complexes',()=>graph.ext?jump(graph.extStart-1):go(frames.length-1));
+  if(graph.ext){
+   shortcut('Compute '+name(graph.ext.result),()=>jump(graph.extStart));
+   shortcut('Result',()=>go(frames.length-1));
+  }
   if(n?.paired)shortcut('Induced by '+name(n.paired),()=>jump(n.paired));
  }else if(!stack.length&&roots.every(j=>cell(j).child?.kind==='matrix')&&roots.length>1){
   for(const j of roots)shortcut('Components · '+name(j),()=>{jump(j);enter('child')});
@@ -222,10 +233,10 @@ function fly(inward,change){
  world.getAnimations().forEach(a=>a.cancel());
  move(world,inward?-540:355,0,0,1);
 }
-function enter(key){
- const id=frames[pos],n=cell(id),child=n?.[key];if(!child)return;
+function enter(key,id=frames[pos]){
+ const n=cell(id),child=n?.[key];if(!child)return;
  const title=key==='path'?'Generalized path':n.base+' · '+id;
- stack.push({graph,scope,id,title,mode:$('mode').value,view:$('view').value,cam:camera()});
+ stack.push({graph,scope,id:frames[pos],inspected,title,mode:$('mode').value,view:$('view').value,cam:camera()});
  fly(true,()=>{
   loadGraph(child,scope+'/'+id+key);
   $('mode').value='compact';$('view').value='diagram';
@@ -239,7 +250,7 @@ function leave(){
  fly(false,()=>{
   loadGraph(parent.graph,parent.scope);
   $('mode').value=parent.mode;$('view').value=parent.view;
-  ({yaw,pitch,zoom,panX,panY}=parent.cam);build(parent.id);
+  ({yaw,pitch,zoom,panX,panY}=parent.cam);build(parent.id);if(parent.inspected)inspectCell(parent.inspected);
  });
 }
 $('open').onclick=()=>enter('child');$('path').onclick=()=>enter('path');$('back').onclick=leave;
@@ -311,7 +322,16 @@ function chainAnchors(){
  if(graph.homStart){
   for(const j of path)Object.assign(coords[j],{y:100,z:-65});
   for(const j of objects)if(cell(j).paired)
-   coords[j]={x:coords[cell(j).paired].x,y:-100,z:65};
+   coords[j]={x:coords[cell(j).paired].x,y:graph.ext?-28:-100,z:65};
+  if(graph.ext){
+   const e=graph.ext,c=coords[e.center],x=clamp(c.x-105,-170,110);
+   const upper=x=>({x,y:-124,z:225});
+   coords[e.cycles]=upper(x);
+   coords[e.boundaries]=upper(x+155);
+   coords[e.result]=upper(x-155);
+   for(const j of objects)if(j>=graph.extStart&&!coords[j])
+    coords[j]={...c,x:c.x+(e.degree===0?spacing:-spacing)};
+  }
  }
  const aux=objects.filter(j=>!coords[j]);
  aux.forEach((j,i)=>{
@@ -319,7 +339,7 @@ function chainAnchors(){
     .map(m=>m.source===j?m.target:m.source).filter(k=>path.includes(k)));
   const x=adjacent.length?adjacent.reduce((s,k)=>s+coords[k].x,0)/adjacent.length:
     (i-(aux.length-1)/2)*spacing;
-  coords[j]={x,y:graph.homStart?0:-94,z:cell(j).style?.depth??36};
+  coords[j]={x,y:graph.ext?39:graph.homStart?0:-94,z:cell(j).style?.depth??36};
  });
  return coords;
 }
@@ -327,7 +347,7 @@ function chainAnchors(){
 function sceneFor(id){
  const n=cell(id), done=id===-1, active=done?roots:id===0?inputs:[id];
  const deps=done?[]:unique(active.flatMap(j=>cell(j).deps).map(j=>compact()?resolve(j):j)).filter(visible);
- const pointsOnChain=new Set(done&&graph.chain?graph.chain.flatMap(j=>[cell(j).source,cell(j).target]):[]);
+ const pointsOnChain=new Set(done&&graph.chain?roots.filter(j=>cell(j).source).flatMap(j=>[cell(j).source,cell(j).target]):[]);
  const tone=j=>active.includes(j)||(done&&graph.chain&&pointsOnChain.has(j))?2:deps.includes(j)?1:0;
  const vs={},es={};
  if($('view').value==='layers'&&n&&deps.length){
@@ -415,7 +435,7 @@ function projectScene(vs){
  const scale=zoom/bound;
  for(const [j,p] of entries){
   const q=screen[j];q.x=425+panX+scale*q.x;q.y=195+panY+scale*q.y;
-  const radius=parallel?Math.min(34,150/graph.chain.length):34;
+  const radius=parallel?Math.min(graph.ext?27:34,150/graph.chain.length):34;
   q.r=clamp(radius*q.scale*scale,parallel?5:19,45);q.t=p.t;q.o=p.o;
  }
  // Relax projected collisions while keeping orbital depth fixed.
@@ -444,15 +464,17 @@ function projectScene(vs){
    if(!alpha)continue;
    const color=side===1?'#437398':'#098271';
    const plane=el('g',{opacity:alpha,'pointer-events':'none','data-plane':side},world);
+   const far=graph.ext&&side===-1?218: graph.ext?52:86,near=graph.ext?-52:-86;
    const point=(x,d)=>{
-    const q=project({x,y:side*100-d*.29,z:-side*65+d});
+    const y=graph.ext&&side===-1?-28:side*100;
+    const q=project({x,y:y-d*(graph.ext ? .6 : .29),z:-side*65+d});
     return [cx+q.x*scale/fit,cy+q.y*scale/fit].join(',');
    };
-   el('polygon',{points:[point(-half,-86),point(half,-86),point(half,86),point(-half,86)].join(' '),
+   el('polygon',{points:[point(-half,near),point(half,near),point(half,far),point(-half,far)].join(' '),
      fill:color,'fill-opacity':.075,stroke:color,'stroke-opacity':.35},plane);
    for(const id of graph.chain){
     const x=anchors[cell(id).source].x;
-    el('polyline',{points:point(x,-86)+' '+point(x,86),stroke:color,opacity:.22},plane);
+    el('polyline',{points:point(x,near)+' '+point(x,far),stroke:color,opacity:.22},plane);
    }
   }
  }
@@ -537,8 +559,8 @@ function transition(target,depth=space){
    const passive=b?.t===0 ? .68 : 1;
    const shade=(a?.shade??passive)*(1-u)+(b?passive:a.shade)*u;
    const p=next[key][j]={...(b||a),o,shade};
-   if(!a&&b&&key==='vs'&&anchors&&cell(j)?.paired&&$('view').value==='diagram'){
-    const origin=anchors[cell(j).paired];
+   if(!a&&b&&key==='vs'&&anchors&&$('view').value==='diagram'&&(cell(j)?.paired||+j>=graph.extStart)){
+    const origin=anchors[cell(j).paired||(+j===graph.ext.result?graph.ext.cycles:graph.ext.center)];
     for(const c of ['x','y','z'])p[c]=origin[c]+(b[c]-origin[c])*u;
    }
    if(a&&b&&key==="es")p.bend=a.bend;
@@ -581,7 +603,47 @@ svg.onpointermove=e=>{
  else{yaw=drag.yaw+dx*.009;pitch=clamp(drag.pitch+dy*.009,-1.5,1.5)}
  paint();
 };
-svg.onpointerup=e=>{if(drag?.id&&!drag.moved)jump(+drag.id);drag=null};
+// Selection never seeks, rebuilds the scene or changes a visibility policy.
+let inspected;
+function closeInspector(){
+ inspected=undefined;
+ $('inspect').hidden=true;
+ $('list').inert=false;
+ world.querySelectorAll('[data-inspected]').forEach(g=>g.removeAttribute('data-inspected'));
+}
+function inspectCell(id){
+ stop();closeInspector();inspected=id;
+ const n=cell(id),panel=$('inspect');
+ panel.replaceChildren();panel.hidden=false;panel.scrollTop=0;$('list').inert=true;
+ const add=(tag,text)=>{
+  const el=document.createElement(tag);el.textContent=text;panel.append(el);return el;
+ };
+ const button=(text,action)=>{const b=add('button',text);b.onclick=action;return b};
+ button('Close ×',closeInspector).className='close';
+ add('small','Inspect · '+id);
+ add('h2',expression(n));
+ if(n.source&&!expression(n).includes(' → '))add('strong',name(n.source)+' → '+name(n.target));
+ if(n.detail)add('p',n.detail);
+ if(graph.ext&&id===graph.ext.result)add('p',name(id)+' = '+name(graph.ext.cycles)+' / '+name(graph.ext.boundaries));
+ add('p',explain(n));
+ if(n.child?.kind==='matrix'){
+  for(const f of n.child.frames){
+   const m=f.matrix;
+   add('strong',f.title+' · '+m.rows+' × '+m.cols);
+   add('pre',m.rows&&m.cols?m.data.map(row=>'[ '+row.join('  ')+' ]').join('\n'):'Empty matrix');
+   if(n.child.rank!==undefined)break;
+  }
+ }
+ if(n.child)button(n.child.kind==='matrix'?'Open matrices':'Expand construction',()=>enter('child',id));
+ if(n.path)button('Generalized path',()=>enter('path',id));
+ button('Go to step',()=>jump(id));
+ if(n.deps.length){
+  add('p','Dependencies');
+  for(const j of n.deps)button(name(j),()=>inspectCell(j));
+ }
+ world.querySelector('[data-id="'+id+'"]')?.setAttribute('data-inspected','');
+}
+svg.onpointerup=e=>{if(drag?.id&&!drag.moved)inspectCell(+drag.id);drag=null};
 svg.onpointercancel=()=>drag=null;
 function magnify(k){zoom=clamp(zoom*k,.55,Math.max(3.8,(graph.chain?.length||0)/5));paint()}
 svg.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))};
@@ -597,14 +659,21 @@ function jump(id){
 }
 function go(i){stop();display(i)}
 function display(i){
+ closeInspector();
  pos=Math.max(0,Math.min(frames.length-1,i));
  const id=frames[pos],n=cell(id),done=id===-1;
  $('counter').textContent=(pos+1)+' / '+frames.length;
  $('prev').disabled=!pos;$('next').disabled=pos===frames.length-1;$('seek').value=pos;
  $('seconds').value=times[timing(id)]??3;
  $('tag').textContent=n?'Cell '+id+' · '+n.rule[0]:done?'Outputs':'Inputs';
- $('formula').textContent=n?expression(n):(done?roots:inputs).map(name).join('  ·  ');
+ $('formula').textContent=n?expression(n):done&&graph.ext?
+  name(graph.ext.result)+'(M, N) = '+name(graph.ext.cycles)+' / '+name(graph.ext.boundaries):
+  (done?roots:inputs).map(name).join('  ·  ');
  $('note').textContent=n?explain(n):done?'Completed construction · requested outputs in green.':'Start with the given objects and morphisms.';
+ if(done&&graph.ext){
+  const e=graph.ext;
+  $('note').textContent=[e.cycles,e.boundaries,e.result].map(j=>name(j)+'  '+(cell(j).detail||'')).join('   ·   ');
+ }
  if(n?.paired&&n.source&&n.style?.note===undefined)$('note').textContent='Precompose f with '+name(n.paired)+' to send f to f ∘ '+name(n.paired)+'. The induced arrow runs in the opposite direction.';
  $('op').textContent=n?n.op:'';
  $('matrix').hidden=!n?.detail;$('matrix').textContent=n?.detail||'';
@@ -646,10 +715,10 @@ $('policy').onchange=()=>{times[scope+'/policy']=$('policy').value;$('settings')
 $('seconds').onchange=e=>{stop();times[timing(frames[pos])]=e.target.value=Math.min(120,Math.max(.5,+e.target.value));$('settings').textContent=JSON.stringify(times)};
 $('save').onclick=()=>{
  const copy=document.documentElement.cloneNode(true);
- copy.querySelector('#scene').replaceChildren();copy.querySelector('#list').replaceChildren();
+ copy.querySelector('#inspect').replaceChildren();copy.querySelector('#scene').replaceChildren();copy.querySelector('#list').replaceChildren();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html'}));
  a.download='CAP-timed.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-document.onkeydown=e=>{if(e.key==='Escape')leave();if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(pos+(e.key==='ArrowRight'?1:-1))};
+document.onkeydown=e=>{if(e.key==='Escape')inspected?closeInspector():leave();if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(pos+(e.key==='ArrowRight'?1:-1))};
 build();
 </script></html>

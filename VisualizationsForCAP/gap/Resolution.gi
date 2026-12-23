@@ -39,7 +39,7 @@ BindGlobal( "VFC_Index", function( i, digits )
 end );
 
 InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
-    local g, sub, sup, i, label, p, a, b, obj, m, d, mat, j, vertices;
+    local g, sub, sup, i, label, p, a, b, obj, m, d, mat, j, vertices, degree;
     sub := i -> VFC_Index( i, [ "₀","₁","₂","₃","₄","₅","₆","₇","₈","₉" ] );
     sup := i -> VFC_Index( i, [ "⁰","¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹" ] );
     vertices := ValueOption( "vertices" );
@@ -80,6 +80,12 @@ InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
             label( Source( r.kernels[i-1] ), Concatenation( "Ω", sup( i-1 ) ) );
         fi;
     od;
+    degree := ValueOption( "extDegree" );
+    if degree <> fail and not VFC_ExtDegreeAvailable( r, degree ) then
+        Error( "Ext requires homTarget and a nonnegative degree with an outgoing map or a completed final term" );
+    fi;
+    g.homObjects := [ ];
+    g.homArrows := [ ];
     if not IsBound( r.homTerms ) then return g; fi;
     g.title := "Projective resolution and Hom(−, N)";
     g.check := Concatenation( g.check, "  Cⁱ = Hom(Pᵢ, N). Only the projective terms enter the cochain complex." );
@@ -96,6 +102,7 @@ InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
         Add( g.nodes, obj );
         b := Length( g.nodes );
         Add( g.roots, b );
+        Add( g.homObjects, b );
         if i > 1 then
             j := g.chain[i];
             m := r.homMaps[i-1];
@@ -110,9 +117,11 @@ InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
             fi;
             Add( g.nodes, d );
             Add( g.roots, Length( g.nodes ) );
+            Add( g.homArrows, Length( g.nodes ) );
         fi;
         a := b;
     od;
     VFC_Explain( CapCategory( r.maps[1] ), g.nodes );
+    if degree <> fail then VFC_AppendExt( g, r, degree, sup ); fi;
     return g;
 end );

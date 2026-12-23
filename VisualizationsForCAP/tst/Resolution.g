@@ -28,3 +28,30 @@ Assert( 0, ForAll( Filtered( vv.nodes, n -> IsBound( n.paired ) and IsBound( n.s
     n -> vv.nodes[n.source].paired = vv.nodes[n.paired].target and
          vv.nodes[n.target].paired = vv.nodes[n.paired].source and IsBound( n.child ) ) );
 Print( "Resolution and Hom tests passed\n" );
+
+# Compare the displayed quotient to CAP's independent homology operation.
+CheckExtTrace := function( r, n, graph )
+    local a, b, e, nodes, maps, q;
+    if n = 0 then a := UniversalMorphismFromZeroObject( r.homTerms[1] );
+    else a := r.homMaps[n]; fi;
+    if n = Length( r.homMaps ) then b := UniversalMorphismIntoZeroObject( Last( r.homTerms ) );
+    else b := r.homMaps[n+1]; fi;
+    e := graph.ext;
+    nodes := graph.nodes;
+    Assert( 0, e.center = graph.homObjects[n+1] );
+    Assert( 0, nodes[e.result].detail = Concatenation( "Rank ", String( RankOfObject( HomologyObject( a, b ) ) ) ) );
+    Assert( 0, ForAll( [ 1 .. Length( nodes ) ], j -> ForAll( nodes[j].deps, k -> k < j ) ) );
+    maps := nodes{graph.roots{[ Length( graph.roots )-3 .. Length( graph.roots ) ]}};
+    Assert( 0, maps[3].source = e.boundaries and maps[3].target = e.cycles );
+    Assert( 0, maps[4].source = e.cycles and maps[4].target = e.result );
+    q := CokernelProjection( KernelLift( b, ImageEmbedding( a ) ) );
+    Assert( 0, maps[4].child.frames[1].matrix = VFC_MatrixData( q ) );
+end;;
+CheckExtTrace( R, 0, VisualizationOfProjectiveResolution( R : extDegree := 0 ) );
+CheckExtTrace( R, 2, VisualizationOfProjectiveResolution( R : extDegree := 2 ) );
+Assert( 0, not VFC_ExtDegreeAvailable( rr, 6 ) and not VFC_ExtDegreeAvailable( prefix, 0 ) );
+ReadPackage( "VisualizationsForCAP", "examples/Ext.g" : skipExport := true );;
+CheckExtTrace( R, 3, ext );
+Assert( 0, List( [ ext.ext.cycles, ext.ext.boundaries, ext.ext.result ],
+    j -> ext.nodes[j].detail ) = [ "Rank 2", "Rank 1", "Rank 1" ] );
+Print( "Ext tests passed\n" );
