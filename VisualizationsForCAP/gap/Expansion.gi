@@ -47,6 +47,14 @@ BindGlobal( "VFC_Reduction", function( mat )
     return rec( kind := "matrix", rank := r - 1, frames := frames );
 end );
 
+InstallGlobalFunction( MatrixVisualizationDetails, function( c )
+    if IsCapCategoryObject( c ) then
+        return Concatenation( "Dimension ", String( Dimension( c ) ) );
+    fi;
+    return Concatenation( "Dimensions ", String( Dimension( Source( c ) ) ), " → ",
+        String( Dimension( Range( c ) ) ) );
+end );
+
 InstallGlobalFunction( RationalMatrixVisualization, function( c, n )
     local a, m, result, q, child, args, op;
     if n.op = "CokernelObject" then
@@ -58,6 +66,7 @@ InstallGlobalFunction( RationalMatrixVisualization, function( c, n )
         Assert( 0, Dimension( Range( q ) ) = m.cols - result.rank );
         child := VFC_MatrixData( q );
         Assert( 0, VFC_Reduction( child ).rank = child.cols );
+        result.preview := Length( result.frames ) + 1;
         Add( result.frames, rec( title := "CAP quotient projection q", changed := 0, matrix := child ) );
         Add( result.frames, rec( title := "Check D q = 0", changed := 0,
             matrix := VFC_MatrixData( PreCompose( a, q ) ) ) );
@@ -69,6 +78,7 @@ InstallGlobalFunction( RationalMatrixVisualization, function( c, n )
         if n.op in [ "PreCompose", "AdditionForMorphisms" ] then
             args := List( Filtered( GenesisOfCellArguments( c ), IsCapCategoryMorphism ), EvaluatedCell );
             if n.op = "PreCompose" then op := "A B"; else op := "A + B"; fi;
+            result.preview := 3;
             result.frames[1].title := Concatenation( "CAP result · ", op );
             Add( result.frames, rec( title := "Second operand B", changed := 0,
                 matrix := VFC_MatrixData( args[2] ) ), 1 );
@@ -139,6 +149,13 @@ InstallGlobalFunction( GeneralizedPathVisualization, function( maps, signs, resu
     for i in [ 1 .. Length( maps ) ] do
         reverse := signs[i] = -1;
         m := EvaluatedCell( maps[i] );
+        if reverse then
+            nodes[i].detail := MatrixVisualizationDetails( Range( m ) );
+            nodes[i+1].detail := MatrixVisualizationDetails( Source( m ) );
+        else
+            nodes[i].detail := MatrixVisualizationDetails( Source( m ) );
+            nodes[i+1].detail := MatrixVisualizationDetails( Range( m ) );
+        fi;
         op := "AsGeneralizedMorphism";
         caption := "Regard the ordinary map as a generalized morphism.";
         if reverse then

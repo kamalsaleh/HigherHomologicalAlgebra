@@ -1,6 +1,26 @@
 # VisualizationsForCAP
 
-This development package renders lazy CAP cells in a standalone HTML file.
+VisualizationsForCAP turns a lazy CAP computation into an interactive HTML diagram.
+
+## Try it without GAP
+
+1. Open [Pushout-3D.html](gallery/Pushout-3D.html) on GitHub, choose **Download raw file** and open the downloaded file in your browser.
+2. Press **Play** to watch the construction or select **Result** to see the finished diagram.
+3. Click P to inspect the quotient projection. Click j₁ to inspect the first induced map. The diagram stays in place.
+4. Choose **Open matrices** to replay the matrix calculation. **Return** takes you back to the same step. **Go to step** moves playback to the construction of the selected value.
+
+Each [gallery file](gallery/) runs offline. You only need GAP to generate or change a computation.
+
+## What do I supply?
+
+| Your goal | You supply | What happens automatically |
+| --- | --- | --- |
+| Run a supplied example | Choose one example file and run it in GAP. | The example creates the category and inputs, calls CAP and writes the HTML file. |
+| Visualize your own construction | Create inputs in a lazy category, call the CAP operations and pass the outputs you want to display to `VisualizationOfComputation`. Choose a filename for `ExportVisualizationToHTML`. | The package follows the recorded operations, identifies dependencies and generates the steps. The player places the vertices and arrows and fades temporary cells after their last use by default. |
+| Inspect matrix values | For rational matrices, use the `details` and `expand` options in the [pushout example](#create-your-own-diagram). For presheaf resolutions, supply the vertices in the desired order. | GAP evaluates the requested values and embeds the matrices in the HTML. Clicking a cell reads the saved data. |
+| Compute a resolution, Hom or Ext | Choose M and the highest projective degree. Supply N for Hom and a degree n for Ext. Request through n + 1 unless the resolution ends earlier. | CAP builds the resolution, stops at a zero syzygy, computes the requested Hom maps and forms the quotient of cycles by boundaries for Ext. |
+
+You do not need to write animation steps or assign coordinates. Labels, custom explanations and timings are optional. The graph reflects operations recorded by the lazy category. To show additional outputs such as both pushout injections, request them explicitly. To change the mathematical inputs, rerun GAP and reopen the new export.
 
 ## Installation
 
@@ -13,8 +33,11 @@ Make both package directories available on GAP's package search path and
 restart GAP. If you have multiple copies of LazyCategories installed, check
 which copy GAP loads with `DirectoriesPackageLibrary( "LazyCategories", "gap" )`.
 
-Tests used CAP_project
-`66350643d16cc45df91741eae2f286bcc6c4aca5` and LinearAlgebraForCAP.
+## Regenerate an example
+
+Load VisualizationsForCAP and run **one** of the `ReadPackage` lines below.
+The matrix examples use LinearAlgebraForCAP. The snake lemma also uses
+GeneralizedMorphismsForCAP. The resolution and Ext examples use FunctorCategories.
 The example files write to the current directory and replace files of the same name.
 
 ```gap
@@ -22,13 +45,37 @@ LoadPackage( "VisualizationsForCAP" );
 ReadPackage( "VisualizationsForCAP", "examples/Pushout.g" );
 ReadPackage( "VisualizationsForCAP", "examples/Kernel.g" );
 ReadPackage( "VisualizationsForCAP", "examples/Snake.g" );
+# The remaining examples also require FunctorCategories.
+ReadPackage( "VisualizationsForCAP", "examples/Resolution.g" );
+ReadPackage( "VisualizationsForCAP", "examples/PeriodicResolution.g" );
+ReadPackage( "VisualizationsForCAP", "examples/Ext2.g" );
+ReadPackage( "VisualizationsForCAP", "examples/Ext.g" );
 ```
 
-Open Pushout-3D.html, Kernel-3D.html or Snake.html locally. No network, server, graph
-library or GAP process is needed for playback. The tests run in a fresh GAP
+Open any export locally and select **Result** in the step list. Click the
+labels below to inspect values without moving the playhead.
+
+| Export | What to inspect |
+| --- | --- |
+| [Kernel-3D.html](gallery/Kernel-3D.html) | Compare the rows of ι with the kernel of a. |
+| [Pushout-3D.html](gallery/Pushout-3D.html) | Select P for the quotient projection, then j₁ or j₂ for the induced map. |
+| [Snake.html](gallery/Snake.html) | Inspect δ and open its generalized path. |
+| [Resolution.html](gallery/Resolution.html) | Compare d₁ at u, v and w with its induced map δ⁰. |
+| [PeriodicResolution.html](gallery/PeriodicResolution.html) | Compare the repeated projectives and inspect d₆ and δ⁵. |
+| [Ext2.html](gallery/Ext2.html) | Compare Z² and B², then inspect the projection π of rank 2. |
+| [Ext.html](gallery/Ext.html) | Inspect the rank-one quotient of the cycles by the boundaries in degree 3. |
+
+**Open matrices** shows the full replay. For compositions and sums the
+inspector previews the result while the replay begins with both operands.
+For cokernels the preview shows the projection and the replay begins with
+the defining map.
+
+Tests used CAP_project `66350643d16cc45df91741eae2f286bcc6c4aca5` and LinearAlgebraForCAP. The tests run in a fresh GAP
 process with `gap -q VisualizationsForCAP/tst/testall.g` from the mono-repo root.
 
-## Minimal interface
+## Create your own diagram
+
+Run this complete example in GAP and open `demo.html` in your browser.
 
 ```gap
 LoadPackage( "LinearAlgebraForCAP" );
@@ -40,7 +87,8 @@ g := HomalgMatrix( [ [ 0, 1, 1 ] ], Q ) / L;;
 D := [ f, g ];;
 P := Pushout( D );;
 J := List( [ 1, 2 ], i -> InjectionOfCofactorOfPushout( D, i ) );;
-V := VisualizationOfComputation( Concatenation( [ P ], J ) );;
+V := VisualizationOfComputation( Concatenation( [ P ], J ) :
+    details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
 ExportVisualizationToHTML( V, "demo.html" );
 ```
 
@@ -263,7 +311,7 @@ example assumes a Hom structure valued in vector spaces with the usual
 abelian category operations.
 
 To check the inspector with Playwright and Chromium installed, run
-`python3 VisualizationsForCAP/tst/inspection.py Ext.html` after export.
+`python3 VisualizationsForCAP/tst/inspection.py Kernel-3D.html Pushout-3D.html Snake.html Resolution.html PeriodicResolution.html Ext2.html Ext.html` after export.
 
 ## Visibility and lifetimes
 

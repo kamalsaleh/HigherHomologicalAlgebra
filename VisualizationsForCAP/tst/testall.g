@@ -24,7 +24,7 @@ if not IsEmpty( PackageInfo( "FunctorCategories" ) ) then
 fi;
 
 TestVisualizationsForCAP := function( )
-    local Q, C, L, span, inputs, P, legs, graph, out, file, html, a, i, v, native, old;
+    local Q, C, L, span, inputs, P, legs, graph, out, file, html, a, i, v, native, old, child;
     Q := HomalgFieldOfRationals( );
     C := MatrixCategory( Q );
     L := LazyCategoryForVisualization( C );
@@ -47,6 +47,15 @@ TestVisualizationsForCAP := function( )
                                         PreCompose( inputs[2], out[2] ) ) );
     Assert( 0, ForAll( [ 1, 2 ], j -> IsCongruentForMorphisms( out[j],
         InjectionOfCofactorOfPushout( inputs, j ) ) ) );
+    v := VisualizationOfComputation( Concatenation( [ P ], legs ) :
+        details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );
+    Assert( 0, v.nodes[v.roots[1]].detail = "Dimension 4" );
+    child := v.nodes[v.roots[1]].child;
+    Assert( 0, child.frames[child.preview].matrix.cols = 4 );
+    for i in [ 1, 2 ] do
+        child := v.nodes[v.roots[i+1]].child;
+        Assert( 0, child.frames[child.preview].matrix = VFC_MatrixData( out[i] ) );
+    od;
     file := Filename( DirectoryTemporary( ), "demo.html" );
     ExportVisualizationToHTML( graph, file );
     html := StringFile( file );

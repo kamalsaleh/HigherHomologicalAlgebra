@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizePushout
 #! @Example
 LoadPackage( "LinearAlgebraForCAP" );;
@@ -13,15 +14,10 @@ P := Pushout( span );;
 legs := List( [ 1, 2 ], i -> InjectionOfCofactorOfPushout( span, i ) );;
 SetLabel( P, "P" );
 SetLabel( legs[1], "j₁" ); SetLabel( legs[2], "j₂" );
-matrixDetail := function( c )
-    if IsCapCategoryObject( c ) then
-        return Concatenation( "Dimension ", String( Dimension( c ) ) );
-    fi;
-    return JoinStringsWithSeparator(
-        List( EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( c ) ),
-              row -> JoinStringsWithSeparator( List( row, String ), "   " ) ), "\n" );
-end;;
-diagram := VisualizationOfComputation( Concatenation( [ P ], legs ) : details := matrixDetail );;
+diagram := VisualizationOfComputation( Concatenation( [ P ], legs ) :
+    details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
+diagram.title := "Pushout · from the span to the quotient";;
+diagram.check := "Inspect P for the quotient projection or j₁ and j₂ for the two induced maps.";;
 ExportVisualizationToHTML( diagram, "Pushout-3D.html" );
 Dimension( EvaluatedCell( P ) );
 #! 4

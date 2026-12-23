@@ -11,9 +11,15 @@ F := PreSheaves( T );;
 U := SimpleObjects( F )[1];;
 Y := U / LazyCategory( F : optimize := 0 );;
 rr := ProjectiveResolutionForVisualization( Y, 6 : homTarget := ProjectiveCoverObject( U ) );;
-vv := VisualizationOfProjectiveResolution( rr : vertices := SetOfObjects( T ) );;
+vv := VisualizationOfProjectiveResolution( rr : vertices := SetOfObjects( T ),
+    details := function( x )
+        if IsCapCategoryObject( x ) then
+            return Concatenation( "Dimension at u · ", String( RankOfObject( x( SetOfObjects( T )[1] ) ) ) );
+        fi;
+        return "Component at the unique vertex u";
+    end );;
 vv.title := "Dual numbers · Resolution and Hom(−, N)";;
-vv.check := Concatenation( "M is the simple module over ℚ[x]/(x²) and N its projective cover. ", vv.check );;
+vv.check := Concatenation( "Inspect d₆ and its induced δ⁵. M is the simple module over ℚ[x]/(x²) and N its projective cover. ", vv.check );;
 if ValueOption( "skipExport" ) <> true then
     ExportVisualizationToHTML( vv, "PeriodicResolution.html" );
 fi;

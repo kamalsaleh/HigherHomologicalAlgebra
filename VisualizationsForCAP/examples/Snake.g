@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizeSnake
 #! @Example
 LoadPackage( "VisualizationsForCAP" );;
@@ -17,19 +18,13 @@ snakeRules := rec(
         return rec( );
     end
 );;
-snakeDetails := function( m )
-    if IsCapCategoryObject( m ) then
-        return Concatenation( "Dimension ", String( Dimension( m ) ) );
-    fi;
-    return JoinStringsWithSeparator( List( EntriesOfHomalgMatrixAsListList( UnderlyingMatrix( m ) ),
-        row -> JoinStringsWithSeparator( List( row, String ), "  " ) ), "\n" );
-end;;
 snakeGraph := VisualizationOfComputation( [ j, s, k, HK, HC ] :
-    rules := snakeRules, details := snakeDetails,
-    expand := PushoutVisualizationExpander( Qmat, snakeDetails ) );;
+    rules := snakeRules, details := MatrixVisualizationDetails,
+    expand := PushoutVisualizationExpander( Qmat, MatrixVisualizationDetails ) );;
 snakeGraph.nodes[snakeGraph.roots[2]].path := GeneralizedPathVisualization(
     [ f, d, b, g, i ], [ 1, -1, 1, -1, 1 ], s, [ "f", "d⁻", "b", "g⁻", "i" ] );;
 snakeGraph.title := "Snake lemma · connecting morphism";;
+snakeGraph.check := "Inspect δ for its matrix and generalized path. Select a pushout to expand its construction.";;
 ExportVisualizationToHTML( snakeGraph, "Snake.html" );
 Assert( 0, IsZeroForMorphisms( PreCompose( EvaluatedCell( j ), EvaluatedCell( s ) ) ) );
 Assert( 0, IsZeroForMorphisms( PreCompose( EvaluatedCell( s ), EvaluatedCell( k ) ) ) );

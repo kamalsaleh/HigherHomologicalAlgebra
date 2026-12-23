@@ -627,11 +627,13 @@ function inspectCell(id){
  if(graph.ext&&id===graph.ext.result)add('p',name(id)+' = '+name(graph.ext.cycles)+' / '+name(graph.ext.boundaries));
  add('p',explain(n));
  if(n.child?.kind==='matrix'){
-  for(const f of n.child.frames){
+  const child=n.child;
+  const preview=child.rank===undefined?child.frames:[child.frames[(child.preview||1)-1]];
+  for(const f of preview){
    const m=f.matrix;
    add('strong',f.title+' · '+m.rows+' × '+m.cols);
    add('pre',m.rows&&m.cols?m.data.map(row=>'[ '+row.join('  ')+' ]').join('\n'):'Empty matrix');
-   if(n.child.rank!==undefined)break;
+
   }
  }
  if(n.child)button(n.child.kind==='matrix'?'Open matrices':'Expand construction',()=>enter('child',id));

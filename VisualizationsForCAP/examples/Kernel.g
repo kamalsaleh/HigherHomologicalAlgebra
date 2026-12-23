@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 #! @Chunk VisualizeKernel
 #! @Example
 LoadPackage( "LinearAlgebraForCAP" );;
@@ -7,7 +8,13 @@ L := LazyCategoryForVisualization( MatrixCategory( Q ) );;
 a := HomalgMatrix( [ [ 1, 0 ], [ 0, 1 ], [ 1, 1 ] ], Q ) / L;;
 SetLabel( a, "a" );
 iota := KernelEmbedding( a );;
-ExportVisualizationToHTML( VisualizationOfComputation( iota ), "Kernel-3D.html" );
+SetLabel( Source( a ), "V" ); SetLabel( Range( a ), "W" );
+SetLabel( Source( iota ), "K" ); SetLabel( iota, "ι" );
+kernelGraph := VisualizationOfComputation( [ a, iota ] :
+    details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
+kernelGraph.title := "Kernel · the inclusion K → V";;
+kernelGraph.check := "Inspect a and ι to compare their matrices. Open matrices to follow row reduction.";;
+ExportVisualizationToHTML( kernelGraph, "Kernel-3D.html" );
 IsZeroForMorphisms( PreCompose( EvaluatedCell( iota ), EvaluatedCell( a ) ) );
 #! true
 #! @EndExample

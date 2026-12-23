@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Browser regression for the exported Ext example."""
+"""Browser regression for the exported examples."""
 import os
 import sys
 from pathlib import Path
@@ -15,32 +15,48 @@ def scene(page):
     })""")
 
 
-with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    page = browser.new_page(viewport={"width": 1280, "height": 960})
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(Path(sys.argv[1]).resolve().as_uri())
+def check_example(page, filename):
+    print(filename, flush=True)
+    page.goto(Path(filename).resolve().as_uri())
     page.uncheck("#motion")
     page.evaluate("frames.forEach((id, i) => go(i))")
     panel = page.locator("#inspect")
     for space in (True, False):
         page.set_checked("#space", space)
         before = scene(page)
-        for key in ("graph.chain[0]", "graph.homArrows[0]", "graph.roots.at(-1)"):
-            arrow = page.evaluate(key)
+        arrows = page.evaluate("""() => graph.chain ?
+            [graph.chain[0], graph.homArrows[0], graph.roots.at(-1)] :
+            graph.roots.filter(id => cell(id).source && cell(id).child)""")
+        assert arrows
+        for arrow in arrows:
             page.locator(f'#world [data-id="{arrow}"] text').click()
             assert panel.locator("pre").count() > 0
+            preview = page.evaluate("cell(inspected).child.preview")
+            if preview:
+                assert "CAP result" in panel.inner_text()
             assert scene(page) == before
             panel.get_by_text("Open matrices", exact=True).click()
             page.click("#back")
             assert scene(page) == before
             assert page.evaluate("inspected") == arrow
             page.keyboard.press("Escape")
-        vertex = page.evaluate("graph.ext.cycles")
+        vertex = page.evaluate("""graph.ext?.cycles || graph.homObjects?.[0] ||
+            graph.roots.find(id => !cell(id).source) || cell(graph.roots.at(-1)).source""")
         page.locator(f'#world [data-id="{vertex}"] text').click()
-        assert "Rank 2" in panel.inner_text()
+        detail = page.evaluate("cell(inspected).detail")
+        assert detail and detail in panel.inner_text()
+        if page.evaluate("cell(inspected).op === 'CokernelObject'"):
+            assert "CAP quotient projection" in panel.inner_text()
         assert scene(page) == before
         page.keyboard.press("Escape")
-    assert not errors, errors
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    page = browser.new_page(viewport={"width": 1280, "height": 960})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    for filename in sys.argv[1:]:
+        check_example(page, filename)
+        assert not errors, errors
     browser.close()

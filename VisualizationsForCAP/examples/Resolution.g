@@ -17,13 +17,13 @@ SetLabel( M, "S₃" );
 N := DirectSum( List( S, ProjectiveCoverObject ) );;
 R := ProjectiveResolutionForVisualization( M, 6 : homTarget := N );;
 resolutionDetail := function( x )
-    if IsCapCategoryObject( x ) then return String( dimvec( x ) ); fi;
+    if IsCapCategoryObject( x ) then return Concatenation( "Dimensions at u, v, w · ", String( dimvec( x ) ) ); fi;
     return Concatenation( String( dimvec( Source( x ) ) ), " → ", String( dimvec( Range( x ) ) ) );
 end;;
 resolution := VisualizationOfProjectiveResolution( R :
     details := resolutionDetail, vertices := SetOfObjects( A ) );;
 resolution.title := "Resolution of S₃ and Hom(−, N)";;
-resolution.check := Concatenation( "N is the sum of the three projective covers. ", resolution.check );;
+resolution.check := Concatenation( "Inspect d₁ for the three vertex matrices. N is the sum of the three projective covers. ", resolution.check );;
 if ValueOption( "skipExport" ) <> true then
     ExportVisualizationToHTML( resolution, "Resolution.html" );
 fi;

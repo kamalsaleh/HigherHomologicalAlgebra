@@ -9,3 +9,4 @@ DeclareGlobalFunction( "HideAfterLastUse" );
 DeclareGlobalFunction( "SetVisibilityInterval" );
 DeclareGlobalFunction( "ProjectiveResolutionForVisualization" );
 DeclareGlobalFunction( "VisualizationOfProjectiveResolution" );
+DeclareGlobalFunction( "MatrixVisualizationDetails" );
