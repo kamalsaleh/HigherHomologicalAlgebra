@@ -12,7 +12,7 @@ U := SimpleObjects( F )[1];;
 Y := U / LazyCategory( F : optimize := 0 );;
 N := DirectSum( U, ProjectiveCoverObject( U ) );;
 R := ProjectiveResolutionForVisualization( Y, 4 : homTarget := N );;
-ext := VisualizationOfProjectiveResolution( R : vertices := SetOfObjects( T ),
+ext := VisualizationOfProjectiveResolution( R : latex := true, vertices := SetOfObjects( T ),
     details := function( x )
         if IsCapCategoryObject( x ) then
             return Concatenation( "Dimension at u · ", String( RankOfObject( x( SetOfObjects( T )[1] ) ) ) );

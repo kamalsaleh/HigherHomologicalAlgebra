@@ -6,7 +6,7 @@ VisualizationsForCAP turns a lazy CAP computation into an interactive HTML diagr
 
 1. Open [Pushout-3D.html](gallery/Pushout-3D.html) on GitHub, choose **Download raw file** and open the downloaded file in your browser.
 2. Press **Play** to watch the construction or select **Result** to see the finished diagram.
-3. Click P to inspect the quotient projection. Click j₁ to inspect the first induced map. The diagram stays in place.
+3. Click P to inspect the quotient projection. Click j₁ to see the matrix of the first induced map. Choose **Enlarge value** for a larger view or expand **LaTeX source** to copy the formula. The diagram stays in place.
 4. Choose **Open matrices** to replay the matrix calculation. **Return** takes you back to the same step. **Go to step** moves playback to the construction of the selected value.
 
 Each [gallery file](gallery/) runs offline. You only need GAP to generate or change a computation.
@@ -17,6 +17,8 @@ Each [gallery file](gallery/) runs offline. You only need GAP to generate or cha
 | --- | --- | --- |
 | Run a supplied example | Choose one example file and run it in GAP. | The example creates the category and inputs, calls CAP and writes the HTML file. |
 | Visualize your own construction | Create inputs in a lazy category, call the CAP operations and pass the outputs you want to display to `VisualizationOfComputation`. Choose a filename for `ExportVisualizationToHTML`. | The package follows the recorded operations, identifies dependencies and generates the steps. The player places the vertices and arrows and fades temporary cells after their last use by default. |
+| Typeset a construction | Choose the outputs as usual. | The player builds formulas from the recorded operations and arguments. |
+| Inspect typeset values | Pass `latex := true` to the graph constructor. The gallery examples already do this. | GAP evaluates the cells and calls the existing `LaTeXOutput` methods. No TeX installation or network connection is needed. |
 | Inspect matrix values | For rational matrices, use the `details` and `expand` options in the [pushout example](#create-your-own-diagram). For presheaf resolutions, supply the vertices in the desired order. | GAP evaluates the requested values and embeds the matrices in the HTML. Clicking a cell reads the saved data. |
 | Compute a resolution, Hom or Ext | Choose M and the highest projective degree. Supply N for Hom and a degree n for Ext. Request through n + 1 unless the resolution ends earlier. | CAP builds the resolution, stops at a zero syzygy, computes the requested Hom maps and forms the quotient of cycles by boundaries for Ext. |
 
@@ -88,7 +90,7 @@ D := [ f, g ];;
 P := Pushout( D );;
 J := List( [ 1, 2 ], i -> InjectionOfCofactorOfPushout( D, i ) );;
 V := VisualizationOfComputation( Concatenation( [ P ], J ) :
-    details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
+    latex := true, details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
 ExportVisualizationToHTML( V, "demo.html" );
 ```
 
@@ -98,6 +100,41 @@ requires another compatible cocone and an explicit call to CAP. Use SetLabel
 before extracting the graph. The optional `details := func` callback accepts an
 evaluated cell and returns a UTF-8 string. It forces evaluation, which may be
 expensive. The example uses row matrices. All details are embedded in the file.
+
+## Construction and value
+
+Open [Ext.html](gallery/Ext.html), choose **Compute Ext³**, and step forward.
+The formula below the diagram describes the current construction. For example,
+the cycles are $Z^3 = \ker(\delta^3)$ and the boundaries are
+$B^3 = \operatorname{im}(\delta^2)$. At **Result**, inspect π to see the
+actual quotient map. Clicking a different cell leaves the playback step unchanged.
+
+For your own lazy cell `c`, the smallest example is
+
+```gap
+V := VisualizationOfComputation( c : latex := true );;
+ExportVisualizationToHTML( V, "cell.html" );
+```
+
+- **Construction** is automatic. The player uses the recorded arguments,
+  the current labels and standard notation for common operations. Other
+  steps show the operation name or the source and target of a map. Labels
+  are ordinary text. No custom TeX is required.
+- **Evaluated value** is optional because evaluating all cells can be expensive.
+  With `latex := true`, GAP calls `LaTeXOutput` on each evaluated object and
+  requests `OnlyDatum := true` for morphisms. The same option works on
+  `VisualizationOfProjectiveResolution` and `GeneralizedPathVisualization`.
+  For a reversed generalized factor the inspector identifies the original
+  forward map. Omit the option for a construction without these extra values.
+- **Fallback** keeps the existing details and matrix replay. Cells without an
+  applicable method omit the LaTeX value. Unsupported TeX remains available
+  as source. If an installed GAP method itself raises an error, rerun without
+  `latex := true` to skip it.
+
+Each export embeds [KaTeX 0.16.47](https://github.com/KaTeX/KaTeX/tree/v0.16.47)
+with its [MIT license](web/KaTeX-LICENSE). The bundled module uses a browser
+wrapper and renders native MathML. Use a recent browser with MathML support.
+The renderer adds about 260 KB to each standalone file.
 
 ## Architecture and limits
 
@@ -260,7 +297,7 @@ degree to compute. For example, to request degrees 0 through 10 use
 ```gap
 L := LazyCategory( C : optimize := 0 );;
 R := ProjectiveResolutionForVisualization( X / L, 10 : homTarget := N );;
-g := VisualizationOfProjectiveResolution( R );;
+g := VisualizationOfProjectiveResolution( R : latex := true );;
 ExportVisualizationToHTML( g, "Hom.html" );
 ```
 
@@ -294,7 +331,7 @@ through at least degree n + 1.
 
 ```gap
 R := ProjectiveResolutionForVisualization( M / L, n + 1 : homTarget := N );;
-g := VisualizationOfProjectiveResolution( R : extDegree := n );;
+g := VisualizationOfProjectiveResolution( R : extDegree := n, latex := true );;
 ExportVisualizationToHTML( g, "Ext.html" );
 ```
 

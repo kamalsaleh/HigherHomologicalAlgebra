@@ -18,11 +18,11 @@ snakeRules := rec(
         return rec( );
     end
 );;
-snakeGraph := VisualizationOfComputation( [ j, s, k, HK, HC ] :
+snakeGraph := VisualizationOfComputation( [ j, s, k, HK, HC ] : latex := true,
     rules := snakeRules, details := MatrixVisualizationDetails,
     expand := PushoutVisualizationExpander( Qmat, MatrixVisualizationDetails ) );;
 snakeGraph.nodes[snakeGraph.roots[2]].path := GeneralizedPathVisualization(
-    [ f, d, b, g, i ], [ 1, -1, 1, -1, 1 ], s, [ "f", "d⁻", "b", "g⁻", "i" ] );;
+    [ f, d, b, g, i ], [ 1, -1, 1, -1, 1 ], s, [ "f", "d⁻", "b", "g⁻", "i" ] : latex := true );;
 snakeGraph.title := "Snake lemma · connecting morphism";;
 snakeGraph.check := "Inspect δ for its matrix and generalized path. Select a pushout to expand its construction.";;
 ExportVisualizationToHTML( snakeGraph, "Snake.html" );

@@ -10,7 +10,7 @@ SetLabel( a, "a" );
 iota := KernelEmbedding( a );;
 SetLabel( Source( a ), "V" ); SetLabel( Range( a ), "W" );
 SetLabel( Source( iota ), "K" ); SetLabel( iota, "ι" );
-kernelGraph := VisualizationOfComputation( [ a, iota ] :
+kernelGraph := VisualizationOfComputation( [ a, iota ] : latex := true,
     details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
 kernelGraph.title := "Kernel · the inclusion K → V";;
 kernelGraph.check := "Inspect a and ι to compare their matrices. Open matrices to follow row reduction.";;

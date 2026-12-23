@@ -99,6 +99,7 @@ InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
         if ApplicableMethod( RankOfObject, [ r.homTerms[i] ] ) <> fail then
             obj.detail := Concatenation( "Rank ", String( RankOfObject( r.homTerms[i] ) ) );
         fi;
+        VFC_LaTeXValue( obj, r.homTerms[i] );
         Add( g.nodes, obj );
         b := Length( g.nodes );
         Add( g.roots, b );
@@ -115,6 +116,7 @@ InstallGlobalFunction( VisualizationOfProjectiveResolution, function( r )
                 d.child := rec( kind := "matrix", frames := [ rec( title := d.label,
                     matrix := mat, changed := 0 ) ], check := "Induced map computed by CAP." );
             fi;
+            VFC_LaTeXValue( d, m );
             Add( g.nodes, d );
             Add( g.roots, Length( g.nodes ) );
             Add( g.homArrows, Length( g.nodes ) );

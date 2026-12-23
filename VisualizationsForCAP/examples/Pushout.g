@@ -14,7 +14,7 @@ P := Pushout( span );;
 legs := List( [ 1, 2 ], i -> InjectionOfCofactorOfPushout( span, i ) );;
 SetLabel( P, "P" );
 SetLabel( legs[1], "j₁" ); SetLabel( legs[2], "j₂" );
-diagram := VisualizationOfComputation( Concatenation( [ P ], legs ) :
+diagram := VisualizationOfComputation( Concatenation( [ P ], legs ) : latex := true,
     details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );;
 diagram.title := "Pushout · from the span to the quotient";;
 diagram.check := "Inspect P for the quotient projection or j₁ and j₂ for the two induced maps.";;

@@ -33,6 +33,16 @@ aside{position:relative}
 #inspect button{margin:0 6px 6px 0;font-size:13px}
 #inspect .close{float:right}#inspect p{margin:8px 0 14px}
 #world [data-inspected] text{fill:#b24912}
+#formula,#inspect h2,.valueMath{overflow:auto;padding:5px 0}
+.katex math{width:max-content;margin:0;text-align:left}
+.valueMath{border:1px solid #bfdcd4;border-radius:10px;background:#f1faf6;padding:14px 10px;margin:6px 0 10px;font-size:17px}
+#inspect h2{font-size:20px}
+#inspect details{margin:4px 0 14px;font-size:13px}
+#inspect details pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#valueDialog{color:#15304a;border:0;border-radius:16px;max-width:92vw;max-height:88vh;padding:24px}
+#valueDialog::backdrop{background:#102e4799}
+#valueDialog header{justify-content:space-between}
+#fullValue .valueMath{font-size:24px;max-height:66vh;max-width:82vw;padding:26px}
 </style>
 <header><div><small>CAP &nbsp; / &nbsp; LazyCategories</small><h1 id="title"></h1></div>
 <select id="policy" aria-label="Visibility">
@@ -55,6 +65,8 @@ aside{position:relative}
 <details id="evidence" hidden><summary id="origin"></summary><dl id="evidenceText"></dl></details>
 <details><summary>Inspect the GAP arguments</summary><pre id="raw"></pre></details>
 <details><summary>How to read this computation</summary><p>Use ↘ to descend and Escape to return. Matrix elimination is a separate exact replay, not an execution log. Dependency layers shows two generations of prerequisites behind the selected cell. Select a step to see these layers. Diagram view uses objects and morphisms. 3D depth tracks the dependency level of the visible objects. The front and back layers may overlap when viewed edge-on. Drag to rotate and use the wheel to zoom. Keep outputs retains inputs and completed results. Accumulate keeps all displayed cells. Last use retains each cell through its last consumer. Current dependencies isolates one operation. These policies apply to Diagram view. A visible arrow always retains its endpoints. Steps follow dependencies, not runtime. Compact mode groups inputs and skips identities and compositions with identities. Auxiliary cells fade on the transition following their last use. The chain layout reserves positions for all final terms. Dependencies shows the selected cell and its immediate prerequisites. The numbers are cell IDs. Matrix examples use row vectors. Use ← and → to step.</p></details>
+<dialog id="valueDialog" aria-labelledby="valueTitle"><header><h2 id="valueTitle"></h2><form method="dialog"><button>Close ×</button></form></header><div id="fullValue"></div></dialog>
+<script>@@KATEX@@</script>
 <script type="application/json" id="graph">@@GRAPH@@</script>
 <script type="application/json" id="settings">{}</script>
 <script>
@@ -131,6 +143,87 @@ function resolve(id){while(cell(id).alias)id=cell(id).alias;return id}
 const compact=()=>$('mode').value==='compact';
 const visible=id=>!compact()||roots.includes(id)||(!cell(id).alias&&cell(id).base!=='IdentityMorphism');
 const label=id=>name(compact()&&!roots.includes(id)?resolve(id):id);
+// Treat labels as names. Only CAP values and the notation below supply TeX.
+function mathName(s){
+ if(!/^[\p{L}\p{N} ⁻⊕()]+$/u.test(s))throw Error('Use plain text for this label');
+ const index=(chars,digits)=>[...chars].map(c=>digits.indexOf(c)).join('');
+ return s.replace(/[₀-₉]+/g,m=>'_{'+index(m,'₀₁₂₃₄₅₆₇₈₉')+'}')
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^{'+index(m,'⁰¹²³⁴⁵⁶⁷⁸⁹')+'}')
+  .replace(/^Ext/,'\\operatorname{Ext}').replace(/^ker /,'\\ker ')
+  .replace(/^coker /,'\\operatorname{coker} ').replace(/⁻/g,'^{-}');
+}
+function construction(n){
+ const ref=id=>mathName(label(id));
+ const e=graph.ext;
+ if(e&&n.id===e.result)return ref(e.result)+'(M,N)='+ref(e.cycles)+'/'+ref(e.boundaries);
+ const self=mathName(n.name);
+ if(compact()&&n.alias)return self+'='+ref(resolve(n.id));
+ const param=a=>Array.isArray(a)?a.map(param).join(','):a.ref?ref(a.ref):
+  a.value==='id_N'?'\\mathrm{id}_N':mathName(a.value||'');
+ const p=n.params.map(param), first=p[0], second=p[1];
+ const ends=()=>ref(n.source)+'\\longrightarrow '+ref(n.target);
+ switch(n.base){
+ case 'HomomorphismStructureOnObjects':return self+'=\\operatorname{Hom}('+p.join(',')+')';
+ case 'HomomorphismStructureOnMorphisms':return self+'\\colon '+ends()+',\\quad f\\longmapsto f\\circ '+first;
+ case 'PreCompose':return self+'='+second+'\\circ '+first;
+ case 'AdditionForMorphisms':return self+'='+p.join('+');
+ case 'AdditiveInverseForMorphisms':return self+'=-'+first;
+ case 'CokernelObject':return self+'=\\operatorname{coker}('+first+')';
+ case 'KernelObject':return self+'=\\ker('+first+')';
+ case 'ImageObject':return self+'=\\operatorname{im}('+first+')';
+ case 'IdentityMorphism':return self+'=\\mathrm{id}_{'+first+'}';
+ case 'DirectSum':return self+'='+first.split(',').join('\\oplus ');
+ case 'ProjectiveCoverObject':return self+'=\\operatorname{pcov}('+first+')';
+ case 'Pushout':
+ case 'FiberProduct':{
+  const pair=n.params[0],push=n.base==='Pushout';
+  if(!Array.isArray(pair)||pair.length!==2)return self+'=\\operatorname{'+n.base+'}('+first+')';
+  const [a,b]=pair.map(x=>cell(x.ref));
+  return self+'='+(push?ref(a.target)+'\\sqcup_{'+ref(a.source)+'}'+ref(b.target):
+   ref(a.source)+'\\times_{'+ref(a.target)+'}'+ref(b.source));
+ }
+ case 'ZeroObject':return self==='0'?self:self+'=0';
+ default:
+  if(n.source)return self+'\\colon '+ends();
+  if(n.op==='Input')return self;
+  return self+'=\\operatorname{'+mathName(n.base)+'}('+p.join(',')+')';
+ }
+}
+// Render into a detached container. On failure keep the original text.
+function typeset(target,tex){
+ if(!tex||!window.katex)return false;
+ try{
+  const box=document.createElement('span');
+  katex.render(tex,box,{output:'mathml',displayMode:true,trust:false,
+   throwOnError:true,strict:'ignore',maxExpand:1000,maxSize:20});
+  target.replaceChildren(...box.childNodes);
+  target.scrollLeft=0;
+  return true;
+ }catch{return false}
+}
+function showConstruction(target,n){
+ if(!n||n.frame)return;
+ try{typeset(target,construction(n))}catch{/* preserve literal labels */}
+}
+function showValue(panel,n){
+ if(!n.latex)return;
+ const box=document.createElement('div');
+ box.className='valueMath';
+ if(typeset(box,n.latex)){
+  panel.append(box);
+  const enlarge=document.createElement('button');
+  enlarge.textContent='Enlarge value';
+  enlarge.onclick=()=>{
+   $('valueTitle').textContent=n.name;
+   $('fullValue').replaceChildren(box.cloneNode(true));
+   $('valueDialog').showModal();
+  };
+  panel.append(enlarge);
+ }
+ const source=document.createElement('details'),title=document.createElement('summary'),code=document.createElement('pre');
+ title.textContent='LaTeX source';code.textContent=n.latex;
+ source.append(title,code);panel.append(source);
+}
 function expression(n){
  if(compact()&&n.alias)return n.name+" = "+name(resolve(n.id));
  const p=n.params.map(a=>a.ref?label(a.ref):arg(a));
@@ -621,11 +714,15 @@ function inspectCell(id){
  const button=(text,action)=>{const b=add('button',text);b.onclick=action;return b};
  button('Close ×',closeInspector).className='close';
  add('small','Inspect · '+id);
- add('h2',expression(n));
+ showConstruction(add('h2',expression(n)),n);
  if(n.source&&!expression(n).includes(' → '))add('strong',name(n.source)+' → '+name(n.target));
  if(n.detail)add('p',n.detail);
  if(graph.ext&&id===graph.ext.result)add('p',name(id)+' = '+name(graph.ext.cycles)+' / '+name(graph.ext.boundaries));
  add('p',explain(n));
+ if(n.latex){
+  add('small',n.op==='PseudoInverse'?'Forward map':'Evaluated value');
+  showValue(panel,n);
+ }
  if(n.child?.kind==='matrix'){
   const child=n.child;
   const preview=child.rank===undefined?child.frames:[child.frames[(child.preview||1)-1]];
@@ -689,6 +786,7 @@ function display(i){
   $('note').textContent=graph.rank===undefined?(graph.check||'Evaluated by CAP.'):'Exact row-reduction replay over ℚ. Highlighting marks the affected row.';
   $('op').textContent='';
  }
+ showConstruction($('formula'),done&&graph.ext?cell(graph.ext.result):n);
  provenance(n);options(id);render(id);
 }
 function build(start){
@@ -717,10 +815,11 @@ $('policy').onchange=()=>{times[scope+'/policy']=$('policy').value;$('settings')
 $('seconds').onchange=e=>{stop();times[timing(frames[pos])]=e.target.value=Math.min(120,Math.max(.5,+e.target.value));$('settings').textContent=JSON.stringify(times)};
 $('save').onclick=()=>{
  const copy=document.documentElement.cloneNode(true);
+ copy.querySelector('#fullValue').replaceChildren();
  copy.querySelector('#inspect').replaceChildren();copy.querySelector('#scene').replaceChildren();copy.querySelector('#list').replaceChildren();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html'}));
  a.download='CAP-timed.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-document.onkeydown=e=>{if(e.key==='Escape')inspected?closeInspector():leave();if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(pos+(e.key==='ArrowRight'?1:-1))};
+document.onkeydown=e=>{if($('valueDialog').open)return;if(e.key==='Escape')inspected?closeInspector():leave();if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(pos+(e.key==='ArrowRight'?1:-1))};
 build();
 </script></html>

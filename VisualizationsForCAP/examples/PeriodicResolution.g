@@ -11,7 +11,7 @@ F := PreSheaves( T );;
 U := SimpleObjects( F )[1];;
 Y := U / LazyCategory( F : optimize := 0 );;
 rr := ProjectiveResolutionForVisualization( Y, 6 : homTarget := ProjectiveCoverObject( U ) );;
-vv := VisualizationOfProjectiveResolution( rr : vertices := SetOfObjects( T ),
+vv := VisualizationOfProjectiveResolution( rr : latex := true, vertices := SetOfObjects( T ),
     details := function( x )
         if IsCapCategoryObject( x ) then
             return Concatenation( "Dimension at u · ", String( RankOfObject( x( SetOfObjects( T )[1] ) ) ) );

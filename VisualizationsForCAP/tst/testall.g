@@ -48,7 +48,10 @@ TestVisualizationsForCAP := function( )
     Assert( 0, ForAll( [ 1, 2 ], j -> IsCongruentForMorphisms( out[j],
         InjectionOfCofactorOfPushout( inputs, j ) ) ) );
     v := VisualizationOfComputation( Concatenation( [ P ], legs ) :
-        details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );
+        latex := true, details := MatrixVisualizationDetails, expand := RationalMatrixVisualization );
+    Assert( 0, ForAll( graph.nodes, n -> not IsBound( n.latex ) ) );
+    Assert( 0, v.nodes[v.roots[1]].latex = LaTeXOutput( EvaluatedCell( P ) ) );
+    Assert( 0, v.nodes[v.roots[2]].latex = LaTeXOutput( out[1] : OnlyDatum := true ) );
     Assert( 0, v.nodes[v.roots[1]].detail = "Dimension 4" );
     child := v.nodes[v.roots[1]].child;
     Assert( 0, child.frames[child.preview].matrix.cols = 4 );
@@ -60,6 +63,7 @@ TestVisualizationsForCAP := function( )
     ExportVisualizationToHTML( graph, file );
     html := StringFile( file );
     Assert( 0, PositionSublist( html, "@@GRAPH@@" ) = fail );
+    Assert( 0, PositionSublist( html, "@@KATEX@@" ) = fail );
     Assert( 0, PositionSublist( html, "\\u003c/script>\\u000a\\u0022" ) <> fail );
     a := HomalgMatrix( [ [ 1, 0 ], [ 0, 1 ], [ 1, 1 ] ], Q ) / L;
     i := KernelEmbedding( a );

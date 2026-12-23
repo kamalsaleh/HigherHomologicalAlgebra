@@ -20,7 +20,7 @@ resolutionDetail := function( x )
     if IsCapCategoryObject( x ) then return Concatenation( "Dimensions at u, v, w · ", String( dimvec( x ) ) ); fi;
     return Concatenation( String( dimvec( Source( x ) ) ), " → ", String( dimvec( Range( x ) ) ) );
 end;;
-resolution := VisualizationOfProjectiveResolution( R :
+resolution := VisualizationOfProjectiveResolution( R : latex := true,
     details := resolutionDetail, vertices := SetOfObjects( A ) );;
 resolution.title := "Resolution of S₃ and Hom(−, N)";;
 resolution.check := Concatenation( "Inspect d₁ for the three vertex matrices. N is the sum of the three projective covers. ", resolution.check );;

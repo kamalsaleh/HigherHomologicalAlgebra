@@ -24,6 +24,20 @@ InstallGlobalFunction( LazyCategoryForVisualization, function( C )
     ] );
 end );
 
+# Render evaluated cells only when requested. Preserve laziness otherwise.
+BindGlobal( "VFC_LaTeXValue", function( node, value )
+    local tex;
+    if ValueOption( "latex" ) <> true then return; fi;
+    if IsCellInLazyCategory( value ) then value := EvaluatedCell( value ); fi;
+    if ApplicableMethod( LaTeXOutput, [ value ] ) = fail then return; fi;
+    if IsCapCategoryMorphism( value ) then
+        tex := LaTeXOutput( value : OnlyDatum := true );
+    else
+        tex := LaTeXOutput( value );
+    fi;
+    if IsStringRep( tex ) and not IsEmpty( tex ) then node.latex := tex; fi;
+end );
+
 # Retain ordered list arguments, scalar positions and endpoints. Equality of
 # evaluated maps is deliberately not equality of constructions.
 InstallGlobalFunction( VisualizationOfComputation, function( outputs )
@@ -93,6 +107,11 @@ InstallGlobalFunction( VisualizationOfComputation, function( outputs )
         return id;
     end;
     roots := List( outputs, visit );
+    if ValueOption( "latex" ) = true then
+        for x in [ 1 .. Length( nodes ) ] do
+            VFC_LaTeXValue( nodes[x], cells[Position( ids, x )] );
+        od;
+    fi;
     if details <> fail then
         for x in [ 1 .. Length( nodes ) ] do
             node := nodes[x];
@@ -215,6 +234,8 @@ InstallGlobalFunction( ExportVisualizationToHTML, function( graph, filename )
     local template, stream;
     template := StringFile( Filename( DirectoriesPackageLibrary(
         "VisualizationsForCAP", "web" ), "player.html" ) );
+    template := ReplacedString( template, "@@KATEX@@", StringFile( Filename(
+        DirectoriesPackageLibrary( "VisualizationsForCAP", "web" ), "katex.min.js" ) ) );
     stream := OutputTextFile( filename, false );
     if stream = fail then Error( "cannot open output file" ); fi;
     SetPrintFormattingStatus( stream, false );

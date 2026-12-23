@@ -166,6 +166,14 @@ InstallGlobalFunction( GeneralizedPathVisualization, function( maps, signs, resu
             deps := [ i, i + 1 ], args := [ ], label := labels[i],
             style := rec( title := op, note := caption ),
             child := VFC_Reduction( VFC_MatrixData( m ) ) );
+        VFC_LaTeXValue( rep, m );
+        if reverse then
+            VFC_LaTeXValue( nodes[i], Range( m ) );
+            VFC_LaTeXValue( nodes[i+1], Source( m ) );
+        else
+            VFC_LaTeXValue( nodes[i], Source( m ) );
+            VFC_LaTeXValue( nodes[i+1], Range( m ) );
+        fi;
         Add( nodes, rep );
         Add( roots, Length( nodes ) );
     od;
@@ -174,6 +182,7 @@ InstallGlobalFunction( GeneralizedPathVisualization, function( maps, signs, resu
         style := rec( title := "Honest representative", note := "CAP verified equality with the original connecting morphism." ),
         child := VFC_Reduction( VFC_MatrixData( EvaluatedCell( honest ) ) ) ) );
     Add( roots, Length( nodes ) );
+    VFC_LaTeXValue( Last( nodes ), EvaluatedCell( honest ) );
     return rec( kind := "graph", nodes := nodes, roots := roots,
         check := "Signed path checked against its honest representative." );
 end );
