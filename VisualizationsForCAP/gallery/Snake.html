@@ -43,6 +43,14 @@ aside{position:relative}
 #valueDialog::backdrop{background:#102e4799}
 #valueDialog header{justify-content:space-between}
 #fullValue .valueMath{font-size:24px;max-height:66vh;max-width:82vw;padding:26px}
+#tikzDialog{width:min(760px,92vw);padding:22px;border:0;border-radius:14px;color:#15304a}
+#tikzDialog::backdrop{background:#102e4799}
+#tikzDialog header{justify-content:space-between}
+#tikzCode{width:100%;height:42vh;padding:14px;background:#f3f8fa;color:#15304a;border:1px solid #c9d4d7;border-radius:8px;font:14px/1.6 monospace}
+.mathTag{height:100%;display:flex;align-items:center;justify-content:center;line-height:1;color:inherit}
+.diagramLabel{overflow:visible}
+.edgeTag>.katex{background:#ffffffed;border-radius:4px;padding:1px 3px}
+#world [data-inspected] .mathTag,#world g:hover .mathTag{color:#b24912}
 </style>
 <header><div><small>CAP &nbsp; / &nbsp; LazyCategories</small><h1 id="title"></h1></div>
 <select id="policy" aria-label="Visibility">
@@ -53,9 +61,9 @@ aside{position:relative}
 </select>
 <select id="mode" aria-label="Detail"><option value="compact">Compact</option><option value="all">All cells</option></select>
 <select id="view" aria-label="View"><option value="diagram">Diagram</option><option value="dependencies">Dependencies</option><option value="layers">Dependency layers</option></select>
-<button id="save">Save timed HTML ↓</button></header>
+<button id="tikz">Export tikz-cd</button><button id="save">Save timed HTML ↓</button></header>
 <div id="trail"><button id="back">↖ Return</button><strong id="crumb"></strong><button id="open"></button><button id="path">Generalized path ↘</button></div>
-<div id="shortcuts"></div><div id="proof"></div><main><section><div class="toolbar"><label><input id="space" type="checkbox" checked> 3D</label><label><input id="motion" type="checkbox" checked> Motion</label><span>Drag to orbit · Shift + drag to pan</span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button></div><svg viewBox="0 0 850 390" id="scene" aria-label="Computation diagram"></svg>
+<div id="shortcuts"></div><div id="proof"></div><main><section><div class="toolbar"><label><input id="space" type="checkbox" checked> 3D</label><label><input id="motion" type="checkbox" checked> Motion</label><label><input id="mathLabels" type="checkbox" checked> Math labels</label><span>Drag to orbit · Shift + drag to pan</span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button></div><svg viewBox="0 0 850 390" id="scene" aria-label="Computation diagram"></svg>
 <div id="legend"><b>● Current</b> &nbsp; <strong>● Used here</strong> &nbsp; ● Passive &nbsp; · &nbsp; Select a cell to inspect it</div>
 <article aria-live="polite"><div><small id="tag"></small><h2 id="formula"></h2><div id="note"></div><code id="op"></code></div><pre id="matrix"></pre></article>
 </section><aside><small id="count"></small><div id="list"></div><div id="inspect" aria-live="polite" hidden></div></aside></main>
@@ -65,6 +73,9 @@ aside{position:relative}
 <details id="evidence" hidden><summary id="origin"></summary><dl id="evidenceText"></dl></details>
 <details><summary>Inspect the GAP arguments</summary><pre id="raw"></pre></details>
 <details><summary>How to read this computation</summary><p>Use ↘ to descend and Escape to return. Matrix elimination is a separate exact replay, not an execution log. Dependency layers shows two generations of prerequisites behind the selected cell. Select a step to see these layers. Diagram view uses objects and morphisms. 3D depth tracks the dependency level of the visible objects. The front and back layers may overlap when viewed edge-on. Drag to rotate and use the wheel to zoom. Keep outputs retains inputs and completed results. Accumulate keeps all displayed cells. Last use retains each cell through its last consumer. Current dependencies isolates one operation. These policies apply to Diagram view. A visible arrow always retains its endpoints. Steps follow dependencies, not runtime. Compact mode groups inputs and skips identities and compositions with identities. Auxiliary cells fade on the transition following their last use. The chain layout reserves positions for all final terms. Dependencies shows the selected cell and its immediate prerequisites. The numbers are cell IDs. Matrix examples use row vectors. Use ← and → to step.</p></details>
+<dialog id="tikzDialog" aria-labelledby="tikzTitle"><header><h2 id="tikzTitle">Current diagram · tikz-cd</h2><form method="dialog"><button>Close ×</button></form></header>
+<p>Copy this snippet into a LaTeX document or save it for inclusion with <code>\\input</code>. The layout uses the flat diagram. An inspected value is included as a comment when available.</p>
+<textarea id="tikzCode" readonly spellcheck="false" aria-label="TikZ source"></textarea><button id="downloadTex">Download .tex ↓</button></dialog>
 <dialog id="valueDialog" aria-labelledby="valueTitle"><header><h2 id="valueTitle"></h2><form method="dialog"><button>Close ×</button></form></header><div id="fullValue"></div></dialog>
 <script>/*! KaTeX 0.16.47 · https://github.com/KaTeX/KaTeX · browser wrapper for the bundled ES module
 The MIT License (MIT)
@@ -428,7 +439,7 @@ function mathName(s){
  if(!/^[\p{L}\p{N} ⁻⊕()]+$/u.test(s))throw Error('Use plain text for this label');
  const index=(chars,digits)=>[...chars].map(c=>digits.indexOf(c)).join('');
  return s.replace(/[₀-₉]+/g,m=>'_{'+index(m,'₀₁₂₃₄₅₆₇₈₉')+'}')
-  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^{'+index(m,'⁰¹²³⁴⁵⁶⁷⁸⁹')+'}')
+  .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^{'+(m[0]==='⁻'?'-':'')+index(m.replace('⁻',''),'⁰¹²³⁴⁵⁶⁷⁸⁹')+'}')
   .replace(/^Ext/,'\\operatorname{Ext}').replace(/^ker /,'\\ker ')
   .replace(/^coker /,'\\operatorname{coker} ').replace(/⁻/g,'^{-}');
 }
@@ -465,7 +476,7 @@ function construction(n){
  case 'ZeroObject':return self==='0'?self:self+'=0';
  default:
   if(n.source)return self+'\\colon '+ends();
-  if(n.op==='Input')return self;
+  if(n.op==='Input'||!p.length)return self;
   return self+'=\\operatorname{'+mathName(n.base)+'}('+p.join(',')+')';
  }
 }
@@ -573,9 +584,9 @@ function options(id){
    });
  }
  if(graph.homStart){
-  shortcut('Resolution',()=>jump(graph.chain.at(-1)));
+  shortcut('Resolution',()=>jump(graph.homStart-1));
   shortcut('Apply Hom(−, N)',()=>jump(graph.homStart));
-  shortcut('Both complexes',()=>graph.ext?jump(graph.extStart-1):go(frames.length-1));
+  shortcut(graph.complexRows?'All three complexes':'Both complexes',()=>graph.ext?jump(graph.extStart-1):go(frames.length-1));
   if(graph.ext){
    shortcut('Compute '+name(graph.ext.result),()=>jump(graph.extStart));
    shortcut('Result',()=>go(frames.length-1));
@@ -679,6 +690,13 @@ function retained(j,step){
 // Traverse the output chain backwards from its unique target. All main
 // vertices reserve their positions before playback; none is shown early.
 function chainAnchors(){
+ if(graph.complexRows){
+  const pos={},width=graph.complexRows[1].length-1;
+  graph.complexRows.forEach((row,r)=>row.forEach((id,i)=>{
+   pos[id]={x:(width/2-i)*Math.min(230,600/Math.max(1,width)),y:(1-r)*118,z:(r-1)*60};
+  }));
+  return pos;
+ }
  const maps=(graph.chain||roots).map(cell);
  if(!maps.length||maps.some(m=>!m.source))return null;
  const sink=maps.find(m=>!maps.some(other=>other.source===m.target));
@@ -808,7 +826,7 @@ function projectScene(vs){
  const scale=zoom/bound;
  for(const [j,p] of entries){
   const q=screen[j];q.x=425+panX+scale*q.x;q.y=195+panY+scale*q.y;
-  const radius=parallel?Math.min(graph.ext?27:34,150/graph.chain.length):34;
+  const radius=parallel?Math.min(graph.ext||graph.complexRows?27:34,150/graph.chain.length):34;
   q.r=clamp(radius*q.scale*scale,parallel?5:19,45);q.t=p.t;q.o=p.o;
  }
  // Relax projected collisions while keeping orbital depth fixed.
@@ -832,15 +850,15 @@ function projectScene(vs){
  }
  if(parallel){
   const half=Math.max(...Object.values(anchors).map(p=>Math.abs(p.x)))+52;
-  for(const side of [1,-1]){
-   const alpha=side===1?1:Math.max(0,...entries.filter(([j])=>cell(j).paired).map(([,p])=>p.o));
+  for(const side of graph.complexRows?[1,0,-1]:[1,-1]){
+   const alpha=graph.complexRows?Math.max(0,...graph.complexRows[1-side].map(j=>vs[j]?.o||0)):side===1?1:Math.max(0,...entries.filter(([j])=>cell(j).paired).map(([,p])=>p.o));
    if(!alpha)continue;
-   const color=side===1?'#437398':'#098271';
+   const color=side===1?'#437398':side===0?'#97631d':'#098271';
    const plane=el('g',{opacity:alpha,'pointer-events':'none','data-plane':side},world);
    const far=graph.ext&&side===-1?218: graph.ext?52:86,near=graph.ext?-52:-86;
    const point=(x,d)=>{
-    const y=graph.ext&&side===-1?-28:side*100;
-    const q=project({x,y:y-d*(graph.ext ? .6 : .29),z:-side*65+d});
+    const y=graph.complexRows?side*118:graph.ext&&side===-1?-28:side*100;
+    const q=project({x,y:y-d*(graph.ext ? .6 : .29),z:-side*(graph.complexRows?60:65)+d});
     return [cx+q.x*scale/fit,cy+q.y*scale/fit].join(',');
    };
    el('polygon',{points:[point(-half,near),point(half,near),point(half,far),point(-half,far)].join(' '),
@@ -853,8 +871,105 @@ function projectScene(vs){
  }
  return screen;
 }
+// Reuse MathML across animation frames. Projection positions the label,
+// while the glyphs face the viewer throughout the camera orbit.
+const labelCache=new Map();
+function diagramLabel(g,id,x,y,size,edge=false){
+ const text=name(id),custom=cell(id).mathLabel,key=JSON.stringify([text,custom]);
+ let box=labelCache.get(key);
+ if(box===undefined){
+  box=document.createElement('div');
+  try{if(!typeset(box,custom||mathName(text)))box=null}catch{box=null}
+  labelCache.set(key,box);
+ }
+ if(!$('mathLabels').checked||!box){
+  el('text',{class:'diagramLabel',x,y:y+size*.28,style:'stroke:none;font-size:'+size+'px'},g,text);
+  return;
+ }
+ if(custom){
+  const length=custom.replace(/\\[a-zA-Z]+/g,'x').replace(/[{}_^]/g,'').length;
+  size*=Math.min(1,Math.max(3,text.length)/Math.max(1,length));
+ }
+ const w=Math.max(1.4,Math.min(7,text.length*.75+.6))*size,h=size*1.65;
+ const fo=el('foreignObject',{class:'diagramLabel',x:x-w/2,y:y-h/2,width:w,height:h},g);
+ const span=box.cloneNode(true);
+ span.className=edge?'mathTag edgeTag':'mathTag';
+ span.style.fontSize=size+'px';
+ fo.append(span);
+}
+
+// Serialize the selected frame rather than transient vertices fading out.
+// Use diagram coordinates so rotating the camera cannot reverse a chain.
+// Only simple mathematical labels may become active LaTeX in the snippet.
+function portableLabel(tex){
+ if(!tex||tex.includes('^^'))return false;
+ const plain=tex.replace(/\\(?:mathcal|mathbb|mathbf|mathsf|mathrm|operatorname|ker|oplus|otimes|alpha|beta|gamma|delta|epsilon|varepsilon|iota|kappa|nu|pi|phi|psi|omega|Omega|Sigma|Delta|circ|bullet|infty|cdot|times|to|mapsto|longrightarrow)(?![a-zA-Z])/g,'X');
+ let depth=0;
+ for(const c of plain){
+  if(c==='{')depth++;
+  if(c==='}'&&--depth<0)return false;
+ }
+ return depth===0&&/^[a-zA-Z0-9 {}_()+.,=^'-]+$/.test(plain)&&typeset(document.createElement('span'),tex);
+}
+function tikzName(id){
+ if(portableLabel(cell(id).mathLabel))return cell(id).mathLabel;
+ const letters={'α':'alpha','β':'beta','γ':'gamma','δ':'delta','ε':'varepsilon','ι':'iota',
+  'κ':'kappa','π':'pi','Ω':'Omega','φ':'phi','ψ':'psi','ν':'nu','⊕':'oplus'};
+ try{
+  const s=mathName(name(id)).replace(/[^\x00-\x7f]/gu,c=>letters[c]?'\\'+letters[c]+' ':c);
+  if(!/[^\x00-\x7f]/.test(s))return s;
+ }catch{}
+ // Never interpret arbitrary GAP labels as executable TeX.
+ return '\\mathrm{'+(cell(id).source?'m':'X')+'}_{'+id+'}';
+}
+function tikzSource(){
+ const {vs,es}=sceneFor(frames[pos]);
+ const ids=Object.keys(vs).map(Number);
+ if(!ids.length)return '';
+ const axis=k=>unique(ids.map(j=>vs[j][k])).sort((a,b)=>a-b);
+ const xs=axis('x'),ys=axis('y'),at={},rows=ys.map(()=>Array(xs.length).fill(''));
+ for(const j of ids){
+  const r=ys.indexOf(vs[j].y),c=xs.indexOf(vs[j].x);
+  let col=c;
+  while(rows[r][col])col++;
+  at[j]=[r,col];rows[r][col]=tikzName(j);
+ }
+ const lanes=new Map();
+ for(const e of Object.values(es)){
+  const [r,c]=at[e.a],[u,v]=at[e.b];
+  const key=[e.a,e.b].sort().join('/');
+  const count=lanes.get(key)||0;lanes.set(key,count+1);
+  const opts=['to='+(u+1)+'-'+(v+1),'"{'+tikzName(e.id)+'}"'];
+  if(e.a===e.b)opts.push('loop above');
+  else if(count)opts.push('bend left='+(16+count*9));
+  else if(r===u&&Math.abs(v-c)>1&&rows[r].slice(Math.min(v,c)+1,Math.max(v,c)).some(Boolean))opts.push('bend left=28');
+  if(cell(e.id).op==='PseudoInverse')opts.push('dashed');
+  rows[r][c]+=' \\arrow['+opts.join(', ')+']';
+ }
+ const body=rows.map(row=>row.join(' & ')).join(' \\\\\n');
+ const sep=xs.length>=8?'1.55em':xs.length>=6?'2.2em':'large';
+ const lines=['% Requires amsmath, amssymb and tikz-cd','\\begin{tikzcd}[column sep='+sep+',row sep=large]',body,'\\end{tikzcd}'];
+ if(inspected&&cell(inspected).latex){
+  lines.push('% Inspected value of '+tikzName(inspected)+' (LaTeXOutput)');
+  for(const s of cell(inspected).latex.replaceAll('^'+'^','^ ^').split(/\r\n?|\n/))lines.push('% '+s);
+ }
+ return lines.join('\n')+'\n';
+}
+$('tikz').onclick=()=>{
+ stop();
+ $('tikzCode').value=tikzSource();
+ $('tikzDialog').showModal();
+};
+$('downloadTex').onclick=()=>{
+ const link=document.createElement('a');
+ link.download='CAP-step-'+(pos+1)+'.tex';
+ link.href=URL.createObjectURL(new Blob([$('tikzCode').value],{type:'text/plain;charset=utf-8'}));
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$('mathLabels').onchange=()=>paint();
+
 function group(id,t,o){
- const g=el('g',{'data-id':id,fill:colors[t],opacity:o,'pointer-events':o<.3?'none':'auto'},world);
+ const g=el('g',{'data-id':id,color:colors[t],fill:colors[t],opacity:o,'pointer-events':o<.3?'none':'auto'},world);
  el('title',{},g,name(id)+' · '+cell(id).op);return g;
 }
 function edge(e,pts,occupied,lanes){
@@ -898,7 +1013,7 @@ function edge(e,pts,occupied,lanes){
  }
  el('path',{d:path,stroke:colors[e.t],'stroke-width':e.t===2?3:2,fill:'none','marker-end':'url(#tip'+e.t+')'},g);
  if(cell(e.id).op==='PseudoInverse')g.querySelector('path').setAttribute('stroke-dasharray','7 4');
- if(e.label){el('text',{x:lx,y:ly+6},g,e.label);occupied.push({x:lx,y:ly,r:20})}
+ if(e.label){diagramLabel(g,e.id,lx,ly,Math.min(19,Math.max(15,(a.r+b.r)*.39)),true);occupied.push({x:lx,y:ly,r:20})}
 }
 function paint(){
  world.replaceChildren();
@@ -913,7 +1028,7 @@ function paint(){
  for(const j of order){
   const p=pts[j],g=group(+j,p.t,p.o*current.vs[j].shade);
   el('circle',{cx:p.x,cy:p.y,r:p.r,fill:space>.05?'url(#ball'+p.t+')':['#f0f5f7','#fff2e4','#daf6ec'][p.t],stroke:colors[p.t],'stroke-width':2},g);
-  el('text',{x:p.x,y:p.y+5,style:'stroke:none;font-size:'+Math.min(21,p.r*3.1/name(j).length)+'px'},g,name(j));
+  diagramLabel(g,+j,p.x,p.y,Math.min(21,p.r*.86,p.r*3.05/name(j).length));
  }
 }
 let current={vs:{},es:{}},animation=0;
@@ -944,6 +1059,8 @@ function transition(target,depth=space){
  tick(start);
 }
 function render(id){
+ $('tikz').disabled=graph.kind==='matrix'||$('view').value!=='diagram'||!Object.keys(sceneFor(id).vs).length;
+ $('mathLabels').disabled=graph.kind==='matrix';
  if(graph.kind==='matrix'){
   cancelAnimationFrame(animation);space=$('space').checked?1:0;
   const f=cell(id).frame;
@@ -1100,6 +1217,6 @@ $('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html'}));
  a.download='CAP-timed.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-document.onkeydown=e=>{if($('valueDialog').open)return;if(e.key==='Escape')inspected?closeInspector():leave();if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(pos+(e.key==='ArrowRight'?1:-1))};
+document.onkeydown=e=>{if($('valueDialog').open||$('tikzDialog').open)return;if(e.key==='Escape')inspected?closeInspector():leave();if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(pos+(e.key==='ArrowRight'?1:-1))};
 build();
 </script></html>
