@@ -129,6 +129,8 @@ function expression(n){
  const p=n.params.map(a=>a.ref?label(a.ref):arg(a));
  switch(n.base){
  case 'Input':return n.name;
+ case 'HomomorphismStructureOnObjects':return n.name+' = Hom('+p.join(', ')+')';
+ case 'HomomorphismStructureOnMorphisms':return n.name+' = Hom('+p.join(', ')+') ∶ '+name(n.source)+' → '+name(n.target);
  case 'PreCompose':return n.name+' = '+p[1]+' ∘ '+p[0];
  case 'AdditionForMorphisms':return n.name+' = '+p.join(' + ');
  case 'AdditiveInverseForMorphisms':return n.name+' = −'+p[0];
@@ -190,7 +192,12 @@ function options(id){
     jump(m.id);enter(m.path?'path':'child');
    });
  }
- if(!stack.length&&roots.every(j=>cell(j).child?.kind==='matrix')&&roots.length>1){
+ if(graph.homStart){
+  shortcut('Resolution',()=>jump(graph.chain.at(-1)));
+  shortcut('Apply Hom(−, N)',()=>jump(graph.homStart));
+  shortcut('Both complexes',()=>go(frames.length-1));
+  if(n?.paired)shortcut('Induced by '+name(n.paired),()=>jump(n.paired));
+ }else if(!stack.length&&roots.every(j=>cell(j).child?.kind==='matrix')&&roots.length>1){
   for(const j of roots)shortcut('Components · '+name(j),()=>{jump(j);enter('child')});
  }
  $('legend').hidden=graph.kind==='matrix';
@@ -288,7 +295,7 @@ function retained(j,step){
 // Traverse the output chain backwards from its unique target. All main
 // vertices reserve their positions before playback; none is shown early.
 function chainAnchors(){
- const maps=roots.map(cell);
+ const maps=(graph.chain||roots).map(cell);
  if(!maps.length||maps.some(m=>!m.source))return null;
  const sink=maps.find(m=>!maps.some(other=>other.source===m.target));
  if(!sink)return null;
@@ -301,13 +308,18 @@ function chainAnchors(){
  const coords={},spacing=Math.min(210,630/maps.length);
  path.forEach((j,i)=>coords[j]={x:(maps.length/2-i)*spacing,y:64,z:0});
  // Place each syzygy over the two terms it connects.
- const aux=objects.filter(j=>!path.includes(j));
+ if(graph.homStart){
+  for(const j of path)Object.assign(coords[j],{y:100,z:-65});
+  for(const j of objects)if(cell(j).paired)
+   coords[j]={x:coords[cell(j).paired].x,y:-100,z:65};
+ }
+ const aux=objects.filter(j=>!coords[j]);
  aux.forEach((j,i)=>{
   const adjacent=unique(nodes.filter(m=>m.source&&(m.source===j||m.target===j))
     .map(m=>m.source===j?m.target:m.source).filter(k=>path.includes(k)));
   const x=adjacent.length?adjacent.reduce((s,k)=>s+coords[k].x,0)/adjacent.length:
     (i-(aux.length-1)/2)*spacing;
-  coords[j]={x,y:-94,z:cell(j).style?.depth??36};
+  coords[j]={x,y:graph.homStart?0:-94,z:cell(j).style?.depth??36};
  });
  return coords;
 }
@@ -315,7 +327,8 @@ function chainAnchors(){
 function sceneFor(id){
  const n=cell(id), done=id===-1, active=done?roots:id===0?inputs:[id];
  const deps=done?[]:unique(active.flatMap(j=>cell(j).deps).map(j=>compact()?resolve(j):j)).filter(visible);
- const tone=j=>active.includes(j)?2:deps.includes(j)?1:0;
+ const pointsOnChain=new Set(done&&graph.chain?graph.chain.flatMap(j=>[cell(j).source,cell(j).target]):[]);
+ const tone=j=>active.includes(j)||(done&&graph.chain&&pointsOnChain.has(j))?2:deps.includes(j)?1:0;
  const vs={},es={};
  if($('view').value==='layers'&&n&&deps.length){
   // Use three dependency generations. An argument can occur in multiple
@@ -394,15 +407,21 @@ function projectScene(vs){
   const q=screen[j]=project(p);
   bound=Math.max(bound,1+p.o*(Math.max((Math.abs(q.x)+49)/410,(Math.abs(q.y)+47)/190)-1));
  }
+ const parallel=anchors&&graph.homStart&&$('view').value==='diagram';
+ if(parallel)for(const p of Object.values(anchors)){
+  const q=project(p);
+  bound=Math.max(bound,(Math.abs(q.x)+49)/410,(Math.abs(q.y)+67)/190);
+ }
  const scale=zoom/bound;
  for(const [j,p] of entries){
   const q=screen[j];q.x=425+panX+scale*q.x;q.y=195+panY+scale*q.y;
-  q.r=clamp(34*q.scale*scale,19,45);q.t=p.t;q.o=p.o;
+  const radius=parallel?Math.min(34,150/graph.chain.length):34;
+  q.r=clamp(radius*q.scale*scale,parallel?5:19,45);q.t=p.t;q.o=p.o;
  }
  // Relax projected collisions while keeping orbital depth fixed.
  for(let iter=0;iter<6;iter++)for(let i=0;i<entries.length;i++)for(let k=0;k<i;k++){
   const a=screen[entries[i][0]],b=screen[entries[k][0]];
-  const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),gap=a.r+b.r+24-d;
+  const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),gap=a.r+b.r+(parallel?Math.min(24,190/graph.chain.length):24)-d;
   if(gap<=0)continue;
   const w=.5*gap*Math.min(a.o,b.o),mx=d?dx/d:0,my=d?dy/d:1;
   a.x+=mx*w;a.y+=my*w;b.x-=mx*w;b.y-=my*w;
@@ -417,6 +436,25 @@ function projectScene(vs){
  }
  for(const p of Object.values(screen)){
   p.x=cx+(p.x-cx)/fit;p.y=cy+(p.y-cy)/fit;p.r/=fit;
+ }
+ if(parallel){
+  const half=Math.max(...Object.values(anchors).map(p=>Math.abs(p.x)))+52;
+  for(const side of [1,-1]){
+   const alpha=side===1?1:Math.max(0,...entries.filter(([j])=>cell(j).paired).map(([,p])=>p.o));
+   if(!alpha)continue;
+   const color=side===1?'#437398':'#098271';
+   const plane=el('g',{opacity:alpha,'pointer-events':'none','data-plane':side},world);
+   const point=(x,d)=>{
+    const q=project({x,y:side*100-d*.29,z:-side*65+d});
+    return [cx+q.x*scale/fit,cy+q.y*scale/fit].join(',');
+   };
+   el('polygon',{points:[point(-half,-86),point(half,-86),point(half,86),point(-half,86)].join(' '),
+     fill:color,'fill-opacity':.075,stroke:color,'stroke-opacity':.35},plane);
+   for(const id of graph.chain){
+    const x=anchors[cell(id).source].x;
+    el('polyline',{points:point(x,-86)+' '+point(x,86),stroke:color,opacity:.22},plane);
+   }
+  }
  }
  return screen;
 }
@@ -499,6 +537,10 @@ function transition(target,depth=space){
    const passive=b?.t===0 ? .68 : 1;
    const shade=(a?.shade??passive)*(1-u)+(b?passive:a.shade)*u;
    const p=next[key][j]={...(b||a),o,shade};
+   if(!a&&b&&key==='vs'&&anchors&&cell(j)?.paired&&$('view').value==='diagram'){
+    const origin=anchors[cell(j).paired];
+    for(const c of ['x','y','z'])p[c]=origin[c]+(b[c]-origin[c])*u;
+   }
    if(a&&b&&key==="es")p.bend=a.bend;
    if(a&&b&&key==='vs')for(const c of ['x','y','z'])p[c]=a[c]+(b[c]-a[c])*u;
   }
@@ -541,7 +583,7 @@ svg.onpointermove=e=>{
 };
 svg.onpointerup=e=>{if(drag?.id&&!drag.moved)jump(+drag.id);drag=null};
 svg.onpointercancel=()=>drag=null;
-function magnify(k){zoom=clamp(zoom*k,.55,3.8);paint()}
+function magnify(k){zoom=clamp(zoom*k,.55,Math.max(3.8,(graph.chain?.length||0)/5));paint()}
 svg.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))};
 $('plus').onclick=()=>magnify(1.15);$('minus').onclick=()=>magnify(1/1.15);
 $('reset').onclick=()=>{yaw=.48;pitch=.29;zoom=1;panX=panY=0;paint()};
@@ -563,6 +605,7 @@ function display(i){
  $('tag').textContent=n?'Cell '+id+' · '+n.rule[0]:done?'Outputs':'Inputs';
  $('formula').textContent=n?expression(n):(done?roots:inputs).map(name).join('  ·  ');
  $('note').textContent=n?explain(n):done?'Completed construction · requested outputs in green.':'Start with the given objects and morphisms.';
+ if(n?.paired&&n.source&&n.style?.note===undefined)$('note').textContent='Precompose f with '+name(n.paired)+' to send f to f ∘ '+name(n.paired)+'. The induced arrow runs in the opposite direction.';
  $('op').textContent=n?n.op:'';
  $('matrix').hidden=!n?.detail;$('matrix').textContent=n?.detail||'';
  $('raw').textContent=JSON.stringify(n?.frame|| (n?{operation:n.op,lastUse:death[n.id-1],arguments:n.args,source:n.source,target:n.target,dependencies:n.deps}:done?roots:inputs),null,2);
@@ -572,7 +615,7 @@ function display(i){
   const m=n.frame.matrix;
   $('tag').textContent=m.rows+' × '+m.cols+'  ·  rational matrix';
   $('formula').textContent=n.frame.title;
-  $('note').textContent=graph.rank===undefined?'Evaluated by CAP at the selected vertex.':'Exact row-reduction replay over ℚ. Highlighting marks the affected row.';
+  $('note').textContent=graph.rank===undefined?(graph.check||'Evaluated by CAP.'):'Exact row-reduction replay over ℚ. Highlighting marks the affected row.';
   $('op').textContent='';
  }
  provenance(n);options(id);render(id);

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+#! @Chunk VisualizePeriodicResolution
+#! @Example
+LoadPackage( "FunctorCategories", false );;
+LoadPackage( "VisualizationsForCAP" );;
+k := HomalgFieldOfRationals( );;
+B := k[PathCategory( FinQuiver( "q(u)[x:u->u]" ) )];;
+T := AlgebroidFromDataTables( B / [ PreCompose( B, B.x, B.x ) ] );;
+IsAdmissibleAlgebroid( T );;
+F := PreSheaves( T );;
+U := SimpleObjects( F )[1];;
+Y := U / LazyCategory( F : optimize := 0 );;
+rr := ProjectiveResolutionForVisualization( Y, 6 : homTarget := ProjectiveCoverObject( U ) );;
+vv := VisualizationOfProjectiveResolution( rr : vertices := SetOfObjects( T ) );;
+vv.title := "Dual numbers · Resolution and Hom(−, N)";;
+vv.check := Concatenation( "M is the simple module over ℚ[x]/(x²) and N its projective cover. ", vv.check );;
+if ValueOption( "skipExport" ) <> true then
+    ExportVisualizationToHTML( vv, "PeriodicResolution.html" );
+fi;
+#! @EndExample

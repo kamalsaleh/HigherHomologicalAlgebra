@@ -7,3 +7,5 @@ DeclareGlobalFunction( "GeneralizedPathVisualization" );
 DeclareGlobalFunction( "KeepVisible" );
 DeclareGlobalFunction( "HideAfterLastUse" );
 DeclareGlobalFunction( "SetVisibilityInterval" );
+DeclareGlobalFunction( "ProjectiveResolutionForVisualization" );
+DeclareGlobalFunction( "VisualizationOfProjectiveResolution" );

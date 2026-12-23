@@ -189,14 +189,45 @@ package search path.
 Read( "VisualizationsForCAP/examples/Resolution.g" );
 ```
 
-Open Resolution.html. The example uses the bound quiver in
-FunctorCategories/examples/AuslanderReitenAndExt.g. It computes the
-projective covers of the simple at w and its first two syzygies. The roots
-are the augmentation and both differentials. Components shows the evaluated
-matrices at u, v and w, including maps with zero-dimensional source or target.
-The example checks projectivity, both composites, both internal homologies,
-injectivity at the left endpoint and surjectivity at the right. It is a
-length-two example, not a general termination algorithm.
+Open Resolution.html and select **Apply Hom(−, N)**. Step forward to see
+each Hom object move into the parallel plane. Click an arrow and choose
+**Inspect matrices** to inspect its components. **Both complexes** jumps
+to the result. Drag to rotate, Shift-drag to pan and use the wheel to zoom.
+
+The simple at w for u → v → w with ab = 0 has a length-two resolution.
+For N the direct sum of the three projective covers, CAP computes Hom
+spaces of ranks 1, 2 and 2. Both induced arrows are nonzero and their
+composite vanishes. For a periodic example over the dual numbers, run
+`Read( "VisualizationsForCAP/examples/PeriodicResolution.g" );` and open
+PeriodicResolution.html.
+
+Given an object X and a fixed object N in C, choose the largest projective
+degree to compute. For example, to request degrees 0 through 10 use
+
+```gap
+L := LazyCategory( C : optimize := 0 );;
+R := ProjectiveResolutionForVisualization( X / L, 10 : homTarget := N );;
+g := VisualizationOfProjectiveResolution( R );;
+ExportVisualizationToHTML( g, "Hom.html" );
+```
+
+CAP supplies each short exact sequence via `ProjectiveResolutionStep`.
+The next cover followed by the preceding kernel embedding gives the
+differential. The computation stops early when the next syzygy vanishes.
+Check `R.complete` before treating the leftmost map as injective. A bound
+of zero requests only the augmentation. The category must support these
+steps and zero testing. No termination bound is inferred.
+
+`R.maps` starts with the augmentation. `R.terms` starts with P₀. Omit
+`homTarget` for the resolution alone. Otherwise CAP computes `R.homTerms`
+and `R.homMaps` using its homomorphism structure on objects and morphisms.
+The second plane starts at C⁰ = Hom(P₀,N), omitting the augmentation.
+The map δⁱ sends f to f ∘ dᵢ₊₁. These are cochains before taking cohomology.
+
+For matrix-valued presheaves on A, pass `vertices := SetOfObjects( A )`
+to `VisualizationOfProjectiveResolution` to expand each lower map at all
+vertices. A custom `expand` callback takes precedence. Hom arrows expose
+their underlying homalg matrices when available.
 
 ## Visibility and lifetimes
 

@@ -19,6 +19,8 @@ end;;
 if not IsEmpty( PackageInfo( "FunctorCategories" ) ) then
     TestVisualizationLoadOrder( "VisualizationsForCAP", "FunctorCategories" );
     TestVisualizationLoadOrder( "FunctorCategories", "VisualizationsForCAP" );
+    LoadPackage( "FunctorCategories", false );
+    ReadPackage( "VisualizationsForCAP", "tst/Resolution.g" );
 fi;
 
 TestVisualizationsForCAP := function( )
