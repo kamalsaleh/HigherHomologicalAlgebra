@@ -12,3 +12,5 @@ DeclareGlobalFunction( "VisualizationOfProjectiveResolution" );
 DeclareGlobalFunction( "MatrixVisualizationDetails" );
 DeclareGlobalFunction( "VisualizationOfResolvedCochainComplex" );
 DeclareGlobalFunction( "SetLaTeXLabel" );
+DeclareGlobalFunction( "VisualizationOfExactTriangle" );
+DeclareGlobalFunction( "VisualizationOfOctahedron" );

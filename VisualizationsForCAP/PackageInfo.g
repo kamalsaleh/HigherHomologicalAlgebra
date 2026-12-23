@@ -14,7 +14,8 @@ SetPackageInfo( rec(
     AbstractHTML := "Explore dependency graphs and categorical diagrams offline.",
     Dependencies := rec( GAP := ">= 4.13",
         NeededOtherPackages := [ [ "LazyCategories", ">= 2026.12-06" ] ],
-        SuggestedOtherPackages := [ [ "LinearAlgebraForCAP", ">= 0" ], [ "FunctorCategories", ">= 0" ], [ "ComplexesCategories", ">= 0" ] ],
+        SuggestedOtherPackages := [ [ "LinearAlgebraForCAP", ">= 0" ], [ "FunctorCategories", ">= 0" ], [ "ComplexesCategories", ">= 0" ],
+            [ "HomotopyCategories", ">= 0" ], [ "TriangulatedCategories", ">= 0" ] ],
         ExternalConditions := [] ),
     AvailabilityTest := ReturnTrue, TestFile := "tst/testall.g"
 ) );

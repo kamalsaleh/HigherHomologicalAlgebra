@@ -109,4 +109,7 @@ TestVisualizationsForCAP := function( )
     Print( "VisualizationsForCAP tests passed\n" );
 end;;
 TestVisualizationsForCAP( );
+if not IsEmpty( PackageInfo( "HomotopyCategories" ) ) then
+    ReadPackage( "VisualizationsForCAP", "tst/Triangles.g" );
+fi;
 QUIT;

@@ -1,6 +1,6 @@
 # VisualizationsForCAP
 
-VisualizationsForCAP turns a lazy CAP computation into an interactive HTML diagram.
+VisualizationsForCAP turns a CAP computation into an interactive HTML diagram.
 
 ## Try it without GAP
 
@@ -23,9 +23,10 @@ Each [HTML gallery file](gallery/) runs offline. You only need GAP to generate o
 | Export a diagram | Select a step in Diagram view and choose **Export tikz-cd**. | The player converts the visible vertices and arrows to a flat grid. |
 | Inspect typeset values | Pass `latex := true` to the graph constructor. The gallery examples already do this. | GAP evaluates the cells and calls the existing `LaTeXOutput` methods. No TeX installation or network connection is needed. |
 | Inspect matrix values | For rational matrices, use the `details` and `expand` options in the [pushout example](#create-your-own-diagram). For presheaf resolutions, supply the vertices in the desired order. | GAP evaluates the requested values and embeds the matrices in the HTML. Clicking a cell reads the saved data. |
+| Rotate a triangle or construct an octahedron | Supply a standard exact triangle or two composable maps in a supported triangulated category. | CAP computes the rotation or the four triangles. The player tracks shared vertices and maps. |
 | Compute a resolution, Hom or Ext | Choose M and the highest projective degree. Supply N for Hom and a degree n for Ext. Request through n + 1 unless the resolution ends earlier. | CAP builds the resolution, stops at a zero syzygy, computes the requested Hom maps and forms the quotient of cycles by boundaries for Ext. |
 
-You do not need to write animation steps or assign coordinates. Labels, custom explanations and timings are optional. The graph reflects operations recorded by the lazy category. To show additional outputs such as both pushout injections, request them explicitly. To change the mathematical inputs, rerun GAP and reopen the new export.
+You do not need to write animation steps or assign coordinates. Labels, custom explanations and timings are optional. For VisualizationOfComputation, the graph reflects operations recorded by the lazy category. To show additional outputs such as both pushout injections, request them explicitly. To change the mathematical inputs, rerun GAP and reopen the new export.
 
 ## Installation
 
@@ -50,6 +51,9 @@ LoadPackage( "VisualizationsForCAP" );
 ReadPackage( "VisualizationsForCAP", "examples/Pushout.g" );
 ReadPackage( "VisualizationsForCAP", "examples/Kernel.g" );
 ReadPackage( "VisualizationsForCAP", "examples/Snake.g" );
+# These two examples use HomotopyCategories.
+ReadPackage( "VisualizationsForCAP", "examples/Triangle.g" );
+ReadPackage( "VisualizationsForCAP", "examples/Octahedron.g" );
 # The remaining examples also require FunctorCategories.
 ReadPackage( "VisualizationsForCAP", "examples/Resolution.g" );
 ReadPackage( "VisualizationsForCAP", "examples/PeriodicResolution.g" );
@@ -72,6 +76,8 @@ labels below to inspect values without moving the playhead.
 | [Ext2.html](gallery/Ext2.html) | Compare Z² and B², then inspect the projection π of rank 2. |
 | [Ext.html](gallery/Ext.html) | Inspect the rank-one quotient of the cycles by the boundaries in degree 3. |
 | [ComplexResolution.html](gallery/ComplexResolution.html) | Compare the three rows, then inspect q⁻¹ and δ⁰. |
+| [Triangle.html](gallery/Triangle.html) | Select **Cone of f**, then **Rotation**. Inspect the sign of −Σf. |
+| [Octahedron.html](gallery/Octahedron.html) | Select **Fourth triangle**, then **All four triangles**. Expand C₃ to see the composite in its differential. |
 
 **Open matrices** shows the full replay. For compositions and sums the
 inspector previews the result while the replay begins with both operands.
@@ -176,6 +182,40 @@ as a comment. Review the source before using it as a formula. Labels
 outside the supported notation get a stable cell identifier in TeX.
 The browser uses literal text for unsupported labels. Uncheck **Math
 labels** to use plain labels throughout the scene.
+
+## Rotate a triangle and compare three cones
+
+The [triangle example](examples/Triangle.g) puts the vertices of the quiver
+u → v → w in degree zero in the homotopy category of cochain complexes
+over the additive closure of the path category linearized over the rationals.
+There is no relation killing the path of length two.
+
+Supply a map f and a second map g starting at the target of f. For rotation
+alone you only need f. With HomotopyCategories and VisualizationsForCAP loaded,
+use the following calls in the example category.
+
+```gap
+t := StandardExactTriangle( f );;
+tr := VisualizationOfExactTriangle( t : latex := true, coneComponents := true );;
+ExportVisualizationToHTML( tr, "Triangle.html" );
+oct := VisualizationOfOctahedron( f, g : latex := true, coneComponents := true );;
+ExportVisualizationToHTML( oct, "Octahedron.html" );
+```
+
+CAP computes the rotation with witnesses. Follow the maps Y → C₁ → ΣX
+as they move into the first two positions. The last map is −Σf.
+For the [octahedron](examples/Octahedron.g), CAP forms h via
+`PreCompose( f, g )` and constructs the standard triangles of f, g and h.
+`ExactTriangleByOctahedralAxiom` supplies the fourth triangle
+C₁ → C₃ → C₂ → ΣC₁. Choose **All four triangles** to see all twelve maps.
+
+**Follow triangles** focuses on one triangle during playback. Click a cone
+and choose **Expand construction** to inspect its terms and differentials.
+**Return** restores your previous step. Use `coneComponents := true` only
+for bounded cochain representatives in this homotopy category. Omit it for
+other categories. These views use the entries of CAP's triangles directly,
+so they show the mathematical construction without recording every internal
+operation in a lazy category.
 
 ## Resolve a complex over a bound quiver
 
@@ -422,7 +462,7 @@ example assumes a Hom structure valued in vector spaces with the usual
 abelian category operations.
 
 To check the inspector with Playwright and Chromium installed, run
-`python3 VisualizationsForCAP/tst/inspection.py Kernel-3D.html Pushout-3D.html Snake.html Resolution.html PeriodicResolution.html Ext2.html Ext.html ComplexResolution.html` after export.
+`python3 VisualizationsForCAP/tst/inspection.py Kernel-3D.html Pushout-3D.html Snake.html Resolution.html PeriodicResolution.html Ext2.html Ext.html ComplexResolution.html Triangle.html Octahedron.html` after export.
 
 ## Visibility and lifetimes
 

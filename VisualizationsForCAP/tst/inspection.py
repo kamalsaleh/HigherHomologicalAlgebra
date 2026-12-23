@@ -38,6 +38,21 @@ def check_example(page, filename):
     for space in (True, False):
         page.set_checked("#space", space)
         before = scene(page)
+        if page.evaluate("!!graph.triangles"):
+            octahedral = page.evaluate("!!graph.octahedron")
+            assert len(before["edges"]) == (12 if octahedral else 3)
+            if not octahedral:
+                assert r"-\Sigma f" in page.evaluate("tikzSource()")
+            cone = page.evaluate("cell(graph.triangles[0].arrows[1]).target")
+            page.locator(f'#world [data-id="{cone}"] .diagramLabel').click()
+            assert scene(page) == before
+            panel.get_by_text("Expand construction", exact=True).click()
+            page.evaluate("go(frames.length-1)")
+            assert page.evaluate("nodes.some(n => n.op === 'Differential')")
+            page.click("#back")
+            assert scene(page) == before
+            page.keyboard.press("Escape")
+            continue
         arrows = page.evaluate("""() => graph.chain ?
             [graph.chain[0], graph.homArrows[0], graph.roots.at(-1)] :
             graph.roots.filter(id => cell(id).source && cell(id).child)""")
