@@ -1,0 +1,270 @@
+# VisualizationsForCAP
+
+This development package renders lazy CAP cells in a standalone HTML file.
+
+## Installation
+
+Use the `visualizations-for-cap` branch of both repositories.
+
+- [HigherHomologicalAlgebra-DEV](https://github.com/kamalsaleh/HigherHomologicalAlgebra-DEV/tree/visualizations-for-cap/VisualizationsForCAP) provides VisualizationsForCAP.
+- [CategoricalTowers-dev](https://github.com/kamalsaleh/CategoricalTowers-dev/tree/visualizations-for-cap/LazyCategories) provides LazyCategories `2026.12-06` or later with the `operation_basis` option used to expand pushouts.
+
+Make both package directories available on GAP's package search path and
+restart GAP. If you have multiple copies of LazyCategories installed, check
+which copy GAP loads with `DirectoriesPackageLibrary( "LazyCategories", "gap" )`.
+
+Tests used CAP_project
+`66350643d16cc45df91741eae2f286bcc6c4aca5` and LinearAlgebraForCAP.
+The example files write to the current directory and replace files of the same name.
+
+```gap
+LoadPackage( "VisualizationsForCAP" );
+ReadPackage( "VisualizationsForCAP", "examples/Pushout.g" );
+ReadPackage( "VisualizationsForCAP", "examples/Kernel.g" );
+ReadPackage( "VisualizationsForCAP", "examples/Snake.g" );
+```
+
+Open Pushout-3D.html, Kernel-3D.html or Snake.html locally. No network, server, graph
+library or GAP process is needed for playback. The tests run in a fresh GAP
+process with `gap -q VisualizationsForCAP/tst/testall.g` from the mono-repo root.
+
+## Minimal interface
+
+```gap
+LoadPackage( "LinearAlgebraForCAP" );
+LoadPackage( "VisualizationsForCAP" );
+Q := HomalgFieldOfRationals( );;
+L := LazyCategoryForVisualization( MatrixCategory( Q ) );;
+f := HomalgMatrix( [ [ 1, 0 ] ], Q ) / L;;
+g := HomalgMatrix( [ [ 0, 1, 1 ] ], Q ) / L;;
+D := [ f, g ];;
+P := Pushout( D );;
+J := List( [ 1, 2 ], i -> InjectionOfCofactorOfPushout( D, i ) );;
+V := VisualizationOfComputation( Concatenation( [ P ], J ) );;
+ExportVisualizationToHTML( V, "demo.html" );
+```
+
+Requesting P alone gives the object construction. Requesting the legs too
+adds the maps needed to display the resulting square. The universal morphism
+requires another compatible cocone and an explicit call to CAP. Use SetLabel
+before extracting the graph. The optional `details := func` callback accepts an
+evaluated cell and returns a UTF-8 string. It forces evaluation, which may be
+expensive. The example uses row matrices. All details are embedded in the file.
+
+## Architecture and limits
+
+* `LazyCategory` accepts an optional `operation_basis` filter when
+  `optimize := 0`. This avoids overrides that otherwise hide derived operations.
+  LazyCategoryForVisualization chooses an additive basis with kernels and
+  cokernels. Unsupported operations may be unavailable. Plain LazyCategory
+  also works if a coarser explanation is desired. CAP chooses the derivations.
+  This is a dependency explanation, not a profiler or a reconstruction of
+  backend code. Different bases can produce different representatives.
+* The graph builder uses GenesisOfCellOperation, GenesisOfCellArguments, Source and Range.
+  The graph stores one-based IDs, ordered arguments including multiplicity,
+  endpoint IDs, dependency sets and output IDs. Cells must be in one lazy
+  category. Supported arguments are cells, lists, strings, rationals and
+  the category itself. Inputs retain GAP identity. Equal constructions share
+  a node with the first nonempty label. A label never determines equality.
+  Two roles for the same object may therefore share one vertex.
+* The exporter embeds the versioned graph as JSON. The browser builds the timeline from
+  dependency order. Compact mode groups inputs and skips auxiliary identity
+  steps. All cells mode exposes individual inputs and intermediate maps.
+  The dependency view is local to the selected cell. Timing edits are stored
+  by cell ID in a newly downloaded copy. The layout uses small-diagram
+  heuristics. Dense graphs, loops and long labels can overlap. Layout and
+  drawing are separate from the graph. The renderer uses SVG for both orthogonal 2D and perspective 3D views.
+* The renderer uses operation-level rules for sums, structural maps, composition,
+  addition, negation, kernels and cokernels. Other operations fall back to
+  their name and arguments. There is no pushout timeline or pushout renderer.
+  A one-summand direct sum is retained when CAP constructs one.
+
+The package is a development snapshot. The automated test file checks the
+matrix examples and an unmodified lazy constructor. Other categories and
+the full mono-repository test suite have not been validated.
+
+## Interactive player
+
+Use **3D** to switch between flat coordinates and perspective projection.
+Drag to orbit, use Shift and drag to pan, and use the mouse wheel or +/−
+to zoom. Reset restores the camera. The depth coordinate in diagram mode
+reflects dependency levels among the displayed objects. In **Dependency
+layers**, columns represent two preceding generations and the chosen cell.
+Edges in that view describe dependencies, including endpoints. They need
+not be morphisms in the category. Choose **Diagram** for categorical arrows.
+The inputs and result frames always show the diagram.
+
+The browser interpolates retained IDs in world coordinates, fades entering
+and leaving cells and recomputes routes and label positions. Motion defaults
+to the operating system's preference. New steps interrupt ongoing transitions.
+Dense projections can still have crossings and overlapping labels. Switch
+to 2D or rotate to disambiguate. Choose Current dependencies for a local view.
+Step durations are preserved by Save timed HTML. Camera and playback
+position are transient. Rendering is offline SVG with a perspective camera.
+No WebGL library is required.
+
+### Defining GAP rules
+
+Pass a record keyed by exact GenesisOfCellOperation names. Each function
+receives a copy of the node after structural sharing and optional evaluation.
+An empty record preserves defaults. A callback can return any subset of
+title, label, note, seconds (integer 1–120) and depth (integer −200 to 200).
+The depth field sets the world coordinate for object vertices in Diagram
+view and cell vertices in Dependency layers. Rule metadata is per export.
+User labels and notes are treated as text. Rules never change CAP operations.
+
+```gap
+rules := rec(
+    CokernelObject := n -> rec(
+        title := "Quotient", seconds := 5, depth := 130,
+        note := "Divide the target by the image." )
+);;
+V := VisualizationOfComputation( Concatenation( [ P ], J ) : rules := rules );;
+ExportVisualizationToHTML( V, "custom.html" );
+```
+
+### Snake lemma
+
+Run the Snake.g example in a fresh GAP process with GeneralizedMorphismsForCAP
+installed. It reads LazyCategories/examples/SnakeInAbelianPrimitive.g, which
+sets the generalized morphism convention to cospans and enables evaluation
+logging. The displayed chain is j, δ, k, with δ the honest representative
+of the generalized composite. The final two roots are the homology objects
+at the source and target of δ. Their vanishing verifies exactness at these
+two positions for this example. The lazy graph records the underlying
+constructions retained in the honest representative. The generalized
+pseudo-inverses are not separate lazy vertices. This example keeps the
+original primitive basis, so pushouts may be single operations.
+
+## Nested computations
+
+In Snake.html choose **Pushout · 23**, then **Quotient matrix · 22**.
+The buttons are generated from cells carrying expansions. The first span
+is replayed through a direct sum and cokernel. Press Play to see elimination
+steps, the actual CAP projection and the zero composite. Return or Escape
+restores the parent step, detail mode, view and camera. Each branch has
+its own timings. A cell marked ↘ opens through the button above the scene.
+Click an input arrow to switch to All cells when its matrix is available.
+
+The generalized path shortcut opens the signed factorization supplied by
+the example. Dashed arrows denote pseudo-inverses of generalized morphisms.
+Their matrix children show the original maps in their forward direction.
+The signs and names are explicit data. They cannot in general be recovered
+from the honest representative. GAP recomputes the signed composite with
+PseudoInverse, PreCompose and HonestRepresentative and checks its value.
+
+### Expansion API
+
+The optional expand callback in VisualizationOfComputation receives a lazy
+cell and its node record. Return fail for leaves, a graph with kind set to
+"graph", or a record of kind "matrix" carrying frames. The exporter eagerly
+serializes descendants. Limit recursion explicitly and override inherited
+GAP options in nested calls. IDs are local to each graph. Web navigation
+keeps parent and child scopes separate even when IDs coincide.
+
+PushoutVisualizationExpander( C, details ) is for rational MatrixCategory
+examples. It uses GenesisOfCellArguments, changes the lazy operation basis,
+and recomputes Pushout and its injections. UniversalMorphismFromPushout
+induces a comparison, checked by both inverse identities and the leg
+equations. The comparison matrix is serialized in the child graph.
+RationalMatrixVisualization uses exact rational row reduction in GAP for
+education. It does not instrument the backend elimination routine. For
+cokernels the exporter independently checks the projection's rank, the
+dimension formula and the zero composite. Matrices use row vectors.
+Projection and matrix replay may differ by choices of bases. Components
+and matrix frames are best suited to small examples.
+
+### Projective resolution
+
+With LazyCategories 2026.12-06 or later you can load FunctorCategories and
+VisualizationsForCAP in either order. Both use GAP's shared `Label` attribute
+setter. Use `SetLabel` to change the display label of a lazy cell, and
+`GetLabel` to read it. The test suite checks both orders in separate GAP
+processes when FunctorCategories is installed.
+
+Run the example from the repository root with both packages on GAP's
+package search path.
+
+```gap
+Read( "VisualizationsForCAP/examples/Resolution.g" );
+```
+
+Open Resolution.html. The example uses the bound quiver in
+FunctorCategories/examples/AuslanderReitenAndExt.g. It computes the
+projective covers of the simple at w and its first two syzygies. The roots
+are the augmentation and both differentials. Components shows the evaluated
+matrices at u, v and w, including maps with zero-dimensional source or target.
+The example checks projectivity, both composites, both internal homologies,
+injectivity at the left endpoint and surjectivity at the right. It is a
+length-two example, not a general termination algorithm.
+
+## Visibility and lifetimes
+
+In Diagram view select a policy at any point in playback. Save timed HTML
+stores the choice separately for each expanded graph.
+
+| GAP value | Player label | What remains visible |
+| --- | --- | --- |
+| persistent_outputs | Keep outputs | Inputs, completed outputs and auxiliaries through last use (default) |
+| accumulate | Accumulate | Every displayed cell after introduction |
+| last_use | Last use | Cells through their last consumer, with the result as a consumer of the outputs |
+| dependencies | Current dependencies | The current cell and its immediate arguments and endpoints |
+
+Use All cells to include identities suppressed in Compact mode. Lifetimes
+are computed from the selected level of detail. A visible map always
+retains its endpoints. Cells stay at full emphasis while active, become
+passive while waiting, and fade on the transition after their last use.
+The dedicated dependency views have their own local layouts.
+
+For a chain of output maps use the following pattern.
+
+```gap
+V := VisualizationOfComputation( [ p0, d1, d2 ] : visibility := "persistent_outputs" );;
+V.layout := "chain";;
+KeepVisible( V, M );
+HideAfterLastUse( V, i1 );
+ExportVisualizationToHTML( V, "chain.html" );
+```
+
+The chain layout finds the terminal vertex and follows output arrows
+backwards. It reserves positions for all terms and places the auxiliary
+syzygies above the maps they factor. The Resolution.g example uses this
+layout. Its first kernel inclusion leaves after d₁, while the first
+auxiliary cover is still needed for the second kernel inclusion.
+
+KeepVisible, HideAfterLastUse and SetVisibilityInterval accept an original
+lazy cell or its one-based ID. The last override for a cell wins.
+SetVisibilityInterval( V, p1, 6, 12 ) requests inclusive retention by
+cell IDs, with the result numbered one past the last cell. These numbers
+are independent of the displayed step numbers. Overrides never hide active
+cells, immediate arguments or necessary endpoints. The GAP lookup function
+retains references to the original cells while the graph is live in GAP
+and is excluded from the exported JSON.
+
+## Explanations from CAP
+
+Select a computed cell and expand **Explanation source** below the playback
+controls. Step 5 in Resolution.html illustrates a cover, step 7 an
+embedding and step 8 composition. The inspector displays the original local
+AutoDoc source (including TeX), formal arguments bound to cell labels,
+the operation signature, endpoints and available derivation descriptions.
+
+The exporter looks up the operation in CAP_INTERNAL_METHOD_NAME_RECORD and
+the owning package in CAP_INTERNAL_METHOD_NAME_RECORDS_BY_PACKAGE. It indexes
+AutoDoc blocks in top-level gap/*.gd files on first use per package. Lookup
+uses the exact declaration name and number of non-category arguments.
+When two declarations share those keys the first wins. Restart GAP after
+editing documentation. A small grammar recognizes simple English output
+phrases, unary arguments and documented binary composition. Unsupported
+forms fall back to the operation applied to the actual arguments and the
+underlying derivation description if available. Labels are resolved at
+display time. A rules callback can override title and note independently.
+
+DerivationOfOperation is queried separately for the lazy category and its
+underlying category. The descriptions reflect the currently selected
+derivations at export time. They are not a trace of backend execution.
+No documentation text is evaluated as code. The player inserts explanation
+text using textContent. Mathematical notation and layout still have special
+cases in the renderer. Matrix frames and signed paths use their own captions.
+The resolution example asserts documentation coverage on the tested CAP
+revision. Other CAP releases may change their documentation or metadata.

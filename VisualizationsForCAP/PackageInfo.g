@@ -1,0 +1,20 @@
+SetPackageInfo( rec(
+    PackageName := "VisualizationsForCAP",
+    Subtitle := "Interactive diagrams from lazy CAP computations",
+    Version := "0.4.0", Date := "23/12/2026",
+    License := "GPL-2.0-or-later",
+    Persons := [ rec( LastName := "Saleh", FirstNames := "Kamal",
+        IsAuthor := true, IsMaintainer := true, Email := "kamal.saleh@uni-siegen.de" ) ],
+    Status := "dev",
+    PackageWWWHome := "https://github.com/kamalsaleh/HigherHomologicalAlgebra-DEV",
+    README_URL := Concatenation( ~.PackageWWWHome, "/blob/visualizations-for-cap/VisualizationsForCAP/README.md" ),
+    PackageInfoURL := Concatenation( ~.PackageWWWHome, "/raw/visualizations-for-cap/VisualizationsForCAP/PackageInfo.g" ),
+    ArchiveURL := Concatenation( ~.PackageWWWHome, "/archive/visualizations-for-cap" ),
+    ArchiveFormats := ".tar.gz",
+    AbstractHTML := "Explore dependency graphs and categorical diagrams offline.",
+    Dependencies := rec( GAP := ">= 4.13",
+        NeededOtherPackages := [ [ "LazyCategories", ">= 2026.12-06" ] ],
+        SuggestedOtherPackages := [ [ "LinearAlgebraForCAP", ">= 0" ] ],
+        ExternalConditions := [] ),
+    AvailabilityTest := ReturnTrue, TestFile := "tst/testall.g"
+) );

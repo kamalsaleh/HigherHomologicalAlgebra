@@ -1,0 +1,9 @@
+DeclareGlobalFunction( "LazyCategoryForVisualization" );
+DeclareGlobalFunction( "VisualizationOfComputation" );
+DeclareGlobalFunction( "ExportVisualizationToHTML" );
+DeclareGlobalFunction( "RationalMatrixVisualization" );
+DeclareGlobalFunction( "PushoutVisualizationExpander" );
+DeclareGlobalFunction( "GeneralizedPathVisualization" );
+DeclareGlobalFunction( "KeepVisible" );
+DeclareGlobalFunction( "HideAfterLastUse" );
+DeclareGlobalFunction( "SetVisibilityInterval" );
