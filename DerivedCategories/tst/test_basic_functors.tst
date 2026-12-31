@@ -64,7 +64,7 @@ gap> Assert( 0, IsWellDefined( ff ) and IsCongruentForMorphisms( H( ff ), PreCom
 # Over Q the Freyd embedding is exact. Descent applies it to both roof legs.
 gap> F := EmbeddingFunctorIntoFreydCategory( A );;
 
-gap> DF := ExtendExactFunctorToDerivedCategoriesByCochains( F );;
+gap> DF := ExactDerivedFunctorByCochains( F );;
 
 gap> KF := ExtendFunctorToHomotopyCategoriesByCochains( F );;
 

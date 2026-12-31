@@ -4,7 +4,7 @@
 # Declarations
 #
 
-#! @Chapter Functors and natural transformations
+#! @Chapter Computing in derived categories
 #! @Section Localization and descent
 
 #! @Description
@@ -34,6 +34,7 @@ DeclareAttribute( "LocalizationFunctor", IsHomotopyCategory );
 #! @Returns a CAP functor
 DeclareAttribute( "UniversalFunctorFromDerivedCategory", IsCapFunctor );
 
+#! @Chapter Getting started
 #! @Section Stalks and cohomology
 
 #! @Description
@@ -61,6 +62,7 @@ KeyDependentOperation( "StalkFunctor", IsDerivedCategoryByCochains, IsInt, Retur
 #! @Returns a CAP functor
 KeyDependentOperation( "CohomologyFunctor", IsDerivedCategoryByCochains, IsInt, ReturnTrue );
 
+#! @Chapter Derived functors
 #! @Section Exact functors
 
 #! @Description
@@ -79,10 +81,16 @@ KeyDependentOperation( "CohomologyFunctor", IsDerivedCategoryByCochains, IsInt, 
 #!  Any additional computability or termination hypotheses of the existing
 #!  operations for comparing or composing roofs still apply.
 #!  The functor is cached.
+#!  The original name <C>ExtendExactFunctorToDerivedCategoriesByCochains</C>
+#!  denotes the same attribute.
 #! @Arguments F
 #! @Returns a CAP functor
-DeclareAttribute( "ExtendExactFunctorToDerivedCategoriesByCochains", IsCapFunctor );
+DeclareAttribute( "ExactDerivedFunctorByCochains", IsCapFunctor );
 
+# Keep the original attribute and its tester and setter available.
+DeclareSynonymAttr( "ExtendExactFunctorToDerivedCategoriesByCochains", ExactDerivedFunctorByCochains );
+
+#! @Chapter Derived functors
 #! @Section Total derived functors
 
 #! @Description
@@ -134,6 +142,7 @@ DeclareAttribute( "LeftDerivedFunctorByCochains", IsCapFunctor );
 #! @Returns a CAP functor
 DeclareAttribute( "RightDerivedFunctorByCochains", IsCapFunctor );
 
+#! @Chapter Derived functors
 #! @Section Derived adjunctions
 
 #! @Description

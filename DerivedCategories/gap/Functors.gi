@@ -127,7 +127,7 @@ BindGlobal( "_derived_DescendFunctorToDerivedCategoriesByCochains",
 end );
 
 ##
-InstallMethod( ExtendExactFunctorToDerivedCategoriesByCochains,
+InstallMethod( ExactDerivedFunctorByCochains,
           [ IsCapFunctor ],
 
   F -> _derived_DescendFunctorToDerivedCategoriesByCochains(

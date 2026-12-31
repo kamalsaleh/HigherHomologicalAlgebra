@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Companion to HappelTheoremCurrentFunctors.ipynb.
-# Run with Read("HappelTheoremCurrentFunctors.g") in a fresh GAP session.
-# Uses the amended PR8; QPA2 is allowed for this reproduction, Hecke is excluded.
+# Companion to notebooks/HappelTheorem.ipynb.
+# From the examples directory run Read( "HappelTheorem.g" ) in a fresh GAP session.
 # The ordinary unit must support empty direct sums (zero resolution terms).
 
 Assert( 0, LoadPackage( "FunctorCategories", false ) = true );;
