@@ -1,11 +1,15 @@
 @Chapter Getting started
 @Section The cochain derived category
 @Section Stalks and cohomology
+@Section Tor functors
 
 @Chapter Derived functors
 @Section Exact functors
 @Section Total derived functors
 @Section Derived adjunctions
+
+@Chapter Tensor products and internal Hom
+@Section Total derived bifunctors
 
 @Chapter Computing in derived categories
 @Section Localization and descent

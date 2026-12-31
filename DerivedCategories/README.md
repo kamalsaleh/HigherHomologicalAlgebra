@@ -9,7 +9,39 @@
 
 <!-- END HEADER -->
 
-The package can be used to construct derived categories and equivalences between them.
+The package computes with cochain complexes in derived categories of abelian categories.
+
+## A first computation
+
+Over the integers, let `M` be the cyclic group of order 3 and `N` the cyclic group of order 2.
+The first Tor group of `M` with itself is nonzero. With `N` it vanishes.
+
+```gap
+LoadPackage( "DerivedCategories", false );;
+
+rows := CategoryOfRows( HomalgRingOfIntegers( ) );;
+
+A := FreydCategory( rows );;
+
+M := FreydCategoryObject( 3 * IdentityMorphism( 1 / rows ) );;
+
+N := FreydCategoryObject( 2 * IdentityMorphism( 1 / rows ) );;
+
+Tor1 := TorFunctor( A, 1 );;
+
+IsZeroForObjects( ApplyFunctor( Tor1, M, M ) );
+# false
+
+IsZeroForObjects( ApplyFunctor( Tor1, M, N ) );
+# true
+```
+
+## Working with complexes
+
+Start with `D := DerivedCategoryByCochains( A )` and `S := StalkFunctor( D, 0 )`.
+Then `S( M )` places `M` in degree zero. Use `CohomologyFunctor( D, i )` to take cohomology in degree `i`.
+
+For a longer example, see [Happel’s theorem](examples/HappelTheorem.g). It also uses FunctorCategories.
 
 <!-- BEGIN FOOTER -->
 [html-img]: https://img.shields.io/badge/🔗%20HTML-stable-blue.svg

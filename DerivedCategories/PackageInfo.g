@@ -10,7 +10,7 @@ SetPackageInfo( rec(
 
 PackageName := "DerivedCategories",
 Subtitle := "Derived categories of Abelian categories",
-Version := "2026.12-04",
+Version := "2026.12-05",
 Date := (function ( ) if IsBound( GAPInfo.SystemEnvironment.GAP_PKG_RELEASE_DATE ) then return GAPInfo.SystemEnvironment.GAP_PKG_RELEASE_DATE; else return Concatenation( ~.Version{[ 1 .. 4 ]}, "-", ~.Version{[ 6, 7 ]}, "-01" ); fi; end)( ),
 License := "GPL-2.0-or-later",
 
@@ -73,7 +73,8 @@ Dependencies := rec(
   NeededOtherPackages := [
         [ "CAP", ">= 2026.12-15" ],
         [ "SubcategoriesForCAP", ">= 2026.04-01" ],
-        [ "HomotopyCategories", ">= 2026.12-03" ],
+        [ "Bicomplexes", ">= 2026.12-02" ],
+        [ "HomotopyCategories", ">= 2026.12-04" ],
         [ "FpCategories", ">= 2026.07-08" ],
         #[ "PreSheaves", ">= 2022.11-04"],
       ],

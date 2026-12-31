@@ -135,16 +135,26 @@ InstallMethod( ExactDerivedFunctorByCochains,
 );
 
 ##
-BindGlobal( "_derived_DeriveFunctorByCochains",
+BindGlobal( "_derived_ResolutionFunctorByCochains",
 
-  function( F, localization )
-    local R, inclusion, G;
+  function( A, localization )
+    local R, inclusion;
 
-    R := localization( HomotopyCategoryByCochains( SourceOfFunctor( F ) ) );
+    R := localization( HomotopyCategoryByCochains( A ) );
 
     inclusion := InclusionFunctor( DefiningCategory( RangeOfFunctor( R ) ) );
 
-    G := PreCompose( R, ExtendFunctorToHomotopyCategoriesByCochains( inclusion ) );
+    return PreCompose( R, ExtendFunctorToHomotopyCategoriesByCochains( inclusion ) );
+
+end );
+
+##
+BindGlobal( "_derived_DeriveFunctorByCochains",
+
+  function( F, localization )
+    local G;
+
+    G := _derived_ResolutionFunctorByCochains( SourceOfFunctor( F ), localization );
 
     G := PreCompose( G, ExtendFunctorToHomotopyCategoriesByCochains( F ) );
 

@@ -142,6 +142,77 @@ DeclareAttribute( "LeftDerivedFunctorByCochains", IsCapFunctor );
 #! @Returns a CAP functor
 DeclareAttribute( "RightDerivedFunctorByCochains", IsCapFunctor );
 
+#! @Chapter Tensor products and internal Hom
+#! @Section Total derived bifunctors
+
+#! @Description
+#!  For a covariant biadditive functor $F:A\times B\to C$ between
+#!  computable abelian categories, returns its total left derived bifunctor
+#!  on bounded cochain inputs admitting the required finite projective
+#!  replacements. The source must be a binary CAP product category.
+#!  Both source factors must have enough projectives.
+#!  The construction reuses the projective replacement functors and
+#!  <C>ExtendBiadditiveFunctorToHomotopyCategoriesByCochains</C>.
+#!  On objects it computes
+#!  $$LF(X,Y)=\mathrm{Tot}\,F(PX,PY).$$
+#!  Biadditivity is supplied by the caller; exactness of $F$ is not required.
+#!  The finite-resolution searches must terminate for all inputs, roof
+#!  apices and intermediate objects processed by the existing roof operations.
+#!  Specified bounds must make the total diagonals finite, as required by
+#!  <C>TotalComplex</C>. A finite flag searches for a bound; it does not
+#!  decide termination.
+#!
+#!  Write composition in execution order. On roofs $(s,f)$ and $(t,g)$,
+#!  with $X\stackrel{s}{\longleftarrow}U\stackrel{f}{\longrightarrow}X'$ and
+#!  $Y\stackrel{t}{\longleftarrow}V\stackrel{g}{\longrightarrow}Y'$, the output roof is
+#!  $$\bigl(\mathrm{Tot}\,F(Ps,Pt),\mathrm{Tot}\,F(Pf,Pg)\bigr).$$
+#!  Both legs start at $\mathrm{Tot}\,F(PU,PV)$. Each resolved
+#!  denominator is a quasi-isomorphism between bounded projective complexes.
+#!  Its cone is bounded, acyclic and projective, hence contractible, so
+#!  the resolved denominator is a homotopy equivalence. The totalized
+#!  functor preserves homotopies in each variable and therefore sends
+#!  the pair of denominators to a homotopy equivalence as well.
+#!  Thus the output is a valid roof. Common refinements in the two
+#!  variables remain common refinements after resolution and totalization;
+#!  this proves independence of roofs and compatibility with composition.
+#!  Identity preservation follows from the same functoriality.
+#!  No inverse of a denominator in the homotopy category is computed.
+#!  The returned CAP functor has two covariant arguments and is cached.
+#! @Arguments F
+#! @Returns a CAP functor
+DeclareAttribute( "LeftDerivedBifunctorByCochains", IsCapFunctor );
+
+#! @Description
+#!  Packages CAP's tensor operations on an abelian monoidal category $A$
+#!  as a biadditive functor and applies <C>LeftDerivedBifunctorByCochains</C>.
+#!  Returns $(X,Y)\mapsto X\otimes^L Y$ with two covariant arguments.
+#!  The same finiteness and computability hypotheses apply.
+#!  To identify this construction with the usual derived tensor product,
+#!  assume that tensor product is right exact in each variable and that
+#!  projectives are flat on both sides: tensoring with a projective object
+#!  in either variable is exact in the other variable.
+#!  The returned functor is cached.
+#! @Arguments A
+#! @Returns a CAP functor
+DeclareAttribute( "DerivedTensorProductFunctor", IsCapCategory );
+
+#! @Chapter Getting started
+#! @Section Tor functors
+
+#! @Description
+#!  For an abelian monoidal category $A$ satisfying the hypotheses of
+#!  <C>DerivedTensorProductFunctor</C> and an integer $i\geq0$, returns
+#!  the bifunctor
+#!  $$\mathrm{Tor}_i(M,N)=H^{-i}(S_0(M)\otimes^L S_0(N)).$$
+#!  It composes the existing stalk and cohomology functors with the
+#!  derived tensor bifunctor, on both objects and morphisms.
+#!  Under the stated right-exactness and flatness assumptions,
+#!  $\mathrm{Tor}_0(M,N)\cong M\otimes N$ naturally.
+#!  Negative indices are rejected. The result is cached for each $(A,i)$.
+#! @Arguments A, i
+#! @Returns a CAP functor
+KeyDependentOperation( "TorFunctor", IsCapCategory, IsInt, ReturnTrue );
+
 #! @Chapter Derived functors
 #! @Section Derived adjunctions
 
